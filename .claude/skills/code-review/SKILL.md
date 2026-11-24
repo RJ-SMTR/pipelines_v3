@@ -1,3 +1,8 @@
+---
+name: code-review
+description: Review changed files in this repo against its conventions (Prefect flow rules, dbt SQL, prefect.yaml, secrets). Use when asked to review a diff, branch, or PR before merging.
+---
+
 # Code Review Skill
 
 Review changed files against project conventions and best practices.
@@ -21,7 +26,7 @@ Review changed files against project conventions and best practices.
 - [ ] No `__init__.py` in individual pipeline directories
 - [ ] Docstring only at file level in `flow.py`, not on the flow function
 - [ ] Uses `pipelines.common.*` imports where shared code exists
-- [ ] Credentials via `iplanrio` or `get_env_secret()`, never hardcoded
+- [ ] Credentials via `pipelines.common.utils.env.inject_bd_credentials()` / `get_env_secret()`, never hardcoded
 - [ ] Timezone-aware datetimes (`tzinfo=ZoneInfo(...)`)
 
 ### dbt SQL Files
