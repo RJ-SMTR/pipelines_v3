@@ -25,7 +25,7 @@ queries/
 
 ## Commands
 
-**ALWAYS pass `--profiles-dir ./dev` when running dbt locally.**
+Pass `--profiles-dir ./dev` when running dbt locally.
 
 ```bash
 cd queries
@@ -50,7 +50,7 @@ dbt source freshness --profiles-dir ./dev                  # Check source freshn
 
 ## Formatting Rule
 
-**ALWAYS run `sqlfmt <file>.sql` after editing any SQL model.** This is mandatory before committing.
+Run `sqlfmt <file>.sql` after editing any SQL model, before committing.
 
 ## Schema columns
 

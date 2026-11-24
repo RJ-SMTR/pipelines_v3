@@ -35,8 +35,8 @@ pipelines/
   common/              # Shared: capture/treatment base flows, utils, constants
   <type>__<name>/      # Individual pipelines
     flow.py, constants.py, prefect.yaml, Dockerfile, pyproject.toml
-  templates/           # Cookiecutter templates for new pipelines
 
+templates/             # Cookiecutter templates for new pipelines (repo root)
 queries/               # dbt project — see queries/AGENTS.md
 ```
 
@@ -69,7 +69,7 @@ queries/               # dbt project — see queries/AGENTS.md
 
 ## Environment
 
-- **Python 3.13** | **Prefect 3.4.9** | **dbt-bigquery 1.10.1**
+- **Python 3.13** | **Prefect 3.7.1** | **dbt-bigquery 1.10.1**
 - **Formatter**: Ruff (Python), sqlfmt (SQL)
 - **Branches**: `staging/*` → staging deploy, `master` → prod deploy
 - **Work pools**: `smtr-pool` (general)
@@ -77,7 +77,7 @@ queries/               # dbt project — see queries/AGENTS.md
 ## Code Style
 
 - Ruff handles linting + formatting (replaces black/isort/flake8)
-- **IMPORTANT**: Always run `sqlfmt` after editing any dbt SQL model
+- Run `sqlfmt` on every dbt SQL model you edit, so formatting never lands in diffs
 
 ## References
 
