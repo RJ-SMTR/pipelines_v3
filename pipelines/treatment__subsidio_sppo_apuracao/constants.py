@@ -23,6 +23,8 @@ TABLE_IDS_JAE = ["transacao", "transacao_riocard", "gps_validador"]
 WEBHOOK_KEY = "subsidio_data_check"
 
 ADDITIONAL_VARS = {"tipo_teste": "subsidio"}
+# `consistencia_planejamento_feed_por_intervalo` faz o teste validar todos os feeds
+# vigentes na janela da apuracao, em vez de um unico feed, apenas no pre-teste V25.
 PRE_TEST_V25_ADDITIONAL_VARS = {
     **ADDITIONAL_VARS,
     "consistencia_planejamento_feed_por_intervalo": True,
