@@ -1,6 +1,6 @@
 # Changelog - monitoramento_interno
 
-## [1.0.9] - 2026-10-08
+## [1.0.9] - 2026-11-30
 
 ### Adicionado
 
