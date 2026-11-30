@@ -29,3 +29,6 @@ IPV4_LENGTH = 4
 EGRESS_IP_URL = "https://api.ipify.org"
 
 TRACEPATH_TIMEOUT_SECONDS = 120
+
+# Portas do IP do Impala testadas com traceroute TCP (SYN real, não UDP como o tracepath)
+TCP_TRACE_PORTS = [21050, 443]

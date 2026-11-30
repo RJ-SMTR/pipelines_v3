@@ -40,6 +40,7 @@ from pipelines.test__serpro_connection.constants import (
     PUBLIC_DNS_SERVERS,
     SERPRO_EXTRA_PORTS,
     TCP_TIMEOUT_SECONDS,
+    TCP_TRACE_PORTS,
     TRACEPATH_TIMEOUT_SECONDS,
 )
 
@@ -178,6 +179,31 @@ def check_tracepath(ip: str, port: int):
     print(f"[TRACEPATH] saída (rc={result.returncode}):\n{result.stdout}{result.stderr}")
 
 
+def check_tcp_traceroute(ip: str, port: int):
+    binary = shutil.which("traceroute")
+    if not binary:
+        print("[TCP-TRACE] traceroute não instalado na imagem; pulando.")
+        return
+    command = [binary, "-T", "-n", "-q", "1", "-w", "2", "-m", "20", "-p", str(port), ip]
+    print(
+        f"[TCP-TRACE] {' '.join(command)} (SYN TCP real: mostra em que salto o SYN "
+        "para de avançar; exige root + NET_RAW)"
+    )
+    try:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=TRACEPATH_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        output = error.stdout.decode() if isinstance(error.stdout, bytes) else error.stdout
+        print(f"[TCP-TRACE] timeout após {TRACEPATH_TIMEOUT_SECONDS} s. Saída parcial:\n{output}")
+        return
+    print(f"[TCP-TRACE] saída (rc={result.returncode}):\n{result.stdout}{result.stderr}")
+
+
 def check_tls(host: str, port: int) -> str | None:
     crt_local_path = _write_serpro_certificate(os.environ["radar_serpro_v2_crt"])
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -251,6 +277,10 @@ def run_diagnostics():
     for ip in addresses:
         impala_ok = check_port_matrix(ip, port) or impala_ok
         check_tracepath(ip, port)
+        for trace_port in TCP_TRACE_PORTS:
+            check_tcp_traceroute(ip, trace_port)
+    for host, trace_port in CONTROL_TARGETS[:1]:
+        check_tcp_traceroute(host, trace_port)
 
     if not impala_ok:
         print("[RESUMO] TCP na porta do Impala falhou: parando antes de TLS/autenticação.")
