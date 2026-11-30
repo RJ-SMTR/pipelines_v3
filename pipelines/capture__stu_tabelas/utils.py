@@ -65,25 +65,6 @@ def remove_arquivos(blobs: list, date: datetime, days: int = 30) -> None:
         print("Nenhum arquivo antigo encontrado para deletar")
 
 
-def baixa_blob(file, local_dir: str) -> str:
-    """
-    Baixa um blob do GCS para um diretório local.
-
-    Baixar o arquivo inteiro antes de ler é mais rápido que ler o blob em streaming
-    com `blob.open()`, que faz uma requisição por bloco.
-
-    Args:
-        file: Blob do GCS
-        local_dir: Diretório local de destino
-
-    Returns:
-        str: Caminho do arquivo baixado
-    """
-    filepath = Path(local_dir) / file.name.split("/")[-1]
-    file.download_to_filename(str(filepath))
-    return str(filepath)
-
-
 def is_valid_json(raw_data: pl.Series) -> bool:
     """
     Verifica se todas as linhas são JSON válido, sem considerar os tipos dos campos.
@@ -118,15 +99,12 @@ def carrega_airbyte_data(file) -> pl.DataFrame:
     filename = file.name.split("/")[-1]
     start = time.perf_counter()
     with TemporaryDirectory() as local_dir:
-        filepath = baixa_blob(file=file, local_dir=local_dir)
+        filepath = Path(local_dir) / filename
+        file.download_to_filename(str(filepath))
         downloaded = time.perf_counter()
         raw = pl.read_csv(filepath, columns=["_airbyte_data"], infer_schema=False)
     raw_data = raw.get_column("_airbyte_data")
 
-    # O JSON é decodificado em blocos para limitar a memória: o decode inteiro do
-    # arquivo chega a ocupar 8x o tamanho do CSV. Cada bloco descobre seus campos e
-    # depois os lê todos como texto
-    fields = {}
     slices = []
     for offset in range(0, raw_data.len(), JSON_SLICE_ROWS):
         raw_slice = raw_data.slice(offset, JSON_SLICE_ROWS)
@@ -134,16 +112,14 @@ def carrega_airbyte_data(file) -> pl.DataFrame:
             schema = raw_slice.str.json_decode(infer_schema_length=None).dtype.to_schema()
         except pl.exceptions.ComputeError as e:
             if not is_valid_json(raw_slice):
-                # JSON malformado: o arquivo é pulado, como na versão com pandas, e a
+                # JSON malformado: o arquivo é pulado, e a
                 # busca do dia anterior segue para os outros arquivos e datas
                 raise ValueError(f"JSON inválido em {filename}: {e}") from e
-            # Objeto/lista misturado com valores simples no mesmo campo: falha a captura
-            # em vez de pular o arquivo, que perderia registros sem aviso
+            # Objeto/lista misturado com valores simples no mesmo campo falha a captura
             raise NotImplementedError(f"JSON não suportado em {filename}: {e}") from e
         nested = [name for name, dtype in schema.items() if isinstance(dtype, (pl.Struct, pl.List))]
         if nested:
             raise NotImplementedError(f"Campos aninhados não suportados em {filename}: {nested}")
-        fields.update(schema)
         slices.append(
             raw_slice.str.json_decode(pl.Struct(dict.fromkeys(schema, pl.String))).struct.unnest()
         )
@@ -152,9 +128,9 @@ def carrega_airbyte_data(file) -> pl.DataFrame:
         print(f"{filename}: arquivo sem registros")
         return pl.DataFrame()
 
+    data = pl.concat(slices, how="diagonal")
     data = (
-        pl.concat(slices, how="diagonal")
-        .select(sorted(fields))
+        data.select(sorted(data.columns))
         .with_columns(pl.all().str.replace_all(r"[\x00-\x1F\x7F]", ""))
         # Texto vazio vira nulo, como na versão com pandas, que gravava os dois iguais
         .with_columns(pl.all().replace("", None))
