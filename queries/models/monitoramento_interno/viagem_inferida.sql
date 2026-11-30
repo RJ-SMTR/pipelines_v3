@@ -40,7 +40,8 @@ with
                     indicador_chegada
                     and not ifnull(
                         lag(indicador_chegada) over (
-                            partition by id_veiculo, shape_id order by datetime_gps
+                            partition by id_veiculo, shape_id
+                            order by datetime_gps, indicador_chegada desc
                         ),
                         false
                     )
@@ -49,7 +50,7 @@ with
                         case when indicador_partida then datetime_gps end ignore nulls
                     ) over (
                         partition by id_veiculo, shape_id
-                        order by datetime_gps
+                        order by datetime_gps, indicador_chegada desc
                         rows between unbounded preceding and 1 preceding
                     )
             end as datetime_partida
@@ -92,7 +93,7 @@ with
         qualify
             row_number() over (
                 partition by id_veiculo, shape_id, datetime_partida
-                order by datetime_gps
+                order by datetime_gps, fonte_gps
             )
             = 1
     )
