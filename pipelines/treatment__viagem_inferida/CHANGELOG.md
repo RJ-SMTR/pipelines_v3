@@ -1,6 +1,6 @@
 # Changelog - treatment__viagem_inferida
 
-## [1.3.0] - 2026-09-15
+## [1.3.0] - 2026-11-30
 
 ### Adicionado
 
