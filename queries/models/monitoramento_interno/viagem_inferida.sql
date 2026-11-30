@@ -41,7 +41,7 @@ with
                     and not ifnull(
                         lag(indicador_chegada) over (
                             partition by id_veiculo, shape_id
-                            order by datetime_gps, indicador_chegada desc
+                            order by datetime_gps, indicador_chegada desc, fonte_gps
                         ),
                         false
                     )
@@ -50,7 +50,7 @@ with
                         case when indicador_partida then datetime_gps end ignore nulls
                     ) over (
                         partition by id_veiculo, shape_id
-                        order by datetime_gps, indicador_chegada desc
+                        order by datetime_gps, indicador_chegada desc, fonte_gps
                         rows between unbounded preceding and 1 preceding
                     )
             end as datetime_partida
