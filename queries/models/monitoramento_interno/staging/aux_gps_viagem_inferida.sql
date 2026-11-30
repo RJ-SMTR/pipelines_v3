@@ -69,7 +69,22 @@ with
     */
     veiculos_bordo as (
         select substr(id_veiculo, 2) as id_veiculo_join, max(id_veiculo) as id_veiculo
-        from gps_onibus
+        from
+            (
+                select id_veiculo
+                from gps_onibus
+
+                union distinct
+
+                select id_veiculo
+                from {{ ref("veiculo_licenciamento_dia") }}
+                where
+                    data between date_sub(
+                        date('{{ var("date_range_start") }}'), interval 7 day
+                    ) and date('{{ var("date_range_end") }}')
+                    and modo = "ONIBUS"
+            )
+        where regexp_contains(id_veiculo, r"^[A-D][0-9]{5}$")
         group by id_veiculo_join
     ),
     gps_validador_filtrado as (

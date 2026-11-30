@@ -28,8 +28,7 @@
 with
     gps as (
         select
-            g.* except (longitude, latitude, servico),
-            trim(g.servico, " ") as servico,
+            g.* except (longitude, latitude),
             st_geogpoint(g.longitude, g.latitude) as geo_point_gps,
             case
                 when extract(hour from datetime_gps) < 3
