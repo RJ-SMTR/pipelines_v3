@@ -279,8 +279,8 @@ def run_diagnostics():
         check_tracepath(ip, port)
         for trace_port in TCP_TRACE_PORTS:
             check_tcp_traceroute(ip, trace_port)
-    for host, trace_port in CONTROL_TARGETS[:1]:
-        check_tcp_traceroute(host, trace_port)
+    control_host, control_port = CONTROL_TARGETS[0]
+    check_tcp_traceroute(control_host, control_port)
 
     if not impala_ok:
         print("[RESUMO] TCP na porta do Impala falhou: parando antes de TLS/autenticação.")
