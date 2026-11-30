@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- `test_consistencia_planejamento_feed` tolera divergências de partidas e quilometragem fora de domingo no feed `2026-11-15`, pois a OS foi emitida apenas para domingo (demais tipos de dia zerados); a ausência de partidas no GTFS continua sendo acusada. Solicitado pela TR/SUBTOP/CGR em 27/11/2026, 16:38 (https://github.com/RJ-SMTR/pipelines_v3/pull/929)
+- `test_consistencia_planejamento_feed` tolera divergências de partidas e quilometragem fora de domingo no feed `2026-11-15`, pois a OS foi emitida apenas para domingo (demais tipos de dia zerados); a ausência de partidas no GTFS continua sendo acusada. Solicitado pela TR/SUBTOP/CGR (Felipe Coriolano Siqueira) em 27/11/2026, 16:38 (https://github.com/RJ-SMTR/pipelines_v3/pull/929)
 - Para Ponto Facultativo, tolera divergências de partidas e quilometragem a partir do feed `2026-10-19`, até nova comunicação; solicitado pela TR/SUBTOP/CGR em 09/11/2026, 17:55 (https://github.com/RJ-SMTR/pipelines_v3/pull/929)
 - Torna as exceções de `test_consistencia_planejamento_feed` null-safe com `coalesce(..., false)`, para que `tipo_dia`/`tipo_os` nulos não escondam divergências; recupera divergências de domingo omitidas no feed `2026-11-15` (https://github.com/RJ-SMTR/pipelines_v3/pull/929)
 
