@@ -114,10 +114,16 @@ where
     indicador_ausencia_partidas_gtfs
     or (
         (indicador_partidas_divergente or indicador_quilometragem_divergente)
-        and not (feed_start_date = '2026-11-15' and tipo_dia != 'Domingo')
+        /* As exceções usam coalesce(..., false) para que tipo_dia/tipo_os nulos não tornem a condição NULL e escondam divergências */
+        /* Feed 15/11/2026: OS emitida somente para domingo (demais tipos de dia zerados por definição); valida apenas domingo */
+        and not coalesce(
+            feed_start_date = '2026-11-15' and tipo_dia != 'Domingo', false
+        )
         /* Feeds das eleições: OS sem partidas em Dia Útil, Sábado e Ponto Facultativo */
         and feed_start_date not in ('2026-10-04', '2026-10-25')
-        and not (feed_start_date >= '2026-10-19' and tipo_dia = 'Ponto Facultativo')
+        and not coalesce(
+            feed_start_date >= '2026-10-19' and tipo_dia = 'Ponto Facultativo', false
+        )
         /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
-        and not (feed_start_date >= '2026-11-14' and tipo_os = 'Verão')
+        and not coalesce(feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false)
     )
