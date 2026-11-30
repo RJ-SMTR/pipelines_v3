@@ -68,7 +68,13 @@ with
     2802 - TUSA (B2)
     */
     veiculos_bordo as (
-        select substr(id_veiculo, 2) as id_veiculo_join, max(id_veiculo) as id_veiculo
+        select
+            case
+                when regexp_contains(id_veiculo, r"^[A-D][0-9]{5}$")
+                then substr(id_veiculo, 2)  /* SPPO: Jaé envia só a ordem (C47476 -> 47476) */
+                else id_veiculo  /* Maxtrack e demais: Jaé já chega no formato final (A2-001) */
+            end as id_veiculo_join,
+            max(id_veiculo) as id_veiculo
         from
             (
                 select id_veiculo
@@ -84,7 +90,6 @@ with
                     ) and date('{{ var("date_range_end") }}')
                     and modo = "ONIBUS"
             )
-        where regexp_contains(id_veiculo, r"^[A-D][0-9]{5}$")
         group by id_veiculo_join
     ),
     gps_validador_filtrado as (
