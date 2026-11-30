@@ -66,7 +66,6 @@ with
     mesmo padrão do gps_viagem.
     2801 - GTU (A2)
     2802 - TUSA (B2)
-
     */
     veiculos_bordo as (
         select substr(id_veiculo, 2) as id_veiculo_join, max(id_veiculo) as id_veiculo
