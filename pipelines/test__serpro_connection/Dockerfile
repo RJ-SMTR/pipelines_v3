@@ -4,6 +4,12 @@ LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3
 
 WORKDIR /opt/prefect/pipelines_v3
 
+# tracepath para o diagnóstico de rota até o SERPRO (não exige NET_RAW)
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y iputils-tracepath \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY ./pyproject.toml ./uv.lock /opt/prefect/pipelines_v3/
 
 COPY ./pipelines/test__serpro_connection ./pipelines/test__serpro_connection/
