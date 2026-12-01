@@ -11,6 +11,15 @@ with
             unnest(
                 cast(
                     [
+                        {% if target.name in ("dev", "hmg") %}
+                            -- Reprocessamento em desenvolvimento do lote Rio Ônibus.
+                            struct(
+                                date("2026-11-01") as data_inicio,
+                                date("2026-11-13") as data_fim,
+                                "rioonibus" as fonte_viagem,
+                                date("2026-11-19") as data_limite_envio
+                            ),
+                        {% endif %}
                         -- Processo SEI_000301.016828_2026_32
                         struct(
                             date("2026-09-16") as data_inicio,
