@@ -11,7 +11,7 @@ with
         from
             unnest(
                 [
-                    struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena. ATENÇÃO: data_fim a confirmar (origem não informou data final).
+                    struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena, de 14/11/2026 a 15/11/2026.
                         '2026-11-14' as data_inicio,
                         '2026-11-15' as data_fim,
                         cast(null as string) as faixa_horaria_inicio,
