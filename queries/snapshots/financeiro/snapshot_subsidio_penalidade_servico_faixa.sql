@@ -2,7 +2,7 @@
 
     {{
         config(
-            target_schema="financeiro_staging",
+            target_schema=get_snapshot_target_schema("financeiro_staging"),
             unique_key="concat(data, '-', faixa_horaria_inicio, '-', servico, ifnull(concat('-', cast(sentido as string)), ''))",
             strategy="timestamp",
             updated_at="timestamp_ultima_atualizacao",

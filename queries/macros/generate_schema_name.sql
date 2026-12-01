@@ -23,3 +23,11 @@
     {{ schema_name }}
 
 {%- endmacro %}
+
+-- fmt: on
+{% macro get_snapshot_target_schema(schema_name) -%}
+    {% if target.name == "dev" %}
+        {{ return(generate_schema_name(schema_name, none) | trim) }}
+    {% endif %}
+    {{ return(schema_name) }}
+{%- endmacro %}

@@ -2,7 +2,7 @@
 
     {{
         config(
-            target_schema="subsidio_staging",
+            target_schema=get_snapshot_target_schema("subsidio_staging"),
             unique_key="id_viagem",
             strategy="timestamp",
             updated_at="timestamp_ultima_atualizacao",

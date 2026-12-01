@@ -2,7 +2,7 @@
 
     {{
         config(
-            target_schema="monitoramento_staging",
+            target_schema=get_snapshot_target_schema("monitoramento_staging"),
             unique_key="concat(data, '-', hora, '-', id_estacao)",
             strategy="timestamp",
             updated_at="timestamp_ultima_atualizacao",

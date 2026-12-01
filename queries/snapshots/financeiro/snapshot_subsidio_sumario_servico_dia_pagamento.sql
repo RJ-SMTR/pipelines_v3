@@ -3,7 +3,7 @@
         {{
             config(
                 enabled=false,
-                target_schema="financeiro_staging",
+                target_schema=get_snapshot_target_schema("financeiro_staging"),
                 unique_key="concat(data, '-', servico)",
                 strategy="timestamp",
                 updated_at="timestamp_ultima_atualizacao",
@@ -12,7 +12,7 @@
     {% else %}
         {{
             config(
-                target_schema="financeiro_staging",
+                target_schema=get_snapshot_target_schema("financeiro_staging"),
                 unique_key="concat(data, '-', servico)",
                 strategy="timestamp",
                 updated_at="timestamp_ultima_atualizacao",
