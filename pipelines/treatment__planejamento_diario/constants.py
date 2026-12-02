@@ -18,7 +18,10 @@ PLANEJAMENTO_DIARIO_TEST_EXCLUDE = (
 )
 
 PLANEJAMENTO_DIARIO_TEST = DBTTest(
-    test_select="servico_planejado_faixa_horaria viagem_planejada_planejamento_dia",
+    test_select=(
+        "servico_planejado_faixa_horaria viagem_planejada_planejamento_dia "
+        "test_consistencia_shapes_planejamento"
+    ),
     exclude=PLANEJAMENTO_DIARIO_TEST_EXCLUDE,
     truncate_date=True,
 )
