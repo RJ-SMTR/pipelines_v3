@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Tasks para captura de dados de ordem de pagamento da Jaé
+Tasks para captura de dados da relação entre transacao e ordem de pagamento da Jaé
 """
 
 from functools import partial
