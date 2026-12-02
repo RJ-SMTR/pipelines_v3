@@ -94,6 +94,28 @@ def strip_string_columns(
     return data
 
 
+def add_context_columns(
+    data: pd.DataFrame,
+    context: Optional[SourceCaptureContext] = None,
+) -> pd.DataFrame:
+    """
+    Adiciona colunas com valor fixo definidas em extra_parameters["context_columns"].
+    Pode ser usada como pretreat_func de um SourceTable para gravar no content
+    informações da execução que não estão nos dados de origem.
+
+    Args:
+        data (pd.DataFrame): Dataframe a ser tratado
+        context (Optional[SourceCaptureContext]): Contexto da captura
+
+    Returns:
+        pd.DataFrame: Dataframe com as colunas adicionadas
+    """
+    extra_parameters = (context.extra_parameters if context else None) or {}
+    for column, value in (extra_parameters.get("context_columns") or {}).items():
+        data[column] = value
+    return data
+
+
 def raise_if_column_isna(
     column_name: str,
 ) -> Callable[[pd.DataFrame, datetime, list], pd.DataFrame]:
