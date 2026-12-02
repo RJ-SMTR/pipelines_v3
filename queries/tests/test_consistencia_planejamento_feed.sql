@@ -4,20 +4,32 @@
     )
 }}
 
-{% set feed_filter %}
-    {% if var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
-        feed_start_date in (
-            select feed_start_date
-            from {{ ref("calendario") }}
+{% if var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+    {% set calendario = ref("calendario") %}
+    {% set gtfs_feeds = [] %}
+    {% if execute %}
+        {% set gtfs_feeds_query %}
+            select distinct concat("date '", feed_start_date, "'") as feed_start_date
+            from {{ calendario }}
             where
                 data between date('{{ var("date_range_start") }}') and date(
                     '{{ var("date_range_end") }}'
                 )
-        )
-    {% else %}
-        feed_start_date = date('{{ var("data_versao_gtfs") }}')
+                and feed_start_date is not null
+        {% endset %}
+        {% set gtfs_feeds = run_query(gtfs_feeds_query).columns[0].values() %}
     {% endif %}
-{% endset %}
+    {% set feed_filter %}
+        {% if gtfs_feeds | length > 0 %}
+            feed_start_date in ({{ gtfs_feeds | join(", ") }})
+        {% else %} false
+        {% endif %}
+    {% endset %}
+{% else %}
+    {% set feed_filter %}
+        feed_start_date = date('{{ var("data_versao_gtfs") }}')
+    {% endset %}
+{% endif %}
 
 with
     viagens as (
