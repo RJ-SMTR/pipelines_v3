@@ -364,9 +364,8 @@ def build_controle_os_metadata(os_control: dict) -> dict[str, str]:
 
 def rename_gtfs_flow_run(data_versao_gtfs: str, os_index: int) -> None:
     """Inclui o feed capturado e o índice da OS no nome da execução do flow."""
-    name = f"{rename_flow_run()} - feed {data_versao_gtfs} (índice {os_index})"
-
     try:
+        name = f"{rename_flow_run()} - feed {data_versao_gtfs} (índice {os_index})"
         with get_client(sync_client=True) as client:
             client.update_flow_run(flow_run_id=runtime.flow_run.id, name=name)
         print(f"Execução renomeada para: {name}")
