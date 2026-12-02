@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Inclui `test_consistencia_planejamento_feed` no pré-teste da apuração V25 para validar as combinações de feed GTFS, tipo de dia e tipo de Ordem de Serviço usadas no calendário do intervalo da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
+- Inclui `test_consistencia_planejamento_feed` no pré-teste da apuração V25 para validar os feeds GTFS presentes no calendário do intervalo da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
 
 ## [1.0.10] - 2026-10-28
 

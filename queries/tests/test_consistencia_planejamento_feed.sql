@@ -4,26 +4,22 @@
     )
 }}
 
-{% set validar_intervalo = var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
 {% set feed_filter %}
-    {% if validar_intervalo %}
-        feed_start_date in (select feed_start_date from calendario_intervalo)
+    {% if var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+        feed_start_date in (
+            select feed_start_date
+            from {{ ref("calendario") }}
+            where
+                data between date('{{ var("date_range_start") }}') and date(
+                    '{{ var("date_range_end") }}'
+                )
+        )
     {% else %}
         feed_start_date = date('{{ var("data_versao_gtfs") }}')
     {% endif %}
 {% endset %}
 
 with
-    {% if validar_intervalo %}
-        calendario_intervalo as (
-            select distinct feed_start_date, tipo_dia, tipo_os
-            from {{ ref("calendario") }}
-            where
-                data between date('{{ var("date_range_start") }}') and date(
-                    '{{ var("date_range_end") }}'
-                )
-        ),
-    {% endif %}
     viagens as (
         select
             feed_start_date,
@@ -123,40 +119,22 @@ select
     indicador_partidas_divergente,
     indicador_quilometragem_divergente,
     indicador_ausencia_partidas_gtfs
-from diagnostico as d
+from diagnostico
 where
-    {% if validar_intervalo %}
-        exists (
-            select 1
-            from calendario_intervalo as c
-            where
-                c.feed_start_date = d.feed_start_date
-                and c.tipo_dia is not distinct from d.tipo_dia
-                -- O planejamento diário aceita viagens sem OS no tipo de dia do
-                -- calendário.
-                and (d.tipo_os is null or c.tipo_os = d.tipo_os)
+    /* OS com partidas e GTFS sem partidas: acusa sempre, inclusive nos casos tolerados abaixo */
+    indicador_ausencia_partidas_gtfs
+    or (
+        (indicador_partidas_divergente or indicador_quilometragem_divergente)
+        /* As exceções usam coalesce(..., false) para que tipo_dia/tipo_os nulos não tornem a condição NULL e escondam divergências */
+        /* Feed 15/11/2026: OS emitida somente para domingo (demais tipos de dia zerados por definição); valida apenas domingo */
+        and not coalesce(
+            feed_start_date = '2026-11-15' and tipo_dia != 'Domingo', false
         )
-        and
-    {% endif %}
-    (
-        /* OS com partidas e GTFS sem partidas: acusa sempre, inclusive nos casos tolerados abaixo */
-        indicador_ausencia_partidas_gtfs
-        or (
-            (indicador_partidas_divergente or indicador_quilometragem_divergente)
-            /* As exceções usam coalesce(..., false) para que tipo_dia/tipo_os nulos não tornem a condição NULL e escondam divergências */
-            /* Feed 15/11/2026: OS emitida somente para domingo (demais tipos de dia zerados por definição); valida apenas domingo */
-            and not coalesce(
-                feed_start_date = '2026-11-15' and tipo_dia != 'Domingo', false
-            )
-            /* Feeds das eleições: OS sem partidas em Dia Útil, Sábado e Ponto Facultativo */
-            and feed_start_date not in ('2026-10-04', '2026-10-25')
-            and not coalesce(
-                feed_start_date >= '2026-10-19' and tipo_dia = 'Ponto Facultativo',
-                false
-            )
-            /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
-            and not coalesce(
-                feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false
-            )
+        /* Feeds das eleições: OS sem partidas em Dia Útil, Sábado e Ponto Facultativo */
+        and feed_start_date not in ('2026-10-04', '2026-10-25')
+        and not coalesce(
+            feed_start_date >= '2026-10-19' and tipo_dia = 'Ponto Facultativo', false
         )
+        /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
+        and not coalesce(feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false)
     )
