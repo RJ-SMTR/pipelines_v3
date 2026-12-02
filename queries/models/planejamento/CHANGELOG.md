@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- `test_consistencia_planejamento_feed` passa a aceitar a validação de todos os feeds vigentes em um intervalo para uso no pré-teste V25 da apuração do subsídio SPPO, preservando a validação de um único feed no fluxo do GTFS.
+- `test_consistencia_planejamento_feed` valida as combinações de feed GTFS, tipo de dia e tipo de Ordem de Serviço usadas no calendário do intervalo da apuração do subsídio SPPO. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
 
 ## [1.12.3] - 2026-11-27
 

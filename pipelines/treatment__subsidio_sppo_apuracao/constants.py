@@ -23,12 +23,6 @@ TABLE_IDS_JAE = ["transacao", "transacao_riocard", "gps_validador"]
 WEBHOOK_KEY = "subsidio_data_check"
 
 ADDITIONAL_VARS = {"tipo_teste": "subsidio"}
-# `consistencia_planejamento_feed_por_intervalo` faz o teste validar todos os feeds
-# vigentes na janela da apuracao, em vez de um unico feed, apenas no pre-teste V25.
-PRE_TEST_V25_ADDITIONAL_VARS = {
-    **ADDITIONAL_VARS,
-    "consistencia_planejamento_feed_por_intervalo": True,
-}
 
 PRE_TEST_SELECT = (
     "sppo_registros sppo_realocacao check_gps_treatment__gps_sppo sppo_veiculo_dia"
@@ -66,7 +60,7 @@ APURACAO_SUBSIDIO_PRE_TEST = DBTTest(
 APURACAO_SUBSIDIO_V25_PRE_TEST = DBTTest(
     test_select=PRE_TEST_V25_SELECT,
     exclude=PRE_TEST_EXCLUDE,
-    additional_vars=PRE_TEST_V25_ADDITIONAL_VARS,
+    additional_vars=ADDITIONAL_VARS,
     truncate_date=True,
 )
 
