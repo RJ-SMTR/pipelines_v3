@@ -1,16 +1,10 @@
 # Changelog - planejamento
 
-## [1.12.4] - 2026-11-27
+## [1.12.3] - 2026-12-02
 
 ### Alterado
 
-- `test_consistencia_planejamento_feed` valida as combinações de feed GTFS, tipo de dia e tipo de Ordem de Serviço usadas no calendário do intervalo da apuração do subsídio SPPO. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
-
-## [1.12.3] - 2026-11-27
-
-### Corrigido
-
-- Os testes de consistência de partidas, quilometragem e trajetos alternativos passam a comparar somente serviços SPPO nos dois lados, evitando falsos positivos de serviços do sistema RIO presentes na Ordem de Serviço.
+- No pré-teste V25 do subsídio, `test_consistencia_planejamento_feed` usa as combinações de feed GTFS, tipo de dia e tipo de Ordem de Serviço do calendário no intervalo da apuração. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
 
 ## [1.12.2] - 2026-11-27
 
