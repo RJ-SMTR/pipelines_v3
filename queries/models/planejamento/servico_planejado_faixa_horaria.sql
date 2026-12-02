@@ -8,10 +8,14 @@
     )
 }}
 
+{% set date_range_end_extended %}
+    date_add(date("{{ var('date_range_end') }}"), interval 2 day)
+{% endset %}
+
 {% set incremental_filter %}
     data between
         date('{{ var("date_range_start") }}')
-        and date('{{ var("date_range_end") }}')
+        and {{ date_range_end_extended }}
 {% endset %}
 
 {% set intervalos = [
