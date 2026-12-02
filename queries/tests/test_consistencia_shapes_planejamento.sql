@@ -1,8 +1,6 @@
-{# O planejamento diário materializa as duas tabelas antes de executar o teste. #}
 {{
     config(
         description="Os mesmos shapes regulares e alternativos estão disponíveis no planejamento diário e por faixa horária, por data, feed, sistema, serviço e sentido.",
-        enabled=var("flow_name") in ("", "treatment--planejamento-diario"),
     )
 }}
 
