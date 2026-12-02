@@ -9,13 +9,12 @@
     {% set gtfs_feeds = [] %}
     {% if execute %}
         {% set gtfs_feeds_query %}
-            select distinct concat("date '", feed_start_date, "'") as feed_start_date
+            select distinct concat("'", feed_start_date, "'") as feed_start_date
             from {{ calendario }}
             where
                 data between date('{{ var("date_range_start") }}') and date(
                     '{{ var("date_range_end") }}'
                 )
-                and feed_start_date is not null
         {% endset %}
         {% set gtfs_feeds = run_query(gtfs_feeds_query).columns[0].values() %}
     {% endif %}
