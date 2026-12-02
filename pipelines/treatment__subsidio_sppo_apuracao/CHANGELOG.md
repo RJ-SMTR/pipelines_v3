@@ -1,5 +1,11 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
+## [1.0.11] - 2026-11-27
+
+### Adicionado
+
+- Inclui `test_consistencia_planejamento_feed` no pré-teste da apuração V25 para validar os feeds GTFS presentes no calendário do intervalo da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
+
 ## [1.0.10] - 2026-10-28
 
 ### Alterado

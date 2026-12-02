@@ -1,5 +1,11 @@
 # Changelog - planejamento
 
+## [1.12.3] - 2026-12-02
+
+### Alterado
+
+- No pré-teste V25 do subsídio, `test_consistencia_planejamento_feed` valida os feeds GTFS presentes no calendário do intervalo da apuração. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
+
 ## [1.12.2] - 2026-11-27
 
 ### Alterado
