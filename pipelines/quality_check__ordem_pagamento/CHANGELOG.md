@@ -1,5 +1,11 @@
 # Changelog - quality_check__ordem_pagamento
 
+## [1.1.2] - 2026-12-02
+
+### Adicionado
+
+- Adiciona novos schedules (https://github.com/RJ-SMTR/pipelines_v3/pull/944)
+
 ## [1.1.1] - 2026-10-14
 
 ### Removido

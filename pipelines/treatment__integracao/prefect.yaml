@@ -41,7 +41,7 @@ deployments:
     schedules:
       - cron: "30 10 * * *"
         timezone: "America/Sao_Paulo"
-      - cron: "15 12,14,16 * * *"
+      - cron: "30 12,14,16,18,19 * * *"
         timezone: "America/Sao_Paulo"
         parameters:
           fallback_run: true
