@@ -1,5 +1,15 @@
 # Changelog - planejamento
 
+## [1.13.0] - 2026-12-02
+
+### Adicionado
+
+- Adiciona `test_consistencia_shapes_planejamento` para identificar divergências de shapes regulares e alternativos entre `viagem_planejada_dia` e `servico_planejado_faixa_horaria`, por data, feed, sistema, serviço e sentido. O teste é executado no pós-teste do planejamento diário e no pré-teste V25 do subsídio (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
+### Corrigido
+
+- Estende a janela de `servico_planejado_faixa_horaria` e de `aux_os_sppo_faixa_horaria_sentido_dia` até dois dias após a data final solicitada, alinhando as partições ao planejamento diário. A diferença de janela deixou os shapes alternativos `547u` e `7uh5` da linha 807 ausentes do planejamento por faixa horária em 14/10/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
 ## [1.12.2] - 2026-11-27
 
 ### Alterado
