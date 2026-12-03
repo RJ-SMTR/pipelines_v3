@@ -1,5 +1,16 @@
 # Changelog - capture__smtr_gtfs
 
+## [1.0.4] - 2026-12-02
+
+### Adicionado
+
+- O nome da execução no Prefect agora inclui o feed capturado e o índice da OS (https://github.com/RJ-SMTR/pipelines_v3/pull/946)
+- O `content` de todas as tabelas capturadas inclui `controle_os_indice`, `controle_os_arquivo_os` e `controle_os_arquivo_gtfs`, identificando a linha da planilha Controle OS que originou o feed (https://github.com/RJ-SMTR/pipelines_v3/pull/946)
+
+### Alterado
+
+- O índice da OS passa a ser o número da linha na planilha Controle OS (índice do DataFrame + 2), inclusive no `data_index` usado nos marcadores do Redis `last_captured_os` e `rejected_os` (https://github.com/RJ-SMTR/pipelines_v3/pull/946)
+
 ## [1.0.3] - 2026-11-17
 
 ### Alterado
