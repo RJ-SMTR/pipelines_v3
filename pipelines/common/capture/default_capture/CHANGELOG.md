@@ -1,5 +1,11 @@
 # Changelog - default_capture
 
+## [1.0.8] - 2026-12-02
+
+### Adicionado
+
+- Adiciona a função de pré-tratamento `add_context_columns` (`pipelines/common/utils/pretreatment.py`), que adiciona colunas com valor fixo definidas em `extra_parameters["context_columns"]`; as colunas vão para o `content` (https://github.com/RJ-SMTR/pipelines_v3/pull/946)
+
 ## [1.0.7] - 2026-10-21
 
 ### Adicionado

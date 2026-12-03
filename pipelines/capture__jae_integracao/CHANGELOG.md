@@ -4,13 +4,12 @@
 
 ### Adicionado
 
-- Adiciona novos schedules para recaptura (https://github.com/RJ-SMTR/pipelines_v3/pull/944)
-- Cria task `create_transacao_ordem_extractor` adicionando a lógica de falhar caso não tenha a ordem do dia (https://github.com/RJ-SMTR/pipelines_v3/pull/944)
+- Adiciona novos schedules para recaptura (https://github.com/RJ-SMTR/pipelines_v3/pull/954)
 
 ### Alterado
 
-- Altera task de geração de extractor para `create_payment_order_check_jae_extractor`
-- Altera schedule principal para 10h
+- Altera task de geração de extractor para `create_payment_order_check_jae_extractor` (https://github.com/RJ-SMTR/pipelines_v3/pull/954)
+- Altera schedule principal para 10h (https://github.com/RJ-SMTR/pipelines_v3/pull/954)
 
 ## [1.0.1] - 2026-06-12
 

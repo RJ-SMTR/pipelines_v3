@@ -1,5 +1,19 @@
 # Changelog - planejamento
 
+## [1.12.3] - 2026-12-02
+
+### Alterado
+
+- No pré-teste V25 do subsídio, `test_consistencia_planejamento_feed` valida os feeds GTFS presentes no calendário do intervalo da apuração. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
+
+### Adicionado
+
+- Adiciona `test_consistencia_shapes_planejamento` para identificar divergências de shapes regulares e alternativos entre `viagem_planejada_dia` e `servico_planejado_faixa_horaria`, por data, feed, sistema, serviço e sentido. (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
+### Corrigido
+
+- Estende a janela de `servico_planejado_faixa_horaria` e de `aux_os_sppo_faixa_horaria_sentido_dia` até dois dias após a data final solicitada, alinhando as partições ao planejamento diário. (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
 ## [1.12.2] - 2026-11-27
 
 ### Alterado

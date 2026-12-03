@@ -4,11 +4,11 @@
 
 ### Alterado
 
-- Altera task de geração de extractor para `create_payment_order_check_jae_extractor`
+- Altera task de geração de extractor para `create_payment_order_check_jae_extractor` (https://github.com/RJ-SMTR/pipelines_v3/pull/954)
 
 ### Removido
 
-- Deleta arquivo `tasks.py`
+- Deleta arquivo `tasks.py` ((https://github.com/RJ-SMTR/pipelines_v3/pull/954)
 
 ## [1.1.0] - 2026-12-02
 
