@@ -43,9 +43,9 @@ deployments:
     version: "{{ get-commit-hash.stdout }}"
     entrypoint: pipelines/capture__jae_integracao/flow.py:capture__jae_integracao
     schedules:
-      - cron: "0 5 * * *"
+      - cron: "0 10 * * *"
         timezone: "America/Sao_Paulo"
-      - cron: "0 7,10 * * *"
+      - cron: "0 11,12,15,18 * * *"
         timezone: "America/Sao_Paulo"
     work_pool:
       name: smtr-pool
