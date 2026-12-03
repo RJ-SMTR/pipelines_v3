@@ -22,6 +22,7 @@ def treatment__financeiro_bilhetagem(  # noqa: PLR0913
     flags: Optional[list[str]] = None,
     additional_vars: Optional[dict] = None,
     skip_source_check: bool = False,
+    fallback_run: bool = False,
 ):
     create_materialization_flows_default_tasks(
         env=env,
@@ -32,4 +33,5 @@ def treatment__financeiro_bilhetagem(  # noqa: PLR0913
         additional_vars=additional_vars,
         test_scheduled_time=None,
         skip_source_check=skip_source_check,
+        fallback_run=fallback_run,
     )
