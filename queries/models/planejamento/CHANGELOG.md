@@ -1,5 +1,11 @@
 # Changelog - planejamento
 
+## [1.12.4] - 2026-12-03
+
+### Corrigido
+
+- Restringe ao universo SPPO o lado da Ordem de Serviço nos testes de consistência de planejamento, usando a classificação canônica de `aux_trips` (`sistema = 'SPPO'`) — a mesma do lado planejado. Em `test_consistencia_planejamento_feed`, filtra a OS via `inner join`; no teste de trajetos alternativos (`schema.yml`), filtra o `compare_row_condition`. Elimina falsos positivos causados por serviços do sistema RIO presentes na OS mas ausentes do GTFS do subsídio (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+
 ## [1.12.3] - 2026-12-02
 
 ### Alterado

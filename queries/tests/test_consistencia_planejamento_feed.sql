@@ -31,6 +31,12 @@
 {% endif %}
 
 with
+    /* Universo SPPO pela classificação canônica de aux_trips (mesma regra usada no lado planejado via viagem_planejada.sistema). Restringe a OS a serviços SPPO, evitando falsos positivos de serviços do sistema RIO presentes na Ordem de Serviço mas ausentes do GTFS do subsídio */
+    servicos_sppo as (
+        select distinct feed_start_date, servico
+        from {{ ref("aux_trips") }}
+        where {{ feed_filter }} and sistema = 'SPPO'
+    ),
     viagens as (
         select
             feed_start_date,
@@ -55,6 +61,7 @@ with
             partidas,
             quilometragem
         from {{ ref("ordem_servico_faixa_horaria_sentido") }}
+        inner join servicos_sppo using (feed_start_date, servico)
         where {{ feed_filter }}
     ),
     /* Horários no formato HH:MM:SS permitem comparar como string. Viagens fora de qualquer faixa da OS ficam com faixa nula e aparecem como divergência */
