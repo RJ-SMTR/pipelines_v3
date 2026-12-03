@@ -10,7 +10,6 @@ Common: 2026-05-20
 from typing import Optional
 
 from pipelines.capture__jae_transacao_ordem import constants
-from pipelines.capture__jae_transacao_ordem.tasks import create_transacao_ordem_extractor
 from pipelines.common.capture.default_capture.flow import create_capture_flows_default_tasks
 from pipelines.common.capture.default_capture.utils import rename_capture_flow_run
 from pipelines.common.capture.jae.tasks import create_payment_order_check_jae_extractor
