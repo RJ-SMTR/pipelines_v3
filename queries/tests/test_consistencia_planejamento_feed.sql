@@ -4,7 +4,9 @@
     )
 }}
 
-{% if var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+{% set is_subsidio_pretest = var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+
+{% if is_subsidio_pretest %}
     {% set calendario = ref("calendario") %}
     {% set gtfs_feeds = [] %}
     {% if execute %}
@@ -37,6 +39,17 @@ with
         from {{ ref("aux_trips") }}
         where {{ feed_filter }} and sistema = 'SPPO'
     ),
+    {% if is_subsidio_pretest %}
+        /* No pré-teste da apuração, restringe a validação às combinações (feed, tipo_dia, tipo_os) efetivamente vigentes no calendário da janela. O feed GTFS é copiado de um feed anterior e editado, então carrega tipo_dia/tipo_os que não valiam no período; sem este recorte, essas entradas herdadas viram falsos positivos */
+        calendario_vigente as (
+            select distinct feed_start_date, tipo_dia, tipo_os
+            from {{ ref("calendario") }}
+            where
+                data between date('{{ var("date_range_start") }}') and date(
+                    '{{ var("date_range_end") }}'
+                )
+        ),
+    {% endif %}
     viagens as (
         select
             feed_start_date,
@@ -47,6 +60,9 @@ with
             horario_partida,
             extensao
         from {{ ref("viagem_planejada_planejamento") }}
+        {% if is_subsidio_pretest %}
+            inner join calendario_vigente using (feed_start_date, tipo_dia, tipo_os)
+        {% endif %}
         where {{ feed_filter }} and sistema = 'SPPO'
     ),
     ordem_servico as (
@@ -62,6 +78,9 @@ with
             quilometragem
         from {{ ref("ordem_servico_faixa_horaria_sentido") }}
         inner join servicos_sppo using (feed_start_date, servico)
+        {% if is_subsidio_pretest %}
+            inner join calendario_vigente using (feed_start_date, tipo_dia, tipo_os)
+        {% endif %}
         where {{ feed_filter }}
     ),
     /* Horários no formato HH:MM:SS permitem comparar como string. Viagens fora de qualquer faixa da OS ficam com faixa nula e aparecem como divergência */

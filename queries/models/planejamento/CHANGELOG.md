@@ -5,6 +5,7 @@
 ### Corrigido
 
 - Restringe ao universo SPPO o lado da Ordem de Serviço nos testes de consistência de planejamento, usando a classificação canônica de `aux_trips` (`sistema = 'SPPO'`) — a mesma do lado planejado. Em `test_consistencia_planejamento_feed`, filtra a OS via `inner join`; no teste de trajetos alternativos (`schema.yml`), filtra o `compare_row_condition`. Elimina falsos positivos causados por serviços do sistema RIO presentes na OS mas ausentes do GTFS do subsídio (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+- Em `test_consistencia_planejamento_feed`, apenas no pré-teste do subsídio (`flow_name = 'treatment--subsidio-sppo-apuracao'`), restringe a validação às combinações `(feed_start_date, tipo_dia, tipo_os)` efetivamente vigentes no `calendario` da janela. Como o feed GTFS é copiado de um feed anterior e editado, ele carrega `tipo_dia`/`tipo_os` que não valiam no período; o recorte elimina esses falsos positivos herdados. O flow do GTFS segue validando o feed inteiro (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
 
 ## [1.12.3] - 2026-12-02
 
