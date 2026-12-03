@@ -80,6 +80,13 @@ with
                             date("2026-10-31") as data_fim,
                             "conecta" as fonte_viagem,
                             date("2026-11-06") as data_limite_envio
+                        ),
+                        -- Reenvio das viagens do Sistema RIO pela Conecta.
+                        struct(
+                            date("2026-08-24") as data_inicio,
+                            date("2026-10-15") as data_fim,
+                            "conecta" as fonte_viagem,
+                            date("2026-11-27") as data_limite_envio
                         )
                     ] as array<
                         struct<
