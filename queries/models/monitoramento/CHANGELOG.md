@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Adiciona `test_consistencia_calendario__viagem_validacao` para identificar viagens com `tipo_dia` ou `feed_start_date` divergente do `calendario` (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
+- Adiciona `test_consistencia_calendario__viagem_validacao` para identificar datas do `calendario` sem viagens ou com `tipo_dia` ou `feed_start_date` divergente (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
 
 ## [2.6.0] - 2026-11-30
 

@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Adiciona `test_consistencia_calendario_manual` para identificar datas em que o `calendario` diverge do `aux_calendario_manual` (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
+- Adiciona `test_consistencia_calendario_manual` para identificar datas em que o `calendario` diverge da última captura da planilha do calendário manual (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
 
 ## [1.12.4] - 2026-12-03
 
