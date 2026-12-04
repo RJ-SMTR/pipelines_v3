@@ -24,7 +24,7 @@
 {% set data_partida_fim_maxtrack = "2026-10-15" %}
 {% set data_processamento_fim_maxtrack = "2026-10-27" %}
 
-{# Inclui o lote de viagens históricas reprocessado em 2026-11-27. #}
+{# Inclui o lote de viagens históricas reprocessado em 2026-11-27 (Processo SEI nº 000300.036482/2026-07). #}
 {% set conecta_filter %}
     (
         date(datetime_partida) > date("{{ data_partida_fim_maxtrack }}")

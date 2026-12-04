@@ -82,6 +82,7 @@ with
                             date("2026-11-06") as data_limite_envio
                         ),
                         -- Reenvio das viagens do Sistema RIO pela Conecta.
+                        -- Processo SEI nº 000300.036482/2026-07.
                         struct(
                             date("2026-08-24") as data_inicio,
                             date("2026-10-15") as data_fim,

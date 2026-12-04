@@ -1,5 +1,12 @@
 # Changelog - monitoramento
 
+## [2.6.1] - 2026-12-04
+
+### Alterado
+
+- Inclui em `viagem_informada_monitoramento` as viagens do Sistema RIO reprocessadas pela Conecta em `2026-11-27`, com partidas de `2026-08-24` a `2026-10-15`, inclusive. O mesmo filtro seleciona as partições da materialização incremental. Processo SEI nº 000300.036482/2026-07. [PR #939](https://github.com/RJ-SMTR/pipelines_v3/pull/939)
+- Adiciona em `aux_viagem_validacao_excecao` o prazo de envio até `2026-11-27`, inclusive, para viagens com `fonte_viagem = 'conecta'` e partidas de `2026-08-24` a `2026-10-15`. Processo SEI nº 000300.036482/2026-07. [PR #939](https://github.com/RJ-SMTR/pipelines_v3/pull/939)
+
 ## [2.6.0] - 2026-11-30
 
 ### Adicionado
