@@ -20,6 +20,7 @@ from pipelines.common import constants
 from pipelines.common.utils.discord import send_discord_message
 from pipelines.common.utils.env import inject_bd_credentials
 from pipelines.common.utils.fs import save_local_file
+from pipelines.common.utils.github import create_private_key_file
 from pipelines.common.utils.prefect import FailedSubFlowError
 from pipelines.common.utils.secret import get_env_secret, set_local_secrets
 from pipelines.common.utils.utils import async_post_request, convert_timezone, is_running_locally
@@ -95,6 +96,7 @@ def setup_environment(env: str):
     else:
         environment = env if env == "prod" else "staging"
         inject_bd_credentials(environment=environment)
+    create_private_key_file()
 
 
 @task(cache_policy=NO_CACHE)
