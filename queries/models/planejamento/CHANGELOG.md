@@ -4,12 +4,12 @@
 
 ### Corrigido
 
-- Exclui da Ordem de Serviço os serviços não-SPPO do GTFS (via `routes_gtfs`) nos testes de consistência de planejamento e de trajetos alternativos, removendo falsos positivos de serviços do sistema RIO sem esconder serviços SPPO ausentes do GTFS (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+- Exclui da Ordem de Serviço os serviços não-SPPO nos testes de consistência de planejamento e de trajetos alternativos (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+- No pré-teste do subsídio, `test_consistencia_planejamento_feed` valida apenas as combinações `(feed_start_date, tipo_dia, tipo_os)` vigentes no `calendario`, removendo falsos positivos de tipos de dia herdados do feed (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
 
 ### Alterado
 
 - Extrai a classificação de `sistema` de `aux_trips` para a macro `sistema_gtfs_case` (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
-- No pré-teste do subsídio, `test_consistencia_planejamento_feed` valida apenas as combinações `(feed_start_date, tipo_dia, tipo_os)` vigentes no `calendario`, removendo falsos positivos de tipos de dia herdados do feed (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
 
 ## [1.12.3] - 2026-12-02
 
