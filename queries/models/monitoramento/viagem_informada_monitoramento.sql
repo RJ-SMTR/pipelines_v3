@@ -23,6 +23,19 @@
 {# Viagens da Maxtrack consideradas até esta data de partida e processadas até esta data; a Conecta assume a partir do dia seguinte #}
 {% set data_partida_fim_maxtrack = "2026-10-15" %}
 {% set data_processamento_fim_maxtrack = "2026-10-27" %}
+
+{# Inclui o lote de viagens históricas reprocessado em 2026-11-27 (Processo SEI nº 000300.036482/2026-07). #}
+{% set conecta_filter %}
+    (
+        date(datetime_partida) > date("{{ data_partida_fim_maxtrack }}")
+        or (
+            date(datetime_partida)
+            between date("2026-08-24") and date("{{ data_partida_fim_maxtrack }}")
+            and date(datetime_processamento) = date("2026-11-27")
+        )
+    )
+{% endset %}
+
 {% if execute %}
     {% if is_incremental() %}
         {% set partitions_query %}
@@ -112,10 +125,7 @@
                     "'"
                 ) as data_viagem
             from {{ staging_viagem_informada_conecta_sistema_rio }}
-            where
-                {{ incremental_filter }}
-                and extract(date from datetime_partida)
-                > date("{{ data_partida_fim_maxtrack }}")
+            where {{ incremental_filter }} and {{ conecta_filter }}
         {% endset %}
 
         {% set partitions = (
@@ -229,8 +239,7 @@ with
         from {{ staging_viagem_informada_conecta_sistema_rio }}
         where
             {% if is_incremental() %} {{ incremental_filter }} and {% endif %}
-            extract(date from datetime_partida)
-            > date("{{ data_partida_fim_maxtrack }}")
+            {{ conecta_filter }}
     ),
     staging_union as (
         select *
