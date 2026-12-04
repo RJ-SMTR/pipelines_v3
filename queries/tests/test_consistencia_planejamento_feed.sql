@@ -31,7 +31,6 @@
         {% else %} false
         {% endif %}
     {% endset %}
-    /* No pré-teste da apuração, valida apenas as combinações (feed, tipo_dia, tipo_os) vigentes no calendário da janela. O feed GTFS é copiado de um feed anterior e editado, então carrega tipo_dia/tipo_os que não valiam no período */
     {% set combinacao_filter %}
         {% if combinacoes_vigentes | length > 0 %}
             (feed_start_date, tipo_dia, tipo_os) in ({{ combinacoes_vigentes | join(", ") }})
@@ -46,13 +45,11 @@
 {% endif %}
 
 with
-    /* Serviços presentes no GTFS que não pertencem ao SPPO (ex.: sistema RIO). São excluídos da OS por anti-join, para que serviços SPPO ausentes do GTFS continuem sendo acusados */
     servicos_nao_sppo as (
-        select feed_start_date, route_short_name as servico, true as indicador_nao_sppo
+        select distinct
+            feed_start_date, route_short_name as servico, true as indicador_nao_sppo
         from {{ ref("routes_gtfs") }}
-        where {{ feed_filter }}
-        group by all
-        having logical_and({{ sistema_gtfs_case() }} is distinct from 'SPPO')
+        where {{ feed_filter }} and {{ sistema_gtfs_case() }} is distinct from 'SPPO'
     ),
     viagens as (
         select
