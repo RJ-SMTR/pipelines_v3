@@ -22,6 +22,7 @@
 {% endif %}
 
 {% set viagem_informada = ref("viagem_informada_monitoramento") %}
+{% set fontes_reprocessamento = var("viagem_validacao_fontes_reprocessamento", []) %}
 {% if execute and is_incremental() and var("tipo_materializacao") != "monitoramento" %}
     {% set modified_partitions = get_modified_partitions_filter(
         viagem_informada,
@@ -88,6 +89,9 @@ with
             from {{ viagem_informada }} as vi
             where
                 {{ output_filter }}
+                {% if fontes_reprocessamento %}
+                    and vi.fonte_viagem in unnest({{ tojson(fontes_reprocessamento) }})
+                {% endif %}
                 and (
                     {% if not var("use_partition_dates", false) %}
                         /*
@@ -811,8 +815,8 @@ where {{ output_filter }}
     union all by name
 
     /*
-    Mantém as viagens não reprocessadas, desde que o par (data, id_viagem) ainda exista
-    em viagem_informada. Viagens removidas ou movidas de data na fonte são descartadas
+    Mantém as viagens não reprocessadas. Em execuções sem recorte por fonte, descarta
+    viagens cujo par (data, id_viagem) não existe mais em viagem_informada.
     */
     select atual.*
     from {{ this }} as atual
@@ -823,9 +827,11 @@ where {{ output_filter }}
             from viagens_reprocessadas as r
             where r.data = atual.data and r.id_viagem = atual.id_viagem
         )
-        and exists (
-            select 1
-            from {{ viagem_informada }} as vi
-            where vi.data = atual.data and vi.id_viagem = atual.id_viagem
-        )
+        {% if not fontes_reprocessamento %}
+            and exists (
+                select 1
+                from {{ viagem_informada }} as vi
+                where vi.data = atual.data and vi.id_viagem = atual.id_viagem
+            )
+        {% endif %}
 {% endif %}
