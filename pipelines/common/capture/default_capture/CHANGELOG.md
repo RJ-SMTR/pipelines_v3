@@ -1,5 +1,12 @@
 # Changelog - default_capture
 
+## [1.0.9] - 2026-12-04
+
+### Alterado
+
+- `download_contracts_from_commit` passa a usar uma sessão autenticada via GitHub App para baixar os contratos de dados, evitando falhas por limite de requisições (`429`) na API do GitHub (https://github.com/RJ-SMTR/pipelines_v3/pull/956)
+- `setup_environment` cria o arquivo da chave privada do GitHub App a partir do segredo `github_v3_api` (https://github.com/RJ-SMTR/pipelines_v3/pull/956)
+
 ## [1.0.8] - 2026-12-02
 
 ### Adicionado

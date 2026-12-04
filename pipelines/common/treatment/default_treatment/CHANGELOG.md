@@ -1,5 +1,11 @@
 # Changelog - default_treatment
 
+## [1.5.3] - 2026-12-04
+
+### Alterado
+
+- `get_repo_version` passa a consultar a API do GitHub com uma sessão autenticada via GitHub App (`create_github_session`), evitando o limite de 60 requisições por hora da API não autenticada (https://github.com/RJ-SMTR/pipelines_v3/pull/956)
+
 ## [1.5.2] - 2026-11-03
 
 ### Alterado
