@@ -54,7 +54,7 @@ def get_github_jwt() -> str:
     return jwt.encode(payload, signing_key, algorithm="RS256")
 
 
-def get_github_instalation_access_token(session: requests.Session) -> str:
+def get_github_installation_access_token(session: requests.Session) -> str:
     """Gera um token de acesso para a instalação do GitHub App.
 
     Args:
@@ -65,10 +65,11 @@ def get_github_instalation_access_token(session: requests.Session) -> str:
     """
     installation_id = get_env_secret(
         secret_path=constants.GITHUB_V3_API_SECRET_PATH,
-        secret_name="instalationid",
-    )["instalationid"]
+        secret_name="installationid",
+    )["installationid"]
     response = session.post(
-        url=f"{constants.GITHUB_API_BASE_URL}/app/installations/{installation_id}/access_tokens"
+        url=f"{constants.GITHUB_API_BASE_URL}/app/installations/{installation_id}/access_tokens",
+        timeout=60,
     )
     response.raise_for_status()
     return response.json()["token"]
@@ -92,7 +93,7 @@ def create_github_session() -> requests.Session:
     )
 
     session.headers.update(
-        {"Authorization": f"Bearer {get_github_instalation_access_token(session=session)}"}
+        {"Authorization": f"Bearer {get_github_installation_access_token(session=session)}"}
     )
 
     return session

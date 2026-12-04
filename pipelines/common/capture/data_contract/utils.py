@@ -377,7 +377,6 @@ def download_contracts_from_commit(env: str) -> Path:
     ref = "master" if env == "prod" else os.environ["GIT_BRANCH"]
 
     with create_github_session() as session:
-        session.headers.update({"Accept": "application/vnd.github+json"})
         sha = _github_get(session, repository, f"commits/{quote(ref, safe='')}").json()["sha"]
 
         tree = _github_get(
