@@ -19,11 +19,11 @@ import yaml
 from datacontract.data_contract import DataContract
 from datacontract.model.run import Run
 
+from pipelines.common import constants
 from pipelines.common.capture.data_contract.constants import (
     CAPTURE_METADATA_COLUMNS,
     CHECK_DESCRIPTIONS,
     DEFAULT_MANIFEST,
-    GITHUB_API,
     METRIC_LABELS,
     PROPERTY_RULE_KEYS,
     REQUEST_TIMEOUT,
@@ -32,6 +32,7 @@ from pipelines.common.capture.data_contract.constants import (
 )
 from pipelines.common.capture.data_contract.dbt_importer import import_contract_from_manifest
 from pipelines.common.capture.default_capture.utils import SourceCaptureContext
+from pipelines.common.utils.github import create_github_session
 from pipelines.common.utils.utils import is_running_locally
 
 REASON_PATTERN = re.compile(
@@ -345,7 +346,7 @@ def _github_get(
         requests.HTTPError: A resposta da API indica uma falha HTTP.
     """
     response = session.get(
-        f"{GITHUB_API}/repos/{repository}/{endpoint}",
+        f"{constants.GITHUB_API_BASE_URL}/repos/{repository}/{endpoint}",
         timeout=REQUEST_TIMEOUT,
         **request_options,
     )
@@ -375,8 +376,7 @@ def download_contracts_from_commit(env: str) -> Path:
     repository = "RJ-SMTR/pipelines_v3"
     ref = "master" if env == "prod" else os.environ["GIT_BRANCH"]
 
-    with requests.Session() as session:
-        session.headers.update({"Accept": "application/vnd.github+json"})
+    with create_github_session() as session:
         sha = _github_get(session, repository, f"commits/{quote(ref, safe='')}").json()["sha"]
 
         tree = _github_get(
