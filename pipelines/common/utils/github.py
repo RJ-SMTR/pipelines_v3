@@ -43,7 +43,7 @@ def get_github_jwt() -> str:
         signing_key = pem_file.read()
 
     payload = {
-        "iat": int(time.time()),
+        "iat": int(time.time()) - 60,
         "exp": int(time.time()) + 600,
         "iss": get_env_secret(
             secret_path=constants.GITHUB_V3_API_SECRET_PATH,
