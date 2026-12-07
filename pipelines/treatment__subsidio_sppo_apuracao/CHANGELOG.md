@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Inclui no pré-teste da apuração V25 um aviso para datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento em `viagem_informada` ([#961](https://github.com/RJ-SMTR/pipelines_v3/issues/961)).
+- Inclui um pré-teste que bloqueia a apuração V25 quando houver datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento em `viagem_informada` ([#961](https://github.com/RJ-SMTR/pipelines_v3/issues/961)).
 
 ## [1.0.11] - 2026-11-27
 
