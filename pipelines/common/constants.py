@@ -49,3 +49,7 @@ OWNERS_DISCORD_MENTIONS = {
         "type": "role",
     },
 }
+
+GITHUB_V3_API_SECRET_PATH = "github_v3_api"
+GITHUB_V3_API_PEM_FILEPATH = "/tmp/github-private-key.pem"
+GITHUB_API_BASE_URL = "https://api.github.com"

@@ -1,5 +1,16 @@
 # Changelog - planejamento
 
+## [1.12.4] - 2026-12-03
+
+### Corrigido
+
+- Corrige `test_consistencia_planejamento_feed` e `dbt_expectations__expect_table_aggregation_to_equal_other_table__trajetos_alternativos__viagem_planejada_planejamento` para validar somente serviços do SPPO (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+- No pré-teste do subsídio, `test_consistencia_planejamento_feed` valida apenas as combinações `(feed_start_date, tipo_dia, tipo_os)` vigentes no `calendario`, removendo falsos positivos de tipos de dia herdados do feed (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+
+### Alterado
+
+- Extrai a classificação de `sistema` de `aux_trips` para a macro `sistema_gtfs_case` (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+
 ## [1.12.3] - 2026-12-02
 
 ### Alterado
