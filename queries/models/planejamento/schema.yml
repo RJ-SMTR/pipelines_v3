@@ -209,7 +209,7 @@ models:
               - tipo_os
               - if(left(sentido, 1) = 'V', 'V', 'I')
             row_condition: "sistema = 'SPPO'"
-            compare_row_condition: "feed_start_date = '{{ var('data_versao_gtfs') }}' and feed_start_date >= date('{{ var('DATA_GTFS_V5_INICIO') }}')"
+            compare_row_condition: "feed_start_date = '{{ var('data_versao_gtfs') }}' and feed_start_date >= date('{{ var('DATA_GTFS_V5_INICIO') }}') and servico not in (select route_short_name from {{ ref('routes_gtfs') }} where feed_start_date = '{{ var('data_versao_gtfs') }}' and {{ sistema_gtfs_case() }} is distinct from 'SPPO')"
       - planejamento_gtfs_freshness:
           name: planejamento_gtfs_freshness__viagem_planejada_planejamento
           arguments:

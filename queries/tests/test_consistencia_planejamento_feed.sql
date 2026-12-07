@@ -4,19 +4,26 @@
     )
 }}
 
-{% if var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+{% set is_subsidio_pretest = var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
+
+{% if is_subsidio_pretest %}
     {% set calendario = ref("calendario") %}
     {% set gtfs_feeds = [] %}
+    {% set combinacoes_vigentes = [] %}
     {% if execute %}
         {% set gtfs_feeds_query %}
-            select distinct concat("'", feed_start_date, "'") as feed_start_date
+            select distinct
+                concat("'", feed_start_date, "'") as feed_start_date,
+                format("(date('%t'), '%s', '%s')", feed_start_date, tipo_dia, tipo_os) as combinacao
             from {{ calendario }}
             where
                 data between date('{{ var("date_range_start") }}') and date(
                     '{{ var("date_range_end") }}'
                 )
         {% endset %}
-        {% set gtfs_feeds = run_query(gtfs_feeds_query).columns[0].values() %}
+        {% set gtfs_feeds_result = run_query(gtfs_feeds_query) %}
+        {% set gtfs_feeds = gtfs_feeds_result.columns[0].values() | unique | list %}
+        {% set combinacoes_vigentes = gtfs_feeds_result.columns[1].values() %}
     {% endif %}
     {% set feed_filter %}
         {% if gtfs_feeds | length > 0 %}
@@ -24,13 +31,26 @@
         {% else %} false
         {% endif %}
     {% endset %}
+    {% set combinacao_filter %}
+        {% if combinacoes_vigentes | length > 0 %}
+            (feed_start_date, tipo_dia, tipo_os) in ({{ combinacoes_vigentes | join(", ") }})
+        {% else %} false
+        {% endif %}
+    {% endset %}
 {% else %}
     {% set feed_filter %}
         feed_start_date = date('{{ var("data_versao_gtfs") }}')
     {% endset %}
+    {% set combinacao_filter %} true {% endset %}
 {% endif %}
 
 with
+    servicos_nao_sppo as (
+        select distinct
+            feed_start_date, route_short_name as servico, true as indicador_nao_sppo
+        from {{ ref("routes_gtfs") }}
+        where {{ feed_filter }} and {{ sistema_gtfs_case() }} is distinct from 'SPPO'
+    ),
     viagens as (
         select
             feed_start_date,
@@ -41,7 +61,7 @@ with
             horario_partida,
             extensao
         from {{ ref("viagem_planejada_planejamento") }}
-        where {{ feed_filter }} and sistema = 'SPPO'
+        where {{ feed_filter }} and {{ combinacao_filter }} and sistema = 'SPPO'
     ),
     ordem_servico as (
         select
@@ -55,7 +75,9 @@ with
             partidas,
             quilometragem
         from {{ ref("ordem_servico_faixa_horaria_sentido") }}
-        where {{ feed_filter }}
+        left join servicos_nao_sppo using (feed_start_date, servico)
+        where
+            {{ feed_filter }} and {{ combinacao_filter }} and indicador_nao_sppo is null
     ),
     /* Horários no formato HH:MM:SS permitem comparar como string. Viagens fora de qualquer faixa da OS ficam com faixa nula e aparecem como divergência */
     viagens_faixa as (
