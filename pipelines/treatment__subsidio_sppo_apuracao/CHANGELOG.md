@@ -1,10 +1,16 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
-## [1.0.12] - 2026-12-07
+## [1.0.13] - 2026-12-07
 
 ### Adicionado
 
 - Inclui um pré-teste que bloqueia a apuração V25 quando houver datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento em `viagem_informada` ([#961](https://github.com/RJ-SMTR/pipelines_v3/issues/961)).
+
+## [1.0.12] - 2026-12-04
+
+### Adicionado
+
+- Inclui `test_consistencia_calendario_manual` e `test_consistencia_calendario__viagem_validacao` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
 
 ## [1.0.11] - 2026-11-27
 
