@@ -1,11 +1,17 @@
 # Changelog - planejamento
 
-## [1.12.5] - 2026-12-07
+## [1.12.6] - 2026-12-07
 
 ### Corrigido
 
 - Os calendários do Plano Verão do GTFS passam a valer conforme o `tipo_os`: `*_VERAO` somente para a OS de `Verão` e `*_REG_VERAO` somente para as demais OS. A regra fica na nova macro `service_id_tipo_os_compativel` e é aplicada no `calendario` (filtra os `service_ids` do dia) e no `viagem_planejada_planejamento` (liga a viagem à OS do `tipo_os` correspondente), evitando que as viagens dos dois calendários sejam somadas no mesmo dia. (https://github.com/RJ-SMTR/pipelines_v3/pull/967)
 - O `calendario` ignora as exceções do `calendar_dates` para os calendários do Plano Verão: a ativação passa a ser definida somente pelo `tipo_os` do calendário manual. (https://github.com/RJ-SMTR/pipelines_v3/pull/967)
+
+## [1.12.5] - 2026-12-04
+
+### Adicionado
+
+- Adiciona `test_consistencia_calendario_manual` para identificar datas em que o `calendario` diverge da última captura da planilha do calendário manual (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
 
 ## [1.12.4] - 2026-12-03
 
