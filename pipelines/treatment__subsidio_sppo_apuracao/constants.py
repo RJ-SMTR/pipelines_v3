@@ -34,6 +34,7 @@ PRE_TEST_V25_SELECT = (
     " gps_validador test_completude__temperatura test_jae_captura_subsidio viagem_valida"
     " test_consistencia_planejamento_feed test_consistencia_calendario_manual"
     " test_consistencia_calendario__viagem_validacao"
+    " test_envio_atrasado__viagem_informada"
 )
 PRE_TEST_EXCLUDE = (
     "dashboard_subsidio_sppo_v2 teto_viagens__viagens_remuneradas"
