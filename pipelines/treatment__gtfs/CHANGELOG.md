@@ -1,5 +1,11 @@
 # Changelog - treatment__gtfs
 
+## [1.0.5] - 2026-12-07
+
+### Alterado
+
+- Exclui o `test_consistencia_calendario_manual` e o `test_consistencia_calendario__viagem_validacao` dos testes do feed (https://github.com/RJ-SMTR/pipelines_v3/pull/958)
+
 ## [1.0.4] - 2026-10-28
 
 ### Alterado
