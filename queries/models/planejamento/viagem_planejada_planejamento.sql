@@ -224,7 +224,9 @@ with
     shape segmentado do GTFS. O tipo_dia é resolvido pela
     macro ordem_servico_excecoes_join, que trata o caso padrão (mesmo tipo_dia)
     e as exceções de calendário (Ponto Facultativo, ENEM, Verão, Réveillon
-    etc.). O tipo_dia da OS prevalece quando há correspondência.
+    etc.). O tipo_dia da OS prevalece quando há correspondência. Os
+    calendários do Plano Verão (*_VERAO e *_REG_VERAO) só se ligam à OS do
+    tipo_os correspondente (macro service_id_tipo_os_compativel).
     */
     viagem_planejada_os as (
         select
@@ -241,6 +243,7 @@ with
             and ose.servico = v.servico
             and ose.sentido = v.sentido
             and {{ ordem_servico_excecoes_join("ose", "v") }}
+            and {{ service_id_tipo_os_compativel("v.service_id", "ose.tipo_os") }}
         left join
             {{ ref("extensao_shape") }} se
             on v.feed_start_date = se.feed_start_date
