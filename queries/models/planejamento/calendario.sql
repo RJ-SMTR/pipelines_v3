@@ -113,9 +113,9 @@ with
             on cd.date = m.data
             and cd.feed_start_date = m.feed_start_date
         where
-            /* Calendários do Plano Verão (*_VERAO e *_REG_VERAO) são ativados pelo
-            tipo_os do calendário manual, não pelas exceções do GTFS */
-            not ends_with(cd.service_id, "_VERAO")
+            /* Calendários do Plano Verão ([USDF]_VERAO e [USDF]_REG_VERAO) são ativados
+            pelo tipo_os do calendário manual, não pelas exceções do GTFS */
+            not regexp_contains(cd.service_id, r"^[USDF]_(REG_)?VERAO$")
             and {% if is_incremental() %}
                 cd.feed_start_date in ({{ gtfs_feeds | join(", ") }})
                 and cd.date between date(
