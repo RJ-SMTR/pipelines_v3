@@ -113,7 +113,10 @@ with
             on cd.date = m.data
             and cd.feed_start_date = m.feed_start_date
         where
-            {% if is_incremental() %}
+            /* Calendários do Plano Verão (*_VERAO e *_REG_VERAO) são ativados pelo
+            tipo_os do calendário manual, não pelas exceções do GTFS */
+            not ends_with(cd.service_id, "_VERAO")
+            and {% if is_incremental() %}
                 cd.feed_start_date in ({{ gtfs_feeds | join(", ") }})
                 and cd.date between date(
                     "{{ var('date_range_start') }}"
@@ -139,6 +142,8 @@ with
             and (
                 not starts_with(c.service_id, "F_") or d.tipo_dia = "Ponto Facultativo"
             )
+            /* Calendários do Plano Verão valem conforme o tipo_os do calendário manual */
+            and {{ service_id_tipo_os_compativel("c.service_id", "d.tipo_os") }}
     ),
     service_ids_retirados as (
         select d.*
