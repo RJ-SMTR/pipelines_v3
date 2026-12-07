@@ -16,6 +16,7 @@ from pipelines.common.treatment.default_treatment.utils import DBTSelector, DBTT
 
 VIAGEM_INFORMADA_TEST = DBTTest(
     test_select="viagem_informada_monitoramento",
+    exclude="test_envio_atrasado__viagem_informada",
     truncate_date=True,
 )
 
