@@ -85,7 +85,7 @@ STU_TABLE_CAPTURE_PARAMS = {
     },
     "multa_postagem": {
         "primary_keys": ["CodigoCIF"],
-        "first_timestamp": datetime(2026, 12, 1, 0, 0, 0, tzinfo=ZoneInfo(smtr_constants.TIMEZONE)),
+        "first_timestamp": datetime(2026, 12, 9, 0, 0, 0, tzinfo=ZoneInfo(smtr_constants.TIMEZONE)),
     },
 }
 
