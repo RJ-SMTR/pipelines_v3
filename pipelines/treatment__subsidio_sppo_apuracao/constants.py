@@ -32,7 +32,8 @@ PRE_TEST_SELECT = (
 PRE_TEST_V25_SELECT = (
     "veiculo_dia tecnologia_servico servico_planejado_faixa_horaria transacao transacao_riocard"
     " gps_validador test_completude__temperatura test_jae_captura_subsidio viagem_valida"
-    " test_consistencia_planejamento_feed"
+    " test_consistencia_planejamento_feed test_consistencia_calendario_manual"
+    " test_consistencia_calendario__viagem_validacao"
 )
 PRE_TEST_EXCLUDE = (
     "dashboard_subsidio_sppo_v2 teto_viagens__viagens_remuneradas"

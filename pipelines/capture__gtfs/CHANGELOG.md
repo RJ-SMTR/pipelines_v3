@@ -1,5 +1,11 @@
 # Changelog - capture__gtfs
 
+## [1.4.3] - 2026-12-07
+
+### Alterado
+
+- Exclui o `test_consistencia_calendario_manual` e o `test_consistencia_calendario__viagem_validacao` dos testes do GTFS (https://github.com/RJ-SMTR/pipelines_v3/pull/958)
+
 ## [1.4.2] - 2026-10-14
 
 ### Removido
