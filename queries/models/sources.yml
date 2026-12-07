@@ -32,7 +32,7 @@ sources:
       - name: linha_tarifa
 
   - name: source_gtfs
-    database: "{{ 'rj-smtr-staging' if target.name == 'prod' else 'rj-smtr-dev' }}"
+    database: rj-smtr-staging
 
     tables:
       - name: agency
