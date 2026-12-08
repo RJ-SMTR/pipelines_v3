@@ -21,7 +21,7 @@ GTFS_DBT_TEST_EXCLUDE = (
 
 GTFS_DBT_TEST_SELECT = (
     "gtfs planejamento test_consistencia_servicos_ordem_servico_gtfs "
-    "test_consistencia_planejamento_feed"
+    "test_consistencia_planejamento_feed test_shape_regular_e_alternativo_gtfs"
 )
 
 
