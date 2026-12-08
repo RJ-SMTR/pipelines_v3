@@ -1,5 +1,11 @@
 # Changelog - capture__serpro_autuacao
 
+## [1.1.2] - 2026-12-08
+
+### Alterado
+
+- Consulta as atualizações do SERPRO do dia anterior à data da partição de captura para incluir registros disponibilizados após a execução das 13h ([#971](https://github.com/RJ-SMTR/pipelines_v3/pull/971)).
+
 ## [1.1.1] - 2026-07-20
 
 ### Alterado
