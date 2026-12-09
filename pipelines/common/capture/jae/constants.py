@@ -717,8 +717,7 @@ JAE_TABLE_CAPTURE_PARAMS = {
             SELECT
                 NOW() AS checked_at,
                 pg_is_in_recovery() AS is_replica,
-                pg_last_xact_replay_timestamp() AS last_replay_at,
-                NOW() - pg_last_xact_replay_timestamp() AS replication_delay;
+                pg_last_xact_replay_timestamp() AS last_replay_at
         """,
         "database": "estacionamento_db",
     },
