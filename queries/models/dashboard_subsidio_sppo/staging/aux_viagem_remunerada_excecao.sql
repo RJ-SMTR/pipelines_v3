@@ -11,6 +11,52 @@ with
         from
             unnest(
                 [
+                    struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena, de 21/11/2026 a 30/11/2026.
+                        '2026-11-21' as data_inicio,
+                        '2026-11-30' as data_fim,
+                        cast(null as string) as faixa_horaria_inicio,
+                        cast(null as string) as faixa_horaria_fim,
+                        [
+                            "104",
+                            "107",
+                            "426",
+                            "453",
+                            "472",
+                            "473",
+                            "474",
+                            "SV474",
+                            "476",
+                            "483",
+                            "SV483",
+                            "492",
+                            "867",
+                            "878",
+                            "954"
+                        ] as servicos,
+                        true as indicador_viagem_dentro_limite
+                    ),
+                    struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena, de 16/11/2026 a 20/11/2026.
+                        '2026-11-16' as data_inicio,
+                        '2026-11-20' as data_fim,
+                        cast(null as string) as faixa_horaria_inicio,
+                        cast(null as string) as faixa_horaria_fim,
+                        [
+                            "426",
+                            "453",
+                            "472",
+                            "473",
+                            "474",
+                            "SV474",
+                            "476",
+                            "483",
+                            "SV483",
+                            "492",
+                            "867",
+                            "878",
+                            "954"
+                        ] as servicos,
+                        true as indicador_viagem_dentro_limite
+                    ),
                     struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena, de 14/11/2026 a 15/11/2026.
                         '2026-11-14' as data_inicio,
                         '2026-11-15' as data_fim,
