@@ -712,4 +712,14 @@ JAE_TABLE_CAPTURE_PARAMS = {
         "primary_keys": ["id"],
         "capture_flow": "riorotativo_auxiliar",
     },
+    "teste_replicacao": {
+        "query": """
+            SELECT
+                NOW() AS checked_at,
+                pg_is_in_recovery() AS is_replica,
+                pg_last_xact_replay_timestamp() AS last_replay_at,
+                NOW() - pg_last_xact_replay_timestamp() AS replication_delay;
+        """,
+        "database": "estacionamento_db",
+    },
 }
