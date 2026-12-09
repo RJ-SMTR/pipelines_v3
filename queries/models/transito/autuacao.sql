@@ -226,11 +226,15 @@ with
             if(status_sne = "1.0", true, false) as status_sne,
             "SERPRO" as fonte,
             current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao
-        from {{ ref("view_autuacao_serpro") }}
+        from {{ ref("view_autuacao_serpro") }} as serpro_source
         {% if is_incremental() %} where {{ incremental_filter }} {% endif %}
         qualify
             row_number() over (
-                partition by id_auto_infracao order by data_atualizacao_dl desc
+                partition by id_auto_infracao
+                order by
+                    data_atualizacao_dl desc,
+                    datetime_execucao_flow desc,
+                    serpro_source.data desc
             )
             = 1
     ),

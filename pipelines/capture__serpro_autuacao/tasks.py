@@ -186,7 +186,10 @@ def extract_serpro_data(
         list[str]: Lista com o caminho do arquivo salvo
     """
     data_atualizacao_dl = timestamp.date() - timedelta(days=1)
-    print(f"Iniciando extração de dados do SERPRO para {data_atualizacao_dl}")
+    print(
+        f"Iniciando extração de dados do SERPRO para data_atualizacao_dl={data_atualizacao_dl} "
+        f"(partição data={timestamp.date()})"
+    )
 
     page_size = SERPRO_CAPTURE_PARAMS["page_size"]
     query = SERPRO_CAPTURE_PARAMS["query"].format(data=data_atualizacao_dl.strftime("%Y-%m-%d"))
