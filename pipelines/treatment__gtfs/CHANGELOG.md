@@ -1,5 +1,11 @@
 # Changelog - treatment__gtfs
 
+## [1.0.6] - 2026-12-09
+
+### Adicionado
+
+- Inclui o teste de sobreposição entre shapes regulares e alternativos nos pós-testes do feed GTFS. Uma falha impede o disparo do subfluxo de planejamento diário por essa execução. (https://github.com/RJ-SMTR/pipelines_v3/pull/975)
+
 ## [1.0.5] - 2026-12-07
 
 ### Alterado
