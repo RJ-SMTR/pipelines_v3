@@ -8,6 +8,7 @@
 select
     v.feed_start_date,
     v.sistema,
+    v.tipo_os,
     v.servico,
     v.sentido,
     v.shape_id,
