@@ -2376,3 +2376,11 @@ Número da nota fiscal da operação
 {% docs tipo_conta_operacao_controle_ctt %}
 Tipo da conta [CETT, CB ou CAER]
 {% enddocs %}
+
+{% docs journey_key %}
+Identificador único da viagem
+{% enddocs %}
+
+{% docs survey_journey_opcao_stop_name %}
+opção de stop_name do GTFS para desembarque da viagem
+{% enddocs %}

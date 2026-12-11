@@ -15,12 +15,13 @@ GTFS_DBT_TEST_EXCLUDE = (
     "tecnologia_servico sumario_faixa_servico_dia sumario_faixa_servico_dia_pagamento "
     "viagem_planejada viagens_remuneradas sumario_servico_dia_historico "
     "viagem_planejada_planejamento_dia "
-    "tag:freshness"
+    "tag:freshness test_consistencia_calendario_manual "
+    "test_consistencia_calendario__viagem_validacao"
 )
 
 GTFS_DBT_TEST_SELECT = (
     "gtfs planejamento test_consistencia_servicos_ordem_servico_gtfs "
-    "test_consistencia_planejamento_feed"
+    "test_consistencia_planejamento_feed test_shape_regular_e_alternativo_gtfs"
 )
 
 

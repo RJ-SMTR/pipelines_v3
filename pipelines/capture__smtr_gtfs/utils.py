@@ -10,19 +10,22 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from prefect import get_client, runtime
 from unidecode import unidecode
 
 from pipelines.capture__smtr_gtfs import constants
 from pipelines.common import constants as smtr_constants
 from pipelines.common.utils.extractors.api import get_api_data
-from pipelines.common.utils.extractors.gdrive import download_drive_file, get_google_api_service
+from pipelines.common.utils.extractors.gdrive import download_drive_file
 from pipelines.common.utils.fs import get_data_folder_path, save_local_file
 from pipelines.common.utils.gcp.storage import Storage
+from pipelines.common.utils.google_drive import get_google_api_service
+from pipelines.common.utils.prefect import rename_flow_run
 
 
 def filter_valid_rows(df: pd.DataFrame) -> pd.DataFrame:
     """Filtra linhas válidas do DataFrame de controle de OS."""
-    df["index"] = df.index
+    df["index"] = df.index + constants.GTFS_CONTROLE_OS_ROW_OFFSET
     df = df.dropna(how="all")
     df = df[df["Fim da Vigência da OS"] != "Sem Vigência"]
     df = df[df["Submeter mudanças para Dados"] == True]  # noqa
@@ -349,6 +352,25 @@ def get_os_info(
 
     print("Nenhuma nova OS encontrada.")
     return False, empty_selection, None, None
+
+
+def build_controle_os_metadata(os_control: dict) -> dict[str, str]:
+    """Monta as colunas de rastreio da linha da planilha Controle OS."""
+    return {
+        key: "" if pd.isna(os_control.get(column)) else str(os_control[column]).strip()
+        for column, key in constants.GTFS_CONTROLE_OS_METADATA_COLUMNS.items()
+    }
+
+
+def rename_gtfs_flow_run(data_versao_gtfs: str, os_index: int) -> None:
+    """Inclui o feed capturado e o índice da OS no nome da execução do flow."""
+    try:
+        name = f"{rename_flow_run()} - feed {data_versao_gtfs} (índice {os_index})"
+        with get_client(sync_client=True) as client:
+            client.update_flow_run(flow_run_id=runtime.flow_run.id, name=name)
+        print(f"Execução renomeada para: {name}")
+    except Exception as e:
+        print(f"Não foi possível renomear a execução: {e}")
 
 
 def filter_gtfs_table_ids(

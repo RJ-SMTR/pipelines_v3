@@ -13,7 +13,6 @@ from typing import Any, Optional, Union
 from zoneinfo import ZoneInfo
 
 import pytz
-import requests
 import yaml
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
@@ -26,6 +25,7 @@ from pipelines.common.utils.cron import cron_get_last_date, cron_get_next_date
 from pipelines.common.utils.discord import format_send_discord_message
 from pipelines.common.utils.fs import get_project_root_path
 from pipelines.common.utils.gcp.bigquery import SourceTable
+from pipelines.common.utils.github import create_github_session
 from pipelines.common.utils.openmetadata import preserve_dbt_run_results
 from pipelines.common.utils.prefect import rename_flow_run
 from pipelines.common.utils.redis import get_redis_client
@@ -335,10 +335,11 @@ def get_repo_version() -> str:
     Returns:
         str: SHA do último commit do repositório.
     """
-    response = requests.get(
-        f"{constants.REPO_URL}/commits",
-        timeout=60,
-    )
+    with create_github_session() as session:
+        response = session.get(
+            f"{constants.REPO_URL}/commits",
+            timeout=60,
+        )
     response.raise_for_status()
     return response.json()[0]["sha"]
 

@@ -1,5 +1,62 @@
 # Changelog - planejamento
 
+## [1.12.7] - 2026-12-09
+
+### Adicionado
+
+- Adiciona o teste `test_shape_regular_e_alternativo_gtfs` para identificar viagens planejadas cujo shape regular também aparece entre seus trajetos alternativos no mesmo feed. (https://github.com/RJ-SMTR/pipelines_v3/pull/975)
+
+## [1.12.6] - 2026-12-07
+
+### Corrigido
+
+- Os calendários do Plano Verão do GTFS passam a valer conforme o `tipo_os`: `S/U/D/F_VERAO` somente para a OS de `Verão` e `S/U/D/F_REG_VERAO` somente para as demais OS. A regra fica na nova macro `service_id_tipo_os_compativel` e é aplicada no `calendario` (filtra os `service_ids` do dia) e no `viagem_planejada_planejamento` (liga a viagem à OS do `tipo_os` correspondente), evitando que as viagens dos dois calendários sejam somadas no mesmo dia. (https://github.com/RJ-SMTR/pipelines_v3/pull/970)
+- O `calendario` ignora as exceções do `calendar_dates` para os calendários do Plano Verão: a ativação passa a ser definida somente pelo `tipo_os` do calendário manual. (https://github.com/RJ-SMTR/pipelines_v3/pull/970)
+
+## [1.12.5] - 2026-12-04
+
+### Adicionado
+
+- Adiciona `test_consistencia_calendario_manual` para identificar datas em que o `calendario` diverge da última captura da planilha do calendário manual (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
+
+## [1.12.4] - 2026-12-03
+
+### Corrigido
+
+- Corrige `test_consistencia_planejamento_feed` e `dbt_expectations__expect_table_aggregation_to_equal_other_table__trajetos_alternativos__viagem_planejada_planejamento` para validar somente serviços do SPPO (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+- No pré-teste do subsídio, `test_consistencia_planejamento_feed` valida apenas as combinações `(feed_start_date, tipo_dia, tipo_os)` vigentes no `calendario`, removendo falsos positivos de tipos de dia herdados do feed (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+
+### Alterado
+
+- Extrai a classificação de `sistema` de `aux_trips` para a macro `sistema_gtfs_case` (https://github.com/RJ-SMTR/pipelines_v3/pull/931).
+
+## [1.12.3] - 2026-12-02
+
+### Alterado
+
+- No pré-teste V25 do subsídio, `test_consistencia_planejamento_feed` valida os feeds GTFS presentes no calendário do intervalo da apuração. No flow do GTFS, valida o feed informado em `data_versao_gtfs` (https://github.com/RJ-SMTR/pipelines_v3/pull/940).
+
+### Adicionado
+
+- Adiciona `test_consistencia_shapes_planejamento` para identificar divergências de shapes regulares e alternativos entre `viagem_planejada_dia` e `servico_planejado_faixa_horaria`, por data, feed, sistema, serviço e sentido. (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
+### Corrigido
+
+- Estende a janela de `servico_planejado_faixa_horaria` e de `aux_os_sppo_faixa_horaria_sentido_dia` até dois dias após a data final solicitada, alinhando as partições ao planejamento diário. (https://github.com/RJ-SMTR/pipelines_v3/pull/952)
+
+## [1.12.2] - 2026-11-27
+
+### Alterado
+
+- `test_consistencia_planejamento_feed` tolera divergências de partidas e quilometragem fora de domingo no feed `2026-11-15`, pois a OS foi emitida apenas para domingo (demais tipos de dia zerados); a ausência de partidas no GTFS continua sendo acusada. Solicitado pela TR/SUBTOP/CGR (Felipe Coriolano Siqueira) em 27/11/2026, 16:38 (https://github.com/RJ-SMTR/pipelines_v3/pull/937)
+- Torna as exceções de `test_consistencia_planejamento_feed` null-safe com `coalesce(..., false)`, para que `tipo_dia`/`tipo_os` nulos não escondam divergências; recupera divergências de domingo omitidas no feed `2026-11-15` (https://github.com/RJ-SMTR/pipelines_v3/pull/937)
+
+## [1.12.1] - 2026-11-23
+
+### Alterado
+
+- Em `test_check_km_planejada.sql`, troca `!=` por `IS DISTINCT FROM` para sinalizar distância planejada nula ou divergente quando há quilometragem na Ordem de Serviço (OS). As exceções usam a data operacional, `tipo_dia` e `tipo_os` da faixa planejada. Se a faixa estiver ausente, usam o calendário. Para o período anterior a Viagens 2.0, usam `subsidio_data_versao_efetiva`. O teste sinaliza faixas ausentes com partidas previstas na OS mesmo em dias de exceção (https://github.com/RJ-SMTR/pipelines_v3/pull/904)
+
 ## [1.12.0] - 2026-11-18
 
 ### Adicionado
@@ -8,7 +65,7 @@
 
 ### Alterado
 
-- `test_consistencia_planejamento_feed` passa a tolerar as divergências de partidas e quilometragem do Ponto Facultativo a partir do feed `2026-11-07` e a OS de Verão a partir do feed `2026-11-14`, conforme solicitado pela CGR (https://github.com/RJ-SMTR/pipelines_v3/pull/875)
+- `test_consistencia_planejamento_feed` passa a tolerar as divergências de partidas e quilometragem do Ponto Facultativo a partir do feed `2026-11-07` e a OS de Verão a partir do feed `2026-11-14`, conforme solicitado pela TR/SUBTOP/CGR em 09/11/2026, 17:55 (https://github.com/RJ-SMTR/pipelines_v3/pull/875)
 - `test_consistencia_planejamento_feed` passa a acusar sempre as faixas em que a OS tem partidas e o GTFS não tem nenhuma, inclusive nos casos tolerados (eleições, Ponto Facultativo e Verão) (https://github.com/RJ-SMTR/pipelines_v3/pull/875)
 
 ## [1.11.3] - 2026-11-17

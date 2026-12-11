@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "croniter>=6.0.0",
+    "cryptography>=46.0.1",
     "datacontract-cli[duckdb]==1.2.4",
     "dbt-adapters==1.22.6",
     "dbt-bigquery==1.10.1",
@@ -17,11 +18,15 @@ dependencies = [
     "pandas>=2.2.3",
     "pandas-gbq>=0.33.0",
     "pendulum>=3.1.0",
+    "pillow>=12.2.0",
+    "polars>=1.41.2",
     "pre-commit>=4.4.0",
     "prefect==3.7.1",
     "prefect-dbt==0.7.21",
     "psycopg2-binary>=2.9.10",
+    "pyarrow>=23.0.0",
     "pydantic>=2.0,<3.0",
+    "pyjwt>=2.13.0",
     "pymysql>=1.1.1",
     "sentry-sdk>=2.53.0",
     "shandy-sqlfmt[jinjafmt]>=0.29.0",

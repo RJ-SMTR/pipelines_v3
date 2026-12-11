@@ -1,5 +1,27 @@
 # Changelog - monitoramento
 
+## [2.6.1] - 2026-12-04
+
+### Adicionado
+
+- Adiciona `test_consistencia_calendario__viagem_validacao` para identificar datas do `calendario` sem viagens ou com `tipo_dia` ou `feed_start_date` divergente (https://github.com/RJ-SMTR/pipelines_v3/pull/958).
+
+## [2.6.0] - 2026-11-30
+
+### Adicionado
+
+- Adiciona a macro `id_veiculo_jae_rio` para padronizar a normalização do `id_veiculo` dos validadores Jaé (prefixo `A2-`/`B2-` por operadora), reutilizada em `gps_viagem` e no novo `aux_gps_viagem_inferida` (https://github.com/RJ-SMTR/pipelines_v3/pull/938)
+
+### Alterado
+
+- Altera `gps_viagem` para usar a macro `id_veiculo_jae_rio` no lugar do `case` inline de normalização do `id_veiculo` dos validadores Jaé, mantendo o mesmo comportamento (https://github.com/RJ-SMTR/pipelines_v3/pull/938)
+
+## [2.5.9] - 2026-11-26
+
+### Corrigido
+
+- `gps_segmento_viagem` passa a cruzar os dados do `calendario` com a `segmento_shape` (e modelos derivados) apenas por `feed_start_date`, removendo a exigência de `feed_version` idêntico ([PR #924](https://github.com/RJ-SMTR/pipelines_v3/pull/924)).
+
 ## [2.5.8] - 2026-11-11
 
 ### Corrigido
