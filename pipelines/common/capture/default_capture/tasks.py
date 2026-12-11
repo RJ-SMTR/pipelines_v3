@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
-import pandas as pd
 import polars as pl
 import pyarrow.parquet as pq
 from prefect import task
@@ -216,7 +215,7 @@ def transform_raw_to_nested_structure(context: SourceCaptureContext):
         save_local_file(
             filepath=context.source_filepath,
             filetype=constants.SOURCE_FILETYPE,
-            data=pd.DataFrame(),
+            data=pl.DataFrame(),
         )
 
 
