@@ -3,6 +3,10 @@
 
     {%- set default_database = target.database -%}
     {% set dev_database = "rj-smtr-dev" %}
+    {% if target.name == "reprocessamento" %}
+        {{ return(dev_database) }}
+    {% endif %}
+
     {%- if custom_database_name is none -%}
 
         {% if target.name in ("dev", "hmg") %}
