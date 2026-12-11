@@ -1,5 +1,15 @@
 # Changelog - queries
 
+## [1.2.5] - 2026-12-11
+
+### Adicionado
+
+- Adiciona a macro `generate_alias_name` para prefixar o alias original com o dataset de origem no target `reprocessamento`, no formato `<dataset_original>__<alias>` (https://github.com/RJ-SMTR/pipelines_v3/pull/981)
+
+### Alterado
+
+- Ajusta as macros `generate_database_name` e `generate_schema_name` para direcionar os modelos do target `reprocessamento` a um único dataset configurável no projeto `rj-smtr-dev` (https://github.com/RJ-SMTR/pipelines_v3/pull/981)
+
 ## [1.2.4] - 2026-10-28
 
 ### Alterado
