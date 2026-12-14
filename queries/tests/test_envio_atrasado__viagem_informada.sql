@@ -1,6 +1,6 @@
 {{
     config(
-        meta={"quality_dimension": "freshness"},
+        meta={"quality_dimension": "validity"},
         severity="error",
         description="Há datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento das viagens informadas.",
     )

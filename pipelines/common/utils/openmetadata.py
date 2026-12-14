@@ -7,7 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Optional, TypedDict
 from urllib.parse import quote
@@ -87,22 +87,29 @@ def get_test_quality_dimension(test_node: dict, elementary_configs: dict) -> str
     return dimension.strip().lower() if isinstance(dimension, str) else None
 
 
-def get_dbt_run_dimensions(manifest_path: Path, run_results_path: Path) -> dict[str, str]:
-    """Seleciona as definições correspondentes aos testes executados neste par de artefatos."""
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    run_results = json.loads(run_results_path.read_text(encoding="utf-8"))
-    elementary_configs = get_elementary_test_configs(manifest)
+def _iter_dbt_tests(manifest: dict, run_results: dict) -> Iterator[tuple[dict, dict]]:
+    """Associa os resultados de testes aos respectivos nós do manifest."""
     manifest_nodes = manifest.get("nodes") or {}
-    dimensions_by_name: dict[str, set[str | None]] = {}
     for result in run_results.get("results") or []:
-        if not isinstance(result, dict) or not result.get("message"):
-            # O conector 1.13.3 ignora resultados sem mensagem.
+        if not isinstance(result, dict):
             continue
         unique_id = result.get("unique_id", "")
-        test_node = manifest_nodes.get(unique_id)
-        if not unique_id.startswith("test.") or not test_node or not test_node.get("name"):
+        if not isinstance(unique_id, str) or not unique_id.startswith("test."):
             continue
-        name = test_node["name"]
+        test_node = manifest_nodes.get(unique_id)
+        if isinstance(test_node, dict):
+            yield result, test_node
+
+
+def get_dbt_run_dimensions(manifest: dict, tests: Iterable[tuple[dict, dict]]) -> dict[str, str]:
+    """Seleciona as dimensões para as definições dos testes ingeridos pelo conector."""
+    elementary_configs = get_elementary_test_configs(manifest)
+    dimensions_by_name: dict[str, set[str | None]] = {}
+    for result, test_node in tests:
+        name = test_node.get("name")
+        if not name or not result.get("message"):
+            # O conector 1.13.3 ignora resultados sem mensagem.
+            continue
         dimension = get_test_quality_dimension(test_node, elementary_configs)
         dimensions_by_name.setdefault(name, set()).add(OPENMETADATA_DIMENSIONS.get(dimension or ""))
 
@@ -161,30 +168,17 @@ def _exact_patterns(values: Iterable[str]) -> list[str]:
 
 
 def _get_dbt_filter_patterns(
-    manifest_path: Path,
-    run_results_path: Path,
+    manifest: dict,
+    tests: Iterable[tuple[dict, dict]],
 ) -> dict[str, dict[str, list[str]]]:
     """Extrai dos resultados dbt os filtros das tabelas físicas testadas."""
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    run_results = json.loads(run_results_path.read_text(encoding="utf-8"))
     manifest_nodes = manifest.get("nodes") or {}
     manifest_sources = manifest.get("sources") or {}
 
     databases = set()
     schemas = set()
     tables = set()
-    for result in run_results.get("results") or []:
-        if not isinstance(result, dict):
-            continue
-
-        test_id = result.get("unique_id", "")
-        if not test_id.startswith("test."):
-            continue
-
-        test_node = manifest_nodes.get(test_id)
-        if not isinstance(test_node, dict):
-            continue
-
+    for _, test_node in tests:
         attached_node = test_node.get("attached_node")
         if attached_node:
             entity_ids = [attached_node]
@@ -207,9 +201,7 @@ def _get_dbt_filter_patterns(
             tables.add(table)
 
     if not databases or not schemas or not tables:
-        raise ValueError(
-            f"nenhuma tabela física encontrada para os testes de {run_results_path.name}"
-        )
+        raise ValueError("nenhuma tabela física encontrada para os testes")
 
     return {
         "databaseFilterPattern": {"includes": _exact_patterns(databases)},
@@ -219,13 +211,12 @@ def _get_dbt_filter_patterns(
 
 
 def _create_dbt_ingestion_config(
-    manifest_path: Path,
     run_results_path: Path,
+    filter_patterns: dict[str, dict[str, list[str]]],
 ) -> Path:
     """Cria o YAML de ingestão dbt com filtros derivados dos artefatos."""
     config = yaml.safe_load((CONFIG_PATH / "dbt_run_results.yaml").read_text(encoding="utf-8"))
     source_config = config["source"]["sourceConfig"]["config"]
-    filter_patterns = _get_dbt_filter_patterns(manifest_path, run_results_path)
     source_config.update(filter_patterns)
 
     destination = run_results_path.with_name("dbt_config.yaml")
@@ -317,7 +308,7 @@ def _prepare_dbt_artifact_pair(
     manifest_path: Path,
     run_results_path: Path,
     ingestion_directory: Path,
-) -> tuple[Path, Path]:
+) -> tuple[Path, Path, dict]:
     """Prepara os artefatos e contorna o bug open-metadata/OpenMetadata#29824."""
     ingestion_directory.mkdir(parents=True, exist_ok=True)
     ingestion_manifest_path = ingestion_directory / "manifest.json"
@@ -354,7 +345,7 @@ def _prepare_dbt_artifact_pair(
             f"{normalized_results} resultado(s) de {run_results_path.name}"
         )
 
-    return ingestion_manifest_path, ingestion_run_results_path
+    return ingestion_manifest_path, ingestion_run_results_path, run_results
 
 
 def _run_cli(
@@ -479,23 +470,24 @@ def ingest_dbt_artifacts(  # noqa: PLR0913
                     continue
 
                 try:
-                    ingestion_manifest_path, ingestion_run_results_path = (
-                        _prepare_dbt_artifact_pair(
-                            manifest_path,
-                            run_results_path,
-                            temporary_path / suffix.removesuffix(".json"),
-                        )
-                    )
-                    config_path = _create_dbt_ingestion_config(
+                    (
                         ingestion_manifest_path,
                         ingestion_run_results_path,
+                        run_results,
+                    ) = _prepare_dbt_artifact_pair(
+                        manifest_path,
+                        run_results_path,
+                        temporary_path / suffix.removesuffix(".json"),
+                    )
+                    manifest = json.loads(ingestion_manifest_path.read_text(encoding="utf-8"))
+                    tests = list(_iter_dbt_tests(manifest, run_results))
+                    config_path = _create_dbt_ingestion_config(
+                        ingestion_run_results_path,
+                        _get_dbt_filter_patterns(manifest, tests),
                     )
                     pending_dimensions = {}
                     try:
-                        dimensions = get_dbt_run_dimensions(
-                            ingestion_manifest_path,
-                            ingestion_run_results_path,
-                        )
+                        dimensions = get_dbt_run_dimensions(manifest, tests)
                         # A ingestão do resultado atualiza o índice do caso com a dimensão.
                         pending_dimensions = sync_dbt_test_dimensions(dimensions)
                     except (OSError, TypeError, ValueError) as error:
