@@ -1,4 +1,5 @@
 {% test check_gps_treatment(model, registros=none, aux_filtrada=none) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     {% if model.identifier == "gps_sppo" %}
         -- depends_on: {{ ref('sppo_registros') }}
         -- depends_on: {{ ref('sppo_aux_registros_filtrada') }}
@@ -28,6 +29,7 @@
 {%- endtest %}
 
 {% test check_gps_treatment_v2(model, registros, aux_filtrada) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     -- depends_on: {{ ref(registros) }}
     -- depends_on: {{ ref(aux_filtrada) }}
     {% set registros = ref(registros) %}

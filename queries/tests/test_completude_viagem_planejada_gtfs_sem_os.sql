@@ -1,6 +1,7 @@
 {{
     config(
-        description="As viagens sem Ordem de Serviço estão materializadas no planejamento diário conforme o calendário operacional."
+        meta={"quality_dimension": "completeness"},
+        description="As viagens sem Ordem de Serviço estão materializadas no planejamento diário conforme o calendário operacional.",
     )
 }}
 

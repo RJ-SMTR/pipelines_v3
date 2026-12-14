@@ -1,4 +1,5 @@
 {% test date_overlap_tipo_viagem(model) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     with
         base as (select distinct status, data_inicio, data_fim from {{ model }}),
         overlaps as (

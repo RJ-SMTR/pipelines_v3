@@ -1,4 +1,5 @@
 {% test sumario_servico_dia_tipo_soma_km(model, column_name) %}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     -- depends_on: {{ ref('valor_km_tipo_viagem') }}
     {% if execute and "faixa" in model -%}
         {%- set results = generate_km_columns() -%}

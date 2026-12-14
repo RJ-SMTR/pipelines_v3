@@ -1,6 +1,7 @@
 {{
     config(
-        description="Todos os serviços presentes na Ordem de Serviço possuem trips, e cada trip possui frequencies ou stop_times com stop_sequence = 0 para gerar viagens planejadas."
+        meta={"quality_dimension": "completeness"},
+        description="Todos os serviços presentes na Ordem de Serviço possuem trips, e cada trip possui frequencies ou stop_times com stop_sequence = 0 para gerar viagens planejadas.",
     )
 }}
 

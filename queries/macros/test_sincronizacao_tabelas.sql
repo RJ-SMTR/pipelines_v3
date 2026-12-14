@@ -6,6 +6,7 @@
     excluir_colunas=None,
     filtro_particao_modificada=False
 ) %}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
 
     {% if execute %}
         {% set model_str = model | string %}

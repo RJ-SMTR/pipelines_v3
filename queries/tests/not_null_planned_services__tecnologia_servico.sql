@@ -1,6 +1,7 @@
 {{
     config(
-        description="Todos os valores das colunas `maior_tecnologia_permitida` e `menor_tecnologia_permitida` não nulos"
+        meta={"quality_dimension": "completeness"},
+        description="Todos os valores das colunas `maior_tecnologia_permitida` e `menor_tecnologia_permitida` não nulos",
     )
 }}
 

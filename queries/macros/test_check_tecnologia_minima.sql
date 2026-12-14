@@ -1,4 +1,5 @@
 {% test test_check_tecnologia_minima(model) %}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
 
     with
         viagem_classificada as (

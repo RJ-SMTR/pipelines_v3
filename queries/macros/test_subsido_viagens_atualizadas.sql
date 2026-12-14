@@ -1,4 +1,5 @@
 {% test subsidio_viagens_atualizadas(model) -%}
+    {{ config(meta={"quality_dimension": "freshness"}) }}
     with
         viagem_completa as (
             select data, datetime_ultima_atualizacao, feed_start_date

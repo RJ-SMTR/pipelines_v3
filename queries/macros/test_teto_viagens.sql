@@ -1,4 +1,5 @@
 {% test teto_viagens(model) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     with
         planejado as (
             select distinct

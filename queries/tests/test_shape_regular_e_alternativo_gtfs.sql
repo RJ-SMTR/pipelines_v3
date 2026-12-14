@@ -1,5 +1,6 @@
 {{
     config(
+        meta={"quality_dimension": "consistency"},
         description="O shape de uma viagem planejada não pode aparecer também entre os seus trajetos alternativos no mesmo feed.",
         severity="error",
     )

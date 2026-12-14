@@ -1,4 +1,5 @@
 {% test test_consistencia_indicadores_temperatura(model) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     {% set incremental_filter %}
     data between date("{{var('start_date')}}") and date("{{ var('end_date') }}") and data >= date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
     {% endset %}
