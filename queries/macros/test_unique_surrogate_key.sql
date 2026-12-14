@@ -1,4 +1,5 @@
 {% test unique_surrogate_key(model, columns) %}
+    {{ config(meta={"quality_dimension": "uniqueness"}) }}
 
     {% set surrogate_key = dbt_utils.generate_surrogate_key(columns) %}
 

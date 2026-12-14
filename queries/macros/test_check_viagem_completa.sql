@@ -1,4 +1,5 @@
 {% test check_viagem_completa(model) -%}
+    {{ config(meta={"quality_dimension": "freshness"}) }}
     with
         data_versao_efetiva as (
             select data, feed_start_date

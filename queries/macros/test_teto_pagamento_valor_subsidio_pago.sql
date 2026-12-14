@@ -1,4 +1,5 @@
 {% test teto_pagamento_valor_subsidio_pago(model, table_id, schema, expression) -%}
+    {{ config(meta={"quality_dimension": "validity"}) }}
     with
         {{ table_id }} as (
             select *,

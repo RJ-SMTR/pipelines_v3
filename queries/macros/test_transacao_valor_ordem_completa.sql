@@ -1,4 +1,5 @@
 {% test transacao_valor_ordem_completa(model) %}
+    {{ config(meta={"quality_dimension": "completeness"}) }}
     {% set ref_model = ref("transacao_valor_ordem") %}
 
     {% if execute %}

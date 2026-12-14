@@ -7,12 +7,15 @@ import re
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Optional, TypedDict
+from urllib.parse import quote
 
+import requests
 import yaml
 from google.cloud import storage
+from jinja2 import Environment, TemplateSyntaxError, nodes
 
 from pipelines.common import constants
 from pipelines.common.utils.secret import get_env_secret
@@ -23,6 +26,21 @@ CLI_TIMEOUT_SECONDS = 600
 CONFIG_PATH = Path(__file__).parents[1] / "config" / "openmetadata"
 GCS_BUCKET_NAME = "rj-smtr"
 GCS_PREFIX = "openmetadata/dbt"
+# O enum do OpenMetadata 1.13.3 não inclui a dimensão freshness do Elementary.
+OPENMETADATA_DIMENSIONS = {
+    dimension.lower(): dimension
+    for dimension in (
+        "Accuracy",
+        "Completeness",
+        "Consistency",
+        "Integrity",
+        "SQL",
+        "Uniqueness",
+        "Validity",
+    )
+}
+ELEMENTARY_MAPPING_MACRO = "macro.elementary.get_common_tests_configs_mapping"
+REQUEST_TIMEOUT_SECONDS = 10
 
 
 class PendingDbtArtifact(TypedDict):
@@ -35,36 +53,132 @@ class PendingDbtArtifact(TypedDict):
     artifacts_path: str
 
 
+def get_elementary_test_configs(manifest: dict) -> dict:
+    """Lê o dicionário literal da macro Elementary instalada na execução dbt."""
+    macro = (manifest.get("macros") or {}).get(ELEMENTARY_MAPPING_MACRO)
+    if macro is None:
+        return {}
+    try:
+        template = Environment(extensions=["jinja2.ext.do"]).parse(macro["macro_sql"])
+        assignment = next(
+            assignment
+            for assignment in template.find_all(nodes.Assign)
+            if isinstance(assignment.target, nodes.Name)
+            and assignment.target.name == "common_tests_configs_mapping"
+            and isinstance(assignment.node, nodes.Dict)
+        )
+        return assignment.node.as_const()
+    except (KeyError, StopIteration, TemplateSyntaxError, nodes.Impossible) as error:
+        raise ValueError("não foi possível ler o mapeamento da macro do Elementary") from error
+
+
+def get_test_quality_dimension(test_node: dict, elementary_configs: dict) -> str | None:
+    """Resolve a dimensão usando a mesma precedência do Elementary."""
+    meta = {
+        **((test_node.get("config") or {}).get("meta") or {}),
+        **(test_node.get("meta") or {}),
+    }
+    test_metadata = test_node.get("test_metadata") or {}
+    namespace = test_metadata.get("namespace")
+    if namespace is None:
+        namespace = "dbt"
+    test_config = elementary_configs.get(namespace, {}).get(test_metadata.get("name"), {})
+    dimension = meta.get("quality_dimension") or test_config.get("quality_dimension")
+    return dimension.strip().lower() if isinstance(dimension, str) else None
+
+
+def _iter_dbt_tests(manifest: dict, run_results: dict) -> Iterator[tuple[dict, dict]]:
+    """Associa os resultados de testes aos respectivos nós do manifest."""
+    manifest_nodes = manifest.get("nodes") or {}
+    for result in run_results.get("results") or []:
+        if not isinstance(result, dict):
+            continue
+        unique_id = result.get("unique_id", "")
+        if not isinstance(unique_id, str) or not unique_id.startswith("test."):
+            continue
+        test_node = manifest_nodes.get(unique_id)
+        if isinstance(test_node, dict):
+            yield result, test_node
+
+
+def get_dbt_run_dimensions(manifest: dict, tests: Iterable[tuple[dict, dict]]) -> dict[str, str]:
+    """Seleciona as dimensões para as definições dos testes ingeridos pelo conector."""
+    elementary_configs = get_elementary_test_configs(manifest)
+    dimensions_by_name: dict[str, set[str | None]] = {}
+    for result, test_node in tests:
+        name = test_node.get("name")
+        if not name or not result.get("message"):
+            # O conector 1.13.3 ignora resultados sem mensagem.
+            continue
+        dimension = get_test_quality_dimension(test_node, elementary_configs)
+        dimensions_by_name.setdefault(name, set()).add(OPENMETADATA_DIMENSIONS.get(dimension or ""))
+
+    # Na versão 1.13.3, o conector usa manifest_node.name como chave da definição.
+    return {
+        name: dimension
+        for name, dimensions in dimensions_by_name.items()
+        if len(dimensions) == 1 and (dimension := next(iter(dimensions))) is not None
+    }
+
+
+def sync_dbt_test_dimensions(dimensions: dict[str, str]) -> dict[str, str]:
+    """Sincroniza definições dbt existentes e retorna as que ainda não foram criadas."""
+    if not dimensions:
+        return {}
+
+    missing = {}
+    updated = 0
+    try:
+        secret = get_env_secret("openmetadata")
+        url = f"{secret['host_port'].rstrip('/')}/v1/dataQuality/testDefinitions"
+        with requests.Session() as session:
+            session.headers["Authorization"] = f"Bearer {secret['jwt_token']}"
+            for name, dimension in dimensions.items():
+                response = session.get(
+                    f"{url}/name/{quote(name, safe='')}", timeout=REQUEST_TIMEOUT_SECONDS
+                )
+                if response.status_code == requests.codes.not_found:
+                    missing[name] = dimension
+                    continue
+                response.raise_for_status()
+                definition = response.json()
+                if (
+                    definition.get("testPlatforms") != ["dbt"]
+                    or definition.get("provider") == "system"
+                    or definition.get("dataQualityDimension") == dimension
+                ):
+                    continue
+                session.patch(
+                    f"{url}/{definition['id']}",
+                    json=[{"op": "add", "path": "/dataQualityDimension", "value": dimension}],
+                    headers={"Content-Type": "application/json-patch+json"},
+                    timeout=REQUEST_TIMEOUT_SECONDS,
+                ).raise_for_status()
+                updated += 1
+    except (KeyError, ValueError, requests.RequestException) as error:
+        print(f"OpenMetadata: falha não fatal ao sincronizar dimensões de testes dbt: {error}")
+    if updated:
+        print(f"OpenMetadata: dimensão atualizada em {updated} definição(ões) de testes dbt")
+    return missing
+
+
 def _exact_patterns(values: Iterable[str]) -> list[str]:
     """Cria padrões regex para correspondência exata dos valores informados."""
     return [f"^{re.escape(value)}$" for value in sorted(values)]
 
 
 def _get_dbt_filter_patterns(
-    manifest_path: Path,
-    run_results_path: Path,
+    manifest: dict,
+    tests: Iterable[tuple[dict, dict]],
 ) -> dict[str, dict[str, list[str]]]:
     """Extrai dos resultados dbt os filtros das tabelas físicas testadas."""
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    run_results = json.loads(run_results_path.read_text(encoding="utf-8"))
     manifest_nodes = manifest.get("nodes") or {}
     manifest_sources = manifest.get("sources") or {}
 
     databases = set()
     schemas = set()
     tables = set()
-    for result in run_results.get("results") or []:
-        if not isinstance(result, dict):
-            continue
-
-        test_id = result.get("unique_id", "")
-        if not test_id.startswith("test."):
-            continue
-
-        test_node = manifest_nodes.get(test_id)
-        if not isinstance(test_node, dict):
-            continue
-
+    for _, test_node in tests:
         attached_node = test_node.get("attached_node")
         if attached_node:
             entity_ids = [attached_node]
@@ -87,9 +201,7 @@ def _get_dbt_filter_patterns(
             tables.add(table)
 
     if not databases or not schemas or not tables:
-        raise ValueError(
-            f"nenhuma tabela física encontrada para os testes de {run_results_path.name}"
-        )
+        raise ValueError("nenhuma tabela física encontrada para os testes")
 
     return {
         "databaseFilterPattern": {"includes": _exact_patterns(databases)},
@@ -99,13 +211,12 @@ def _get_dbt_filter_patterns(
 
 
 def _create_dbt_ingestion_config(
-    manifest_path: Path,
     run_results_path: Path,
+    filter_patterns: dict[str, dict[str, list[str]]],
 ) -> Path:
     """Cria o YAML de ingestão dbt com filtros derivados dos artefatos."""
     config = yaml.safe_load((CONFIG_PATH / "dbt_run_results.yaml").read_text(encoding="utf-8"))
     source_config = config["source"]["sourceConfig"]["config"]
-    filter_patterns = _get_dbt_filter_patterns(manifest_path, run_results_path)
     source_config.update(filter_patterns)
 
     destination = run_results_path.with_name("dbt_config.yaml")
@@ -197,7 +308,7 @@ def _prepare_dbt_artifact_pair(
     manifest_path: Path,
     run_results_path: Path,
     ingestion_directory: Path,
-) -> tuple[Path, Path]:
+) -> tuple[Path, Path, dict]:
     """Prepara os artefatos e contorna o bug open-metadata/OpenMetadata#29824."""
     ingestion_directory.mkdir(parents=True, exist_ok=True)
     ingestion_manifest_path = ingestion_directory / "manifest.json"
@@ -234,7 +345,7 @@ def _prepare_dbt_artifact_pair(
             f"{normalized_results} resultado(s) de {run_results_path.name}"
         )
 
-    return ingestion_manifest_path, ingestion_run_results_path
+    return ingestion_manifest_path, ingestion_run_results_path, run_results
 
 
 def _run_cli(
@@ -359,17 +470,29 @@ def ingest_dbt_artifacts(  # noqa: PLR0913
                     continue
 
                 try:
-                    ingestion_manifest_path, ingestion_run_results_path = (
-                        _prepare_dbt_artifact_pair(
-                            manifest_path,
-                            run_results_path,
-                            temporary_path / suffix.removesuffix(".json"),
-                        )
-                    )
-                    config_path = _create_dbt_ingestion_config(
+                    (
                         ingestion_manifest_path,
                         ingestion_run_results_path,
+                        run_results,
+                    ) = _prepare_dbt_artifact_pair(
+                        manifest_path,
+                        run_results_path,
+                        temporary_path / suffix.removesuffix(".json"),
                     )
+                    manifest = json.loads(ingestion_manifest_path.read_text(encoding="utf-8"))
+                    tests = list(_iter_dbt_tests(manifest, run_results))
+                    config_path = _create_dbt_ingestion_config(
+                        ingestion_run_results_path,
+                        _get_dbt_filter_patterns(manifest, tests),
+                    )
+                    pending_dimensions = {}
+                    try:
+                        dimensions = get_dbt_run_dimensions(manifest, tests)
+                        # A ingestão do resultado atualiza o índice do caso com a dimensão.
+                        pending_dimensions = sync_dbt_test_dimensions(dimensions)
+                    except (OSError, TypeError, ValueError) as error:
+                        print(f"OpenMetadata: falha não fatal ao classificar testes dbt: {error}")
+
                     success = _run_cli(
                         config_path=config_path,
                         artifact_name=run_results_path.name,
@@ -385,6 +508,8 @@ def ingest_dbt_artifacts(  # noqa: PLR0913
 
                 if success:
                     successful_artifact_paths.append(run_results_path)
+                    # O conector cria as definições que ainda não existiam.
+                    sync_dbt_test_dimensions(pending_dimensions)
                 else:
                     failed_artifact_paths.extend([manifest_path, run_results_path])
 

@@ -1,4 +1,5 @@
 {% test check_gps_capture(model, table_id, interval) -%}
+    {{ config(meta={"quality_dimension": "completeness"}) }}
     {%- if execute -%}
         {%- if model.identifier in ["sppo_registros", "sppo_realocacao"] -%}
             with
@@ -88,6 +89,7 @@
 {%- endtest %}
 
 {% test check_gps_capture_v2(model, table_id, interval) -%}
+    {{ config(meta={"quality_dimension": "completeness"}) }}
     {% set table_ref = model %}
     {%- if execute -%}
         with

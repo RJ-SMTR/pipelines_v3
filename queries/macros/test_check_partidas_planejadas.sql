@@ -1,4 +1,5 @@
 {% test check_partidas_planejadas(model, column_name) -%}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     with
         viagem_planejada as (
             select distinct

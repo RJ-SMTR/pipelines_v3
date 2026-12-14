@@ -1,6 +1,7 @@
 {{
     config(
-        description="O tipo_dia, subtipo_dia e tipo_os do calendario correspondem à última captura da planilha do calendário manual em cada data."
+        meta={"quality_dimension": "consistency"},
+        description="O tipo_dia, subtipo_dia e tipo_os do calendario correspondem à última captura da planilha do calendário manual em cada data.",
     )
 }}
 

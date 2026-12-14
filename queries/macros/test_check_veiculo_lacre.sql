@@ -1,4 +1,5 @@
 {% test test_check_veiculo_lacre(model) %}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     with
         veiculo_dia as (
             select

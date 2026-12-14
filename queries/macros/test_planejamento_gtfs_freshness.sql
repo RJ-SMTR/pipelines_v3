@@ -1,4 +1,5 @@
 {% test planejamento_gtfs_freshness(model, partition_column, model_relation) -%}
+    {{ config(meta={"quality_dimension": "freshness"}) }}
     with
         feeds_atualizados as (
             select feed_start_date, feed_end_date, feed_update_datetime

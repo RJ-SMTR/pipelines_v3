@@ -1,4 +1,5 @@
 {% test sequential_order(model, column_name, order_column_name) %}
+    {{ config(meta={"quality_dimension": "validity"}) }}
     select *
     from
         (

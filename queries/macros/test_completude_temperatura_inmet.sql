@@ -1,4 +1,5 @@
 {% test test_completude_temperatura_inmet(model) %}
+    {{ config(meta={"quality_dimension": "completeness"}) }}
     {% set data_fim_ajustada %}
         least(
             date('{{ var("date_range_end") }}'),

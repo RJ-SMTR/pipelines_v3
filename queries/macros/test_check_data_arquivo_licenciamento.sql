@@ -1,4 +1,5 @@
 {% test test_check_data_arquivo_licenciamento(model) %}
+    {{ config(meta={"quality_dimension": "consistency"}) }}
     with
         previous_file as (
             select

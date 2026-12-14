@@ -1,6 +1,7 @@
 {{
     config(
-        description="Toda data do calendario tem viagens em viagem_validacao, com tipo_dia e feed_start_date iguais aos do calendario."
+        meta={"quality_dimension": "consistency"},
+        description="Toda data do calendario tem viagens em viagem_validacao, com tipo_dia e feed_start_date iguais aos do calendario.",
     )
 }}
 

@@ -1,5 +1,6 @@
 {{
     config(
+        meta={"quality_dimension": "consistency"},
         description="Todas as autuações pagas com inclusão confirmada possuem baixa confirmada",
         severity="warn",
     )

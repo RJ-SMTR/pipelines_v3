@@ -1,4 +1,5 @@
 {% test test_tecnologia_servico_planejado(model) %}
+    {{ config(meta={"quality_dimension": "integrity"}) }}
 
     with
         left_table as (

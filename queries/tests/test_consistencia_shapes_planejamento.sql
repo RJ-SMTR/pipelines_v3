@@ -1,5 +1,6 @@
 {{
     config(
+        meta={"quality_dimension": "consistency"},
         description="Os mesmos shapes regulares e alternativos estão disponíveis no planejamento diário e por faixa horária, por data, feed, sistema, serviço e sentido.",
     )
 }}

@@ -1,5 +1,6 @@
 {{
     config(
+        meta={"quality_dimension": "consistency"},
         description="Nenhum par de viagens válidas do mesmo veículo tem sobreposição superior ao limite configurado",
         severity="warn",
     )

@@ -1,5 +1,11 @@
 # Changelog - queries
 
+## [1.2.6] - 2026-12-14
+
+### Adicionado
+
+- Classifica os testes dbt por dimensão de qualidade no OpenMetadata usando o mapeamento do Elementary e `meta.quality_dimension` nos testes do SMTR sem mapeamento ([PR #984](https://github.com/RJ-SMTR/pipelines_v3/pull/984)).
+
 ## [1.2.5] - 2026-12-11
 
 ### Adicionado
