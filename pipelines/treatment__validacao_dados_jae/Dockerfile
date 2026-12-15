@@ -1,5 +1,5 @@
-ARG BASE_IMAGE_TAG=latest
-FROM ghcr.io/rj-smtr/pipelines_v3:${BASE_IMAGE_TAG}
+ARG BASE_IMAGE_REF
+FROM ${BASE_IMAGE_REF}
 
 USER root
 
