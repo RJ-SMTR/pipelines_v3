@@ -25,4 +25,6 @@ runs:
         context: .
         file: ./Dockerfile
         push: true
-        tags: ghcr.io/${{ inputs.repository }}:latest
+        tags: |
+          ghcr.io/${{ inputs.repository }}:latest
+          ghcr.io/${{ inputs.repository }}:${{ github.sha }}

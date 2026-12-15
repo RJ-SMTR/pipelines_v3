@@ -6,12 +6,18 @@ build:
       id: get-commit-hash
       script: git rev-parse --short HEAD
       stream_output: false
+  - prefect.deployments.steps.run_shell_script:
+      id: get-base-image-tag
+      script: git log -1 --format=%H -- Dockerfile uv.lock
+      stream_output: false
   - prefect_docker.deployments.steps.build_docker_image:
       id: build-image
       requires: prefect-docker>=0.6.5
       image_name: ghcr.io/rj-smtr/pipelines_v3/deployments
       tag: "integration__imagem_pesquisa_matriz_od-{{ get-commit-hash.stdout }}"
       dockerfile: pipelines/integration__imagem_pesquisa_matriz_od/Dockerfile
+      buildargs:
+        BASE_IMAGE_TAG: "{{ get-base-image-tag.stdout }}"
 
 push:
   - prefect_docker.deployments.steps.push_docker_image:
