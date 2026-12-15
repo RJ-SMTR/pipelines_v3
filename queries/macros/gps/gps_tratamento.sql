@@ -97,8 +97,5 @@
         current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao
     from particoes_completas
     qualify
-        row_number() over (
-            partition by id_veiculo, datetime_gps, servico order by priority
-        )
-        = 1
+        row_number() over (partition by id_veiculo, datetime_gps order by priority) = 1
 {% endmacro %}
