@@ -20,4 +20,4 @@ COPY ./pipelines/treatment__operadora_cnpj/ ./pipelines/treatment__operadora_cnp
 
 RUN sh ./pipelines/common/scripts/install-openmetadata.sh dbt
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

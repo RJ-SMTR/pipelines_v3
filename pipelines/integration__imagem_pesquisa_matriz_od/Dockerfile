@@ -35,4 +35,4 @@ COPY ./pipelines/integration__imagem_pesquisa_matriz_od ./pipelines/integration_
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

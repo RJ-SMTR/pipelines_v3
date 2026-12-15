@@ -15,4 +15,4 @@ COPY ./pipelines/treatment__planejamento_diario ./pipelines/treatment__planejame
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

@@ -13,4 +13,4 @@ COPY ./pipelines/capture__conecta_registros ./pipelines/capture__conecta_registr
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

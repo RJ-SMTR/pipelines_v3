@@ -13,4 +13,4 @@ COPY ./pipelines/capture__jae_transacao_erro ./pipelines/capture__jae_transacao_
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

@@ -13,4 +13,4 @@ COPY ./pipelines/test__raise_for_sentry ./pipelines/test__raise_for_sentry/
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

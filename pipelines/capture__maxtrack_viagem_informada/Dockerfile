@@ -13,4 +13,4 @@ COPY ./pipelines/capture__maxtrack_viagem_informada ./pipelines/capture__maxtrac
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

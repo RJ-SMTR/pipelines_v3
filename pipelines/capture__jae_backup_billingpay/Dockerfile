@@ -13,4 +13,4 @@ COPY ./pipelines/capture__jae_backup_billingpay ./pipelines/capture__jae_backup_
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

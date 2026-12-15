@@ -13,4 +13,4 @@ COPY ./pipelines/capture__jae_gps_validador ./pipelines/capture__jae_gps_validad
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

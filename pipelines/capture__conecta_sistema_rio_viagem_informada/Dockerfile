@@ -13,4 +13,4 @@ COPY ./pipelines/capture__conecta_sistema_rio_viagem_informada ./pipelines/captu
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

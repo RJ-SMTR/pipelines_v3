@@ -10,5 +10,6 @@ WORKDIR /opt/prefect/pipelines_v3
 COPY ./pyproject.toml ./uv.lock /opt/prefect/pipelines_v3/
 
 COPY ./pipelines/test__runner_deployment ./pipelines/test__runner_deployment/
+COPY ./pipelines/common/scripts/uv-sync.sh /usr/local/bin/uv-sync.sh
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh /usr/local/bin/uv-sync.sh

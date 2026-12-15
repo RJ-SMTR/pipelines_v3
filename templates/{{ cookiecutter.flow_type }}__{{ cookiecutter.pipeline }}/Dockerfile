@@ -18,4 +18,4 @@ RUN sh ./pipelines/common/scripts/install-openmetadata.sh dbt
 
 {%- endif %}
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

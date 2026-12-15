@@ -13,4 +13,4 @@ COPY ./pipelines/capture__sppo_registros ./pipelines/capture__sppo_registros/
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

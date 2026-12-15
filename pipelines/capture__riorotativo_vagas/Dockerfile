@@ -13,4 +13,4 @@ COPY ./pipelines/capture__riorotativo_vagas ./pipelines/capture__riorotativo_vag
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

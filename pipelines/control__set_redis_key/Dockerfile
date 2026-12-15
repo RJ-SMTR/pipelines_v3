@@ -13,4 +13,4 @@ COPY ./pipelines/control__set_redis_key ./pipelines/control__set_redis_key/
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

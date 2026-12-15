@@ -24,4 +24,4 @@ COPY ./pipelines/capture__jae_transacao_erro ./pipelines/capture__jae_transacao_
 
 RUN sh ./pipelines/common/scripts/install-openmetadata.sh dbt
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh

@@ -15,4 +15,4 @@ COPY ./pipelines/common/ ./pipelines/common/
 
 COPY ./queries ./queries
 
-RUN uv sync --all-packages --frozen --no-dev --no-build
+RUN sh ./pipelines/common/scripts/uv-sync.sh
