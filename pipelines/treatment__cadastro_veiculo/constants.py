@@ -13,7 +13,7 @@ from pipelines.treatment__monitoramento_veiculo import (
 )
 
 CADASTRO_VEICULO_TEST = DBTTest(
-    test_select="staging_licenciamento_stu",
+    test_select="test_check_data_arquivo_licenciamento__veiculo_licenciamento_dia",
     truncate_date=True,
 )
 
