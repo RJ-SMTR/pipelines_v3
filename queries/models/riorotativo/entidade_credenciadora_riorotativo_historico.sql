@@ -47,7 +47,7 @@ with
             razao_social,
             nome_fantasia,
             current_date("America/Sao_Paulo") as data_inicio_vigencia
-        from {{ source("rmi_dados_mestres", "pessoa_juridica") }}
+        from {{ source("rmi_smtr", "pessoa_juridica") }}
         where
             cnpj_particao
             in ({{ cnpj_partitions | join(", ") if cnpj_partitions else "null" }})
