@@ -70,7 +70,7 @@
 
 {% if execute %}
     {% set partitions_query %}
-        select cast(documento as integer)
+        select mod(abs(farm_fingerprint(documento)), 100000000000000)
         from
             (
                 select distinct documento
