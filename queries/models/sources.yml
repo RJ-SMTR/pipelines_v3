@@ -3,33 +3,163 @@ version: 2
 sources:
   - name: br_rj_riodejaneiro_bilhetagem_staging
     database: rj-smtr-staging
+    description: >
+      Origem legada de dados de bilhetagem mantida para compatibilidade com modelos residuais de cadastro e financeiro.
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
 
     tables:
       - name: transacao
+        description: >
+          Registros de transações do sistema de bilhetagem na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: transacao_riocard
+        description: >
+          Registros de transações RioCard na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha
+        description: >
+          Cadastro de linhas na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: dicionario
+        description: >
+          Dicionário de dados na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: consorcio
+        description: >
+          Cadastro de consórcios na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: operadora_transporte
+        description: >
+          Cadastro de operadoras de transporte na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: ordem_pagamento
+        description: >
+          Ordens de pagamento na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: ordem_ressarcimento
+        description: >
+          Ordens de ressarcimento na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: conta_bancaria
+        description: >
+          Contas bancárias de operadoras na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: contato_pessoa_juridica
+        description: >
+          Contatos de pessoas jurídicas na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: cliente
+        description: >
+          Cadastro de clientes na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: percentual_rateio_integracao
+        description: >
+          Percentual de rateio de integração na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: integracao_transacao
+        description: >
+          Integrações tarifárias na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: tipo_modal
+        description: >
+          Tipos de modais na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: gps_validador
+        description: >
+          GPS de validadores na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: gratuidade
+        description: >
+          Registros de gratuidade na origem legada.
+        config:
+          tags:
+            - "PII.Sensitive"
       - name: ordem_rateio
+        description: >
+          Ordens de rateio na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: servico_motorista
+        description: >
+          Serviços de motoristas na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha_sem_ressarcimento
+        description: >
+          Linhas sem ressarcimento na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: ordem_pagamento_consorcio_operadora
+        description: >
+          Ordens de pagamento por consórcio e operadora na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: ordem_pagamento_consorcio
+        description: >
+          Ordens de pagamento por consórcio na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha_consorcio
+        description: >
+          Linhas por consórcio na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: linha_consorcio_operadora_transporte
+        description: >
+          Linhas por consórcio e operadora na origem legada.
+        config:
+          tags:
+            - "PII.None"
       - name: endereco
+        description: >
+          Endereços de clientes e entidades na origem legada.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha_tarifa
+        description: >
+          Tarifas de linhas na origem legada.
+        config:
+          tags:
+            - "PII.None"
 
   - name: source_gtfs
     database: rj-smtr-staging
@@ -220,10 +350,24 @@ sources:
 
   - name: source_jae
     database: rj-smtr-staging
+    description: >
+      Dados brutos capturados dos bancos de dados operacionais do sistema de bilhetagem digital Jaé
+      (concessionária do Sistema de Bilhetagem Digital do município do Rio de Janeiro), incluindo
+      transações, integrações, ordens de pagamento, cadastro de usuários e gratuidades.
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
 
     tables:
       - name: transacao_ordem
+        description: >
+          Registros brutos de ordens de pagamento associadas a transações de bilhetagem digital Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: transacao
+        description: >
+          Registros brutos de transações e validações de cartões nos validadores do sistema de bilhetagem digital Jaé.
         config:
           freshness:
             warn_after:
@@ -245,7 +389,11 @@ sources:
                   or (data = date("{{ end.date() }}") and hora <= {{ end.hour }})
               {% endif %}
           loaded_at_field: "parse_timestamp('%Y-%m-%dT%H:%M:%E6S%Ez', safe_cast(json_value(content, '$.data_transacao') as string))"
+          tags:
+            - "PII.NonSensitive"
       - name: transacao_riocard
+        description: >
+          Registros brutos de transações com cartões RioCard processadas nos validadores do sistema Jaé.
         config:
           freshness:
             warn_after:
@@ -267,19 +415,83 @@ sources:
                   or (data = date("{{ end.date() }}") and hora <= {{ end.hour }})
               {% endif %}
           loaded_at_field: "parse_timestamp('%Y-%m-%dT%H:%M:%E6S%Ez', safe_cast(json_value(content, '$.data_transacao') as string))"
+          tags:
+            - "PII.NonSensitive"
       - name: linha
+        description: >
+          Cadastro bruto de linhas de transporte coletivo cadastradas no sistema Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: dicionario
+        description: >
+          Dicionário de dados com tabelas de domínio, códigos e descrições do sistema Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: consorcio
+        description: >
+          Cadastro bruto de consórcios operadores do sistema de transporte público municipal.
+        config:
+          tags:
+            - "PII.None"
       - name: operadora_transporte
+        description: >
+          Cadastro bruto de empresas operadoras de transporte do sistema Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: ordem_pagamento
+        description: >
+          Registros brutos de ordens de pagamento para liquidação financeira do sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: ordem_ressarcimento
+        description: >
+          Registros brutos de ordens de ressarcimento e compensação financeira do sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: conta_bancaria
+        description: >
+          Dados brutos de contas bancárias cadastradas para repasse financeiro no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: contato_pessoa_juridica
+        description: >
+          Dados de contato de representantes legais de pessoas jurídicas operadoras no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: cliente
+        description: >
+          Cadastro bruto de clientes e usuários do sistema de bilhetagem digital Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: percentual_rateio_integracao
+        description: >
+          Parâmetros brutos de rateio percentual da tarifa entre operadores em viagens com integração.
+        config:
+          tags:
+            - "PII.None"
       - name: integracao_transacao
+        description: >
+          Registros brutos de integrações tarifárias ocorridas entre validações no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: tipo_modal
+        description: >
+          Cadastro dos tipos de modais de transporte operados no sistema Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: gps_validador
+        description: >
+          Registros brutos de rastreamento e coordenadas de GPS dos validadores embarcados nos veículos.
         config:
           freshness:
             warn_after:
@@ -301,33 +513,170 @@ sources:
                   or (data = date("{{ end.date() }}") and hora <= {{ end.hour }})
               {% endif %}
           loaded_at_field: "parse_timestamp('%Y-%m-%dT%H:%M:%E*S%Ez', safe_cast(json_value(content, '$.data_tracking') as string))"
+          tags:
+            - "PII.None"
       - name: gratuidade
+        description: >
+          Registros brutos de concessão e uso de benefícios de gratuidade no sistema de transporte.
+        config:
+          tags:
+            - "PII.Sensitive"
       - name: ordem_rateio
+        description: >
+          Registros brutos de rateio financeiro de ordens de pagamento entre consórcios e operadores.
+        config:
+          tags:
+            - "PII.None"
       - name: servico_motorista
+        description: >
+          Registros brutos de alocação de serviços e jornadas de motoristas no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha_sem_ressarcimento
+        description: >
+          Cadastro bruto de linhas e serviços de transporte que não possuem ressarcimento tarifário.
+        config:
+          tags:
+            - "PII.None"
       - name: ordem_pagamento_consorcio_operadora
+        description: >
+          Registros brutos de ordens de pagamento detalhadas por consórcio e operadora de transporte.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: ordem_pagamento_consorcio
+        description: >
+          Registros brutos de ordens de pagamento consolidadas por consórcio de transporte.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: linha_consorcio
+        description: >
+          Relacionamento bruto entre linhas de transporte e seus respectivos consórcios.
+        config:
+          tags:
+            - "PII.None"
       - name: linha_consorcio_operadora_transporte
+        description: >
+          Relacionamento bruto entre linhas, consórcios e empresas operadoras de transporte.
+        config:
+          tags:
+            - "PII.None"
       - name: endereco
+        description: >
+          Registros brutos de endereços de usuários e entidades cadastrados no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: produto
+        description: >
+          Cadastro bruto de produtos tarifários, passes e cartões comercializados no sistema Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: linha_tarifa
+        description: >
+          Histórico bruto de tarifas e valores vigentes aplicados às linhas de transporte.
+        config:
+          tags:
+            - "PII.None"
       - name: transacao_retificada
+        description: >
+          Registros brutos de transações que passaram por retificação ou reprocessamento no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: lancamento
+        description: >
+          Registros brutos de lançamentos contábeis e financeiros de contas do sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: movimento
+        description: >
+          Registros brutos de movimentação financeira e saldos operacionais do sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: conta
+        description: >
+          Cadastro bruto de contas financeiras de usuários e operadores da Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: estudante
+        description: >
+          Cadastro bruto de estudantes beneficiários de gratuidade (passe livre estudantil).
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: escola
+        description: >
+          Cadastro bruto de escolas e instituições de ensino cadastradas no passe livre estudantil.
+        config:
+          tags:
+            - "PII.None"
       - name: laudo_pcd
+        description: >
+          Registros brutos de laudos médicos e pedidos de gratuidade para pessoas com deficiência (PCD).
+        config:
+          tags:
+            - "PII.Sensitive"
       - name: resultado_verificacao_captura_jae
+        description: >
+          Registros brutos de auditoria e conferência de completude da captura de dados da Jaé.
+        config:
+          tags:
+            - "PII.None"
       - name: device_operadora
+        description: >
+          Cadastro bruto de vínculo entre dispositivos validadores e operadoras de transporte.
+        config:
+          tags:
+            - "PII.None"
       - name: transacao_erro
+        description: >
+          Registros brutos de erros, rejeições e inconsistências de validação de transações no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: movimento_estacionamento_veiculo
+        description: >
+          Registros brutos de movimentações de entrada e saída de veículos em vagas do Rio Rotativo.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: estacionamento_veiculo
+        description: >
+          Registros brutos de ativações de tíquetes e uso de vagas de estacionamento rotativo.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: fiscalizacao_veiculo
+        description: >
+          Registros brutos de fiscalizações e autuações em vagas do estacionamento rotativo.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: veiculo
+        description: >
+          Cadastro bruto de veículos registrados para uso do Rio Rotativo.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: veiculo_cliente
+        description: >
+          Vínculo bruto entre clientes cadastrados e veículos no Rio Rotativo.
+        config:
+          tags:
+            - "PII.NonSensitive"
       - name: fiscalizacao
+        description: >
+          Registros brutos de fiscalização de cartões, gratuidades e passageiros no sistema Jaé.
+        config:
+          tags:
+            - "PII.NonSensitive"
 
   - name: source_sonda
     database: rj-smtr-staging
@@ -579,9 +928,19 @@ sources:
 
   - name: bilhetagem_staging
     database: rj-smtr-staging
+    description: >
+      Tabelas de apoio e exceções operacionais utilizadas no processamento e testes de bilhetagem.
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
 
     tables:
       - name: excecao_teste_transacao_valor_ordem
+        description: >
+          Tabela com registros de exceção permitidos para o teste de validação de valor de ordem de transações.
+        config:
+          tags:
+            - "PII.None"
 
   - name: mit_ipea_project
     database: rj-smtr-dev
@@ -597,16 +956,36 @@ sources:
 
   - name: dashboard_bilhetagem_jae
     database: rj-smtr
+    description: >
+      Tabelas de métricas e controles de acompanhamento da captura e operação do sistema de bilhetagem Jaé.
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
 
     tables:
       - name: ultimo_datetime_captura_confiavel
+        description: >
+          Registro do último momento de captura confiável e validado para monitoramento de painéis da bilhetagem Jaé.
+        config:
+          tags:
+            - "PII.None"
 
   - name: bilhetagem_private
     database: rj-smtr-private
     schema: bilhetagem
+    description: >
+      Conjunto de dados com restrição de acesso contendo transações brutas de bilhetagem com informações de identificação.
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
 
     tables:
       - name: transacao
+        description: >
+          Registros brutos de transações de bilhetagem com dados sensíveis ou restritos armazenados em ambiente privado.
+        config:
+          tags:
+            - "PII.Sensitive"
 
   - name: mit_ipea_project_sandbox
     database: rj-smtr-sandbox

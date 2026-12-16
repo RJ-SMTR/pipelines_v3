@@ -43,7 +43,19 @@ models:
         description: "{{ doc('id_execucao_dbt') }}"
         data_type: string
   - name: data_ordem_transacao
-    description: Tabela com relacionamento entre data_transacao e data_ordem
+    description: >
+      Tabela de de-para e controle operacional contendo o mapeamento entre a data de realização da transação
+      e a respectiva data da ordem de pagamento (data_ordem) em que foi faturada.
+      Cada linha representa a associação entre data_ordem, data_transacao e o identificador da ordem por consórcio e operador.
+      Particionada diariamente por data_ordem.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier4"
     columns:
       - name: data_ordem
         description: "{{ doc('data_ordem') }} [partição]"
@@ -64,7 +76,20 @@ models:
         description: "{{ doc('id_execucao_dbt') }}"
         data_type: string
   - name: transacao_gratuidade_estudante_municipal
-    description: View com transações de gratuidade dos estudantes da rede municipal
+    description: >
+      Tabela contendo as transações de gratuidade realizadas por estudantes da rede municipal de ensino básico do Rio de Janeiro.
+      Cada linha representa uma transação individual de gratuidade efetuada por um estudante, identificada por id_transacao.
+      Contém dados temporais históricos particionados por data da transação.
+      Construída a partir da filtragem de transacao (tipo_usuario = 'Estudante' e subtipo_usuario = 'Ensino Básico Municipal'),
+      enriquecida com cadastro de cliente e dados escolares.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier1"
     tests:
       - sincronizacao_tabelas:
           name: sincronizacao_tabelas__transacao_gratuidade_estudante_municipal
@@ -106,14 +131,20 @@ models:
         description: "{{ doc('tipo_documento_cliente') }}"
       - name: documento_cliente
         description: "{{ doc('documento_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
       - name: numero_matricula
         description: Número da matrícula do estudante
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
       - name: nome_cliente
         description: "{{ doc('nome_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
       - name: tipo_transacao_jae
@@ -131,12 +162,16 @@ models:
         description: "{{ doc('meio_pagamento') }}"
       - name: id_cre_escola
         description: "{{ doc('id_cre_escola') }} do cliente"
+        tags:
+          - "PII.Sensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
       - name: nome_escola
         description: Nome da escola
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        tags:
+          - "PII.Sensitive"
       - name: versao
         description: "{{ doc('versao') }}"
       - name: datetime_ultima_atualizacao
@@ -144,7 +179,20 @@ models:
       - name: id_execucao_dbt
         description: "{{ doc('id_execucao_dbt') }}"
   - name: extrato_cliente_cartao
-    description: Tabela de extrato do cliente
+    description: >
+      Tabela contendo o extrato e histórico de movimentações financeiras de lançamentos associados a contas e cartões da Jaé.
+      Cada linha representa um lançamento financeiro individual vinculado a uma conta ou cartão, identificado por id_unico_lancamento e id_conta.
+      Contém dados temporais históricos particionados por data do lançamento.
+      Construída a partir dos dados de lançamento financeiro da Jaé com extração de id_cliente e hash_cartao a partir da máscara contábil de id_conta,
+      enriquecida com dados cadastrais de cliente.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier1"
     columns:
       - name: data
         description: "{{ doc('data') }} [partição]"
@@ -152,10 +200,14 @@ models:
         description: Datetime de lançamento do registro de extrato
       - name: id_conta
         description: Identificador único da conta que recebeu a transferência
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: id_lancamento
@@ -164,14 +216,20 @@ models:
         description: Identificador único do lançamento da transferência com tratamento em caso de valor nulo
       - name: id_cliente
         description: "{{ doc('id_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: nome_cliente
         description: "{{ doc('nome_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: documento_cliente
         description: "{{ doc('documento_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: tipo_documento_cliente
@@ -189,7 +247,19 @@ models:
       - name: id_execucao_dbt
         description: "{{ doc('id_execucao_dbt') }}"
   - name: transacao_erro
-    description: "Tabela com os erros de processamento de transações da Jaé [filtrando erros diferentes da mesma transação e transações que já foram reprocessadas]"
+    description: >
+      Tabela de monitoramento contendo registros de transações que apresentaram erro no processamento da Jaé.
+      Cada linha representa uma tentativa de transação recebida com falha de validação ou processamento, identificada por id_transacao_recebida.
+      Contém dados temporais particionados por data da transação (ou data de inclusão do erro).
+      Construída a partir dos dados de erro da Jaé, aplicando desduplicação e exclusão de transações que já foram posteriormente reprocessadas com sucesso.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier2"
     columns:
       - name: data
         description: "{{ doc('data_transacao') }}. Se não houver, a data de inclusão do erro na tabela é utilizada [partição]"
@@ -236,6 +306,8 @@ models:
       - name: documento_operadora
         description: "{{ doc('documento_operadora') }}"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/388050497607535163/policyTags/3935188996031375059"
       - name: tipo_documento_operadora
@@ -262,16 +334,22 @@ models:
       - name: id_cliente
         description: "{{ doc('id_cliente') }}"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: saldo_cartao
         description: "{{ doc('saldo_cartao') }}"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: id_tipo_pagamento
@@ -295,6 +373,8 @@ models:
       - name: token_transacao_emv
         description: "Token da transação EMV"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: indicador_emv
@@ -318,6 +398,8 @@ models:
       - name: json_transacao
         description: "JSON completo enviado pelo validador com as informações da transação"
         data_type: string
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
       - name: versao
