@@ -573,6 +573,7 @@ sources:
 
   - name: rmi_smtr
     database: rj-rmi
+    schema: smtr
 
     tables:
       - name: pessoa_juridica
