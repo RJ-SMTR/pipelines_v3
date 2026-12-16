@@ -143,7 +143,7 @@ models:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
       - name: numero_matricula
         description: Número da matrícula do estudante
         tags:
@@ -152,7 +152,7 @@ models:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
       - name: nome_cliente
         description: "{{ doc('nome_cliente') }}"
         tags:
@@ -161,7 +161,7 @@ models:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
       - name: tipo_transacao_jae
         description: "{{ doc('tipo_transacao_jae') }}"
         data_type: string
@@ -183,14 +183,14 @@ models:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
       - name: nome_escola
         description: Nome da escola
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         tags:
           - "PII.Sensitive"
       - name: versao

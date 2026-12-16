@@ -218,7 +218,48 @@ Avaliar o conteúdo real e a possibilidade de identificação direta ou indireta
 ### Campos opcionais e condicionais
 
 - `policy_tags`: lista com o Resource Name da Policy Tag do BigQuery Data Catalog. Usar **somente** quando a coluna exigir restrição de acesso e mascaramento/controle técnico nativo no BigQuery. Não inventar resource names. A policy tag não substitui `tags` PII.
-- `meta.openmetadata.dct_access_rights`: preencher somente quando o direito de acesso da coluna for mais restritivo que o nível global do modelo. Exemplo do guia: `Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)`. Não repetir o valor global em todas as colunas nem inferir a restrição. (Adicionar sempre que a coluna tiver policy tags)
+- `meta.openmetadata.dct_access_rights`: preencher somente quando o direito de acesso da coluna for mais restritivo que o nível global do modelo. Não repetir o valor global em todas as colunas nem inferir a restrição. (Adicionar sempre que a coluna tiver policy tags)
+  - Valores Permitidos para Nível de Acesso (dct_access_rights):
+    - Restrito - Preparatório de Defesa Jurídica do MRJ (Art. 1º da Resolução PGM nº 1141/2023)
+    - Restrito - Informação Preparatória (Art. 7º, §3º, da Lei nº 12.527/2011)
+    - Restrito - Fase Interna da Licitação (Art. 34 da Lei nº 13.303/2016 e Lei nº 14.133/2021)
+    - Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)
+    - Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)
+    - Restrito - Informações Confidenciais da Assistência Social (Código de Ética do Assistente Social - Lei 8662/1993)
+    - Restrito - Processo Disciplinar ou Sindicância (Decreto nº 38.256/2014)
+    - Restrito - Processos de Autocomposição (Art. 30 da Lei nº 13.140/2015)
+    - Restrito - Situação Econômico-Financeira de Sujeito Passivo (Art. 198, caput, da Lei nº 5.172/1966 - CTN)
+    - Restrito - Tratados, Acordos e Atos Internacionais (Art. 36 da Lei nº 12.527/2011)
+    - Restrito - Direito Autoral (Lei nº 9.610/1998)
+    - Restrito - Propriedade Intelectual (software) (Lei nº 9.609/1998)
+    - Restrito - Protocolo pendente de análise de restrição (Art. 6º, III, da Lei nº 12.527/2011)
+    - Restrito - Segredo de Justiça no Processo Civil (Art. 189 da Lei 13.105/2015)
+    - Restrito - Segredo de Justiça no Processo Penal (Art. 201, §6º, do Decreto-Lei 3.689/1941)
+    - Restrito - Segredo Industrial (Lei nº 9.279/1996)
+    - Restrito - Sigilo Comercial (Sociedades Anônimas) (Art. 155, § 2º da Lei nº 6.404/1976)
+    - Restrito - Sigilo Contábil (Art. 1.190 da Lei nº 10.406/2002)
+    - Restrito - Sigilo de nome, imagem, qualificação e demais info (Art. 5º, II da Lei 12.850/13)
+    - Restrito - Sigilo do Inquérito Policial (Art. 20 do Decreto-Lei 3.689/1941)
+    - Restrito - Sigilo dos autos (Art. 7° da Resolução CNMP n° 23/2007)
+    - Restrito - Sigilo Empresarial (Art. 169 da Lei nº 11.101/2005)
+    - Restrito - Sigilo Funcional - SFC (Art. 26, §3º, da Lei nº 10.180/2001)
+    - Restrito - Sigilo por Possibilidade de Risco ou Dano (Art. 45 do Decreto nº 7.845/2012)
+    - Restrito - Sigilo Procedimento Admin. de Responsabilização (Art. 5º do Decreto nº 11.129/2022)
+    - Restrito - Sigilo Profissão do Advogado (Art. 7°, inciso II, da Lei n°11.767/2008)
+    - Sigiloso - Documento Preparatório - Sigiloso (Art. 7º, § 3º, da Lei nº 12.527/2001)
+    - Sigiloso - Informação Pessoal Sensível (Art. 31 da Lei nº 12.527/2011)
+    - Sigiloso - Reserva do Processo Ético (Art. 13 do Decreto nº 6.029/2007 e Art. 14 da Reso)
+    - Sigiloso - Segredo de Justiça no Processo Civil (Art. 189 da Lei 13.105/2015)
+    - Sigiloso - Segredo de Justiça no Processo Penal (Art. 201, §6º, do Decreto-Lei 3.689/1941)
+    - Sigiloso - Sigilo Bancário (Art. 1º da Lei Complementar nº 105/2001b)
+    - Sigiloso - Sigilo Fiscal (Art. 198, caput, da Lei nº 5.172/1966)
+    - Sigiloso - Sigilo de Acordo de Leniência (Art. 31, §1º, do Decreto nº 8.420/2015)
+    - Sigiloso - Sigilo do Inquérito Policial (Art. 20 do Decreto-Lei 3.689/1941)
+    - Sigiloso - Sigilo dos autos (Art. 7° da Resolução CNMP n° 23/2007)
+    - Sigiloso - Sigilo Procedimento Administ. de Responsabilização (Art. 5º do Decreto nº 11.129/2022)
+    - Sigiloso - Sigilo Profissão de Advogado (Art. 7°, inciso II, da Lei n°11.767/2008)
+    - Outros da lista oficial da LAI/DCAT-BR: https://github.com/cgugovbr/guia-ckan/blob/master/INTEGRACAO-DCAT-BR.md
+
 - Outras propriedades preexistentes devem ser preservadas.
 
 ### Estrutura de referência

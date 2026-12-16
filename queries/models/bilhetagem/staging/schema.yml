@@ -27,21 +27,21 @@ models:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
       - name: numero_matricula
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
       - name: id_unico
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
 
   - name: aux_gratuidade
@@ -148,7 +148,7 @@ models:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
         meta:
           openmetadata:
-            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+            dct_access_rights: "Sigiloso - Informação Pessoal Sensível (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: id_unico
         policy_tags:
