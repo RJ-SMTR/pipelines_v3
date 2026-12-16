@@ -1,5 +1,11 @@
 # Changelog - planejamento
 
+## [1.12.7] - 2026-12-09
+
+### Adicionado
+
+- Adiciona o teste `test_shape_regular_e_alternativo_gtfs` para identificar viagens planejadas cujo shape regular também aparece entre seus trajetos alternativos no mesmo feed. (https://github.com/RJ-SMTR/pipelines_v3/pull/975)
+
 ## [1.12.6] - 2026-12-07
 
 ### Corrigido

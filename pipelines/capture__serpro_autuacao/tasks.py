@@ -6,7 +6,7 @@ Tasks para captura de dados do SERPRO
 import os
 import socket as _socket
 import ssl as _ssl
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import partial
 from pathlib import Path
 
@@ -180,15 +180,19 @@ def extract_serpro_data(
 
     Args:
         raw_filepath: Template do caminho para salvar o arquivo raw
-        timestamp: Timestamp da captura para filtrar os dados
+        timestamp: Timestamp da partição de captura. A consulta usa o dia anterior.
 
     Returns:
         list[str]: Lista com o caminho do arquivo salvo
     """
-    print(f"Iniciando extração de dados do SERPRO para {timestamp.date()}")
+    data_atualizacao_dl = timestamp.date() - timedelta(days=1)
+    print(
+        f"Iniciando extração de dados do SERPRO para data_atualizacao_dl={data_atualizacao_dl} "
+        f"(partição data={timestamp.date()})"
+    )
 
     page_size = SERPRO_CAPTURE_PARAMS["page_size"]
-    query = SERPRO_CAPTURE_PARAMS["query"].format(data=timestamp.strftime("%Y-%m-%d"))
+    query = SERPRO_CAPTURE_PARAMS["query"].format(data=data_atualizacao_dl.strftime("%Y-%m-%d"))
     print(f"Executando query:\n{query}")
 
     filepaths = []
