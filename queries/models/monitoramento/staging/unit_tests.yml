@@ -72,3 +72,38 @@ unit_tests:
         v_no_limite,A2-007,no_limite,jae
         v_a,A2-007,100,maxtrack
         v_brt,BRT-001,100,brt
+
+  - name: viagem_informada_validacao_seleciona_ultimo_envio_no_prazo
+    model: aux_viagem_informada_validacao
+    overrides:
+      vars:
+        tipo_materializacao: subsidio
+        DATA_SUBSIDIO_V26_INICIO: "2026-08-16"
+    given:
+      - input: ref('viagem_informada_monitoramento')
+        format: sql
+        rows: |
+          select * from unnest([
+            struct(date '2026-11-08' as data, 'normal' as id_viagem, 'rioonibus' as fonte_viagem, datetime '2026-11-10 08:00:00' as datetime_processamento, datetime '2026-11-12 09:00:00' as datetime_captura),
+            struct(date '2026-11-08', 'normal', 'rioonibus', datetime '2026-11-13 23:59:59', datetime '2026-11-15 09:00:00'),
+            struct(date '2026-11-08', 'normal', 'rioonibus', datetime '2026-11-20 08:00:00', datetime '2026-11-21 09:00:00'),
+            struct(date '2026-11-08', 'excecao', 'conecta', datetime '2026-11-10 08:00:00', datetime '2026-11-11 09:00:00'),
+            struct(date '2026-11-08', 'excecao', 'conecta', datetime '2026-11-20 23:59:59', datetime '2026-11-21 09:00:00'),
+            struct(date '2026-11-08', 'excecao', 'conecta', datetime '2026-11-21 00:00:00', datetime '2026-11-22 09:00:00'),
+            struct(date '2026-11-08', 'fora_do_prazo', 'rioonibus', datetime '2026-11-20 08:00:00', datetime '2026-11-21 09:00:00'),
+            struct(date '2026-08-15', 'anterior_v26', 'rioonibus', datetime '2026-08-17 08:00:00', datetime '2026-08-24 09:00:00'),
+            struct(date '2026-08-15', 'anterior_v26', 'rioonibus', datetime '2026-08-20 08:00:00', datetime '2026-08-21 09:00:00')
+          ])
+      - input: ref('aux_viagem_validacao_excecao')
+        format: sql
+        rows: |
+          select date '2026-11-08' as data_inicio, date '2026-11-08' as data_fim,
+            'conecta' as fonte_viagem, date '2026-11-20' as data_limite_envio
+    expect:
+      format: csv
+      rows: |
+        id_viagem,datetime_processamento
+        normal,2026-11-13 23:59:59
+        excecao,2026-11-20 23:59:59
+        fora_do_prazo,2026-11-20 08:00:00
+        anterior_v26,2026-08-17 08:00:00
