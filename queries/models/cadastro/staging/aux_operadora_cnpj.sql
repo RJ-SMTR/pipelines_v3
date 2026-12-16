@@ -103,7 +103,7 @@ with
             situacao_cadastral.motivo_descricao as motivo_situacao_cadastral,
             situacao_especial.descricao as situacao_especial,
             situacao_especial.data as data_situacao_especial
-        from {{ source("rmi_dados_mestres", "pessoa_juridica") }}
+        from {{ source("rmi_smtr", "pessoa_juridica") }}
         where cnpj_particao in ({{ partitions | join(", ") }})
 
     ),
