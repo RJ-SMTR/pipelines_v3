@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Altera source dos dados de PJ no modelo `entidade_credenciadora_riorotativo_historico.sql`
+- Altera source dos dados de PJ no modelo `entidade_credenciadora_riorotativo_historico.sql` (https://github.com/RJ-SMTR/pipelines_v3/pull/988)
 
 ## [1.2.6] - 2026-10-15
 

@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Altera source dos dados de PJ no modelo `aux_operadora_cnpj.sql`
+- Altera source dos dados de PJ no modelo `aux_operadora_cnpj.sql` (https://github.com/RJ-SMTR/pipelines_v3/pull/988)
 
 ## [1.8.6] - 2026-10-14
 
