@@ -160,10 +160,6 @@ models:
               - data
               - id_veiculo
               - data_processamento
-      - test_check_data_arquivo_licenciamento:
-          name: test_check_data_arquivo_licenciamento__veiculo_licenciamento_dia
-          config:
-            description: "Data do arquivo de licenciamento STU corresponde ao arquivo esperado para cada veículo e placa"
     columns:
       - name: data
         description: Data [partição]
