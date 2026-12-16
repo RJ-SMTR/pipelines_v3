@@ -14,17 +14,18 @@ unit_tests:
         is_incremental: false
 
     given:
-      - input: ref('viagem_informada_monitoramento')
-        format: csv
+      - input: ref('aux_viagem_informada_validacao')
+        format: sql
         rows: |
-          data,id_viagem,datetime_partida,datetime_chegada,modo,id_veiculo,trip_id,route_id,shape_id,servico,sentido,fonte_gps,fonte_viagem
-          2026-09-15,v_a,2026-09-15 08:00:00,2026-09-15 09:00:00,onibus,A2-007,trip-1,route-1,shape-1,100,I,maxtrack,maxtrack
-          2026-09-15,v_b,2026-09-15 08:00:00,2026-09-15 09:00:00,onibus,B2-123,trip-1,route-1,shape-1,100,I,maxtrack,maxtrack
-          2026-09-15,v_incompativel,2026-09-15 08:00:00,2026-09-15 09:00:00,onibus,A2-008,trip-1,route-1,shape-1,100,I,conecta,maxtrack
-          2026-10-16,v_no_limite,2026-10-16 08:00:00,2026-10-16 09:00:00,onibus,A2-007,trip-1,route-1,shape-1,100,I,maxtrack,maxtrack
-          2026-10-17,v_apos_corte,2026-10-17 08:00:00,2026-10-17 09:00:00,onibus,A2-007,trip-1,route-1,shape-1,100,I,maxtrack,maxtrack
-          2026-08-23,v_antes_excecao,2026-08-23 08:00:00,2026-08-23 09:00:00,onibus,A2-007,trip-1,route-1,shape-1,100,I,maxtrack,maxtrack
-          2026-09-15,v_brt,2026-09-15 08:00:00,2026-09-15 09:00:00,onibus,BRT-001,trip-1,route-1,shape-1,100,I,brt,maxtrack
+          select * from unnest([
+            struct(date '2026-09-15' as data, 'v_a' as id_viagem, datetime '2026-09-15 08:00:00' as datetime_partida, datetime '2026-09-15 09:00:00' as datetime_chegada, 'onibus' as modo, 'A2-007' as id_veiculo, 'trip-1' as trip_id, 'route-1' as route_id, 'shape-1' as shape_id, '100' as servico, 'I' as sentido, 'maxtrack' as fonte_gps, 'maxtrack' as fonte_viagem),
+            struct(date '2026-09-15', 'v_b', datetime '2026-09-15 08:00:00', datetime '2026-09-15 09:00:00', 'onibus', 'B2-123', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'maxtrack', 'maxtrack'),
+            struct(date '2026-09-15', 'v_incompativel', datetime '2026-09-15 08:00:00', datetime '2026-09-15 09:00:00', 'onibus', 'A2-008', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'conecta', 'maxtrack'),
+            struct(date '2026-10-16', 'v_no_limite', datetime '2026-10-16 08:00:00', datetime '2026-10-16 09:00:00', 'onibus', 'A2-007', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'maxtrack', 'maxtrack'),
+            struct(date '2026-10-17', 'v_apos_corte', datetime '2026-10-17 08:00:00', datetime '2026-10-17 09:00:00', 'onibus', 'A2-007', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'maxtrack', 'maxtrack'),
+            struct(date '2026-08-23', 'v_antes_excecao', datetime '2026-08-23 08:00:00', datetime '2026-08-23 09:00:00', 'onibus', 'A2-007', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'maxtrack', 'maxtrack'),
+            struct(date '2026-09-15', 'v_brt', datetime '2026-09-15 08:00:00', datetime '2026-09-15 09:00:00', 'onibus', 'BRT-001', 'trip-1', 'route-1', 'shape-1', '100', 'I', 'brt', 'maxtrack')
+          ])
 
       - input: ref('gps_validador')
         format: csv

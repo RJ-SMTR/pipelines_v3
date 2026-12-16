@@ -218,31 +218,8 @@ with
             ifnull(
                 datetime_processamento >= datetime_chegada_considerada, true
             ) as indicador_processamento_apos_chegada,
-            ifnull(
-                (
-                    c.data < date("{{ var('DATA_SUBSIDIO_V26_INICIO') }}")
-                    or (
-                        c.datetime_processamento is not null
-                        and date(c.datetime_processamento)
-                        <= date_add(c.data, interval 5 day)
-                    )
-                    {% if var("tipo_materializacao") != "monitoramento" %}
-                        or exists (
-                            select 1
-                            from {{ ref("aux_viagem_validacao_excecao") }} e
-                            where
-                                c.data between e.data_inicio and e.data_fim
-                                and (
-                                    e.fonte_viagem is null
-                                    or e.fonte_viagem = c.fonte_viagem
-                                )
-                                and c.datetime_processamento is not null
-                                and date(c.datetime_processamento)
-                                <= e.data_limite_envio
-                        )
-                    {% endif %}
-                ),
-                false
+            coalesce(
+                {{ indicador_prazo_envio_viagem("c") }}, false
             ) as indicador_prazo_envio,
             service_ids,
             tipo_dia,

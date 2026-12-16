@@ -63,8 +63,7 @@ with
             sentido,
             fonte_gps,
             fonte_viagem
-        from {{ ref("viagem_informada_monitoramento") }}
-        {# from `rj-smtr.monitoramento.viagem_informada` #}
+        from {{ ref("aux_viagem_informada_validacao") }}
         where {{ incremental_filter }}
     ),
     gps_onibus as (
