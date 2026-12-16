@@ -218,7 +218,7 @@ Avaliar o conteúdo real e a possibilidade de identificação direta ou indireta
 ### Campos opcionais e condicionais
 
 - `policy_tags`: lista com o Resource Name da Policy Tag do BigQuery Data Catalog. Usar **somente** quando a coluna exigir restrição de acesso e mascaramento/controle técnico nativo no BigQuery. Não inventar resource names. A policy tag não substitui `tags` PII.
-- `meta.openmetadata.dct_access_rights`: preencher somente quando o direito de acesso da coluna for mais restritivo que o nível global do modelo. Exemplo do guia: `Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)`. Não repetir o valor global em todas as colunas nem inferir a restrição.
+- `meta.openmetadata.dct_access_rights`: preencher somente quando o direito de acesso da coluna for mais restritivo que o nível global do modelo. Exemplo do guia: `Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)`. Não repetir o valor global em todas as colunas nem inferir a restrição. (Adicionar sempre que a coluna tiver policy tags)
 - Outras propriedades preexistentes devem ser preservadas.
 
 ### Estrutura de referência

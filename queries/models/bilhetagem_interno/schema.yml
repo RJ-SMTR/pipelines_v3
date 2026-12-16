@@ -16,11 +16,17 @@ models:
         data_type: string
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: id_conta
         description: Identificador único da conta que recebeu a transferência
         data_type: string
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_conta
         description: Tipo da conta que recebeu a transferência
         data_type: string
@@ -135,18 +141,27 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: numero_matricula
         description: Número da matrícula do estudante
         tags:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: nome_cliente
         description: "{{ doc('nome_cliente') }}"
         tags:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_transacao_jae
         description: "{{ doc('tipo_transacao_jae') }}"
         data_type: string
@@ -166,10 +181,16 @@ models:
           - "PII.Sensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: nome_escola
         description: Nome da escola
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1101226827904472521"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         tags:
           - "PII.Sensitive"
       - name: versao
@@ -204,12 +225,18 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
         tags:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: id_lancamento
         description: Identificador único do lançamento da transferência
       - name: id_unico_lancamento
@@ -220,18 +247,27 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: nome_cliente
         description: "{{ doc('nome_cliente') }}"
         tags:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: documento_cliente
         description: "{{ doc('documento_cliente') }}"
         tags:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_documento_cliente
         description: "{{ doc('tipo_documento_cliente') }}"
       - name: tipo_movimento
@@ -310,6 +346,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/388050497607535163/policyTags/3935188996031375059"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_documento_operadora
         description: "{{ doc('tipo_documento_operadora') }}"
         data_type: string
@@ -338,6 +377,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
         data_type: string
@@ -345,6 +387,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: saldo_cartao
         description: "{{ doc('saldo_cartao') }}"
         data_type: string
@@ -352,6 +397,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: id_tipo_pagamento
         description: "Identificador do tipo pagamento na tabela bilhetagem.dicionario"
         data_type: string
@@ -377,6 +425,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: indicador_emv
         description: "Indica se a transação é EMV"
         data_type: bool
@@ -402,6 +453,9 @@ models:
           - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: versao
         description: "{{ doc('versao') }}"
       - name: datetime_ultima_atualizacao

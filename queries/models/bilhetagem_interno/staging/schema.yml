@@ -59,6 +59,9 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/388050497607535163/policyTags/3935188996031375059'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_documento_operadora
         description: "{{ doc('tipo_documento_operadora') }}"
         data_type: string
@@ -85,16 +88,25 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: saldo_cartao
         description: "{{ doc('saldo_cartao') }}"
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: id_tipo_pagamento
         description: "Identificador do tipo pagamento na tabela bilhetagem.dicionario"
         data_type: string
@@ -118,6 +130,9 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: indicador_emv
         description: "Indica se a transação é EMV"
         data_type: bool
@@ -141,6 +156,9 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: versao
         description: "{{ doc('versao') }}"
       - name: datetime_ultima_atualizacao
