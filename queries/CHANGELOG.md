@@ -1,5 +1,12 @@
 # Changelog - queries
 
+## [1.2.7] - 2026-12-16
+
+### Adicionado
+
+- Adiciona a macro `indicador_prazo_envio_viagem`, que verifica o prazo de envio de cinco dias e as exceções de `aux_viagem_validacao_excecao` para uma viagem informada (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+
 ## [1.2.6] - 2026-12-15
 
 ### Corrigido

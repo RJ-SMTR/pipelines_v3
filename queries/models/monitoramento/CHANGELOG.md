@@ -1,5 +1,22 @@
 # Changelog - monitoramento
 
+## [2.7.0] - 2026-12-16
+
+### Adicionado
+
+- Adiciona `aux_viagem_informada_validacao`, que seleciona um envio por viagem: o último envio no prazo e, na falta dele, o último envio. O prazo considera os cinco dias e as exceções de `aux_viagem_validacao_excecao` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+### Alterado
+
+- Altera `viagem_informada_monitoramento` para manter todos os envios, com granularidade `(data, id_viagem, datetime_processamento)`. Recapturas do mesmo envio mantêm a captura mais recente (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Altera `gps_viagem`, `gps_segmento_viagem`, `viagem_validacao` e `test_envio_atrasado__viagem_informada` para ler `aux_viagem_informada_validacao`. Reenvios fora do prazo não substituem mais envios no prazo na validação (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Altera `viagem_validacao` para reprocessar todas as viagens das partições selecionadas. Com `use_partition_dates`, o reprocessamento do intervalo informado não exige mais exceção; a execução diária mantém a janela de `viagem_validacao_max_age_days` (6 dias) (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+### Removido
+
+- Remove de `viagem_validacao` a CTE `viagens_reprocessadas` e a união com as viagens não reprocessadas de `{{ this }}` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+
 ## [2.6.1] - 2026-12-04
 
 ### Adicionado
