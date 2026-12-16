@@ -1,5 +1,11 @@
 # Changelog - cadastro
 
+## [1.8.7] - 2026-12-16
+
+### Alterado
+
+- Altera source dos dados de PJ no modelo `aux_operadora_cnpj.sql`
+
 ## [1.8.6] - 2026-10-14
 
 ### Adicionado

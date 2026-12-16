@@ -571,8 +571,8 @@ sources:
     tables:
       - name: autuacao_controle_negativacao
 
-  - name: rmi_dados_mestres
-    database: rj-crm-registry
+  - name: rmi_smtr
+    database: rj-rmi
 
     tables:
       - name: pessoa_juridica

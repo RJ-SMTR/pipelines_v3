@@ -1,5 +1,11 @@
 # Changelog - riorotativo
 
+## [1.2.7] - 2026-12-16
+
+### Alterado
+
+- Altera source dos dados de PJ no modelo `entidade_credenciadora_riorotativo_historico.sql`
+
 ## [1.2.6] - 2026-10-15
 
 ### Alterado
