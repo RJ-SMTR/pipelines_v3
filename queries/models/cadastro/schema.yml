@@ -160,8 +160,6 @@ models:
               - data
               - id_veiculo
               - data_processamento
-      - test_check_data_arquivo_licenciamento:
-          name: test_check_data_arquivo_licenciamento__veiculo_licenciamento_dia
     columns:
       - name: data
         description: Data [partição]
