@@ -1,4 +1,7 @@
-FROM ghcr.io/rj-smtr/pipelines_v3:latest
+ARG BASE_IMAGE_REF
+FROM ${BASE_IMAGE_REF}
+
+USER root
 
 LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3
 
@@ -17,4 +20,4 @@ COPY ./pipelines/treatment__operadora_cnpj/ ./pipelines/treatment__operadora_cnp
 
 RUN sh ./pipelines/common/scripts/install-openmetadata.sh dbt
 
-RUN uv sync --all-packages
+RUN sh ./pipelines/common/scripts/uv-sync.sh

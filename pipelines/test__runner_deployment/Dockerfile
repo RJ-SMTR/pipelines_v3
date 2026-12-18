@@ -1,4 +1,7 @@
-FROM ghcr.io/rj-smtr/pipelines_v3:latest
+ARG BASE_IMAGE_REF
+FROM ${BASE_IMAGE_REF}
+
+USER root
 
 LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3
 
@@ -7,5 +10,6 @@ WORKDIR /opt/prefect/pipelines_v3
 COPY ./pyproject.toml ./uv.lock /opt/prefect/pipelines_v3/
 
 COPY ./pipelines/test__runner_deployment ./pipelines/test__runner_deployment/
+COPY ./pipelines/common/scripts/uv-sync.sh /usr/local/bin/uv-sync.sh
 
-RUN uv sync --all-packages
+RUN sh /usr/local/bin/uv-sync.sh

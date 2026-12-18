@@ -1,4 +1,7 @@
-FROM ghcr.io/rj-smtr/pipelines_v3:latest
+ARG BASE_IMAGE_REF
+FROM ${BASE_IMAGE_REF}
+
+USER root
 
 LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3
 
@@ -10,4 +13,4 @@ COPY ./pipelines/capture__conecta_sistema_rio_viagem_informada ./pipelines/captu
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages
+RUN sh ./pipelines/common/scripts/uv-sync.sh

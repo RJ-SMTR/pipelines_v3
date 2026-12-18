@@ -6,12 +6,19 @@ build:
       id: get-commit-hash
       script: git rev-parse --short HEAD
       stream_output: false
+  - prefect.deployments.steps.run_shell_script:
+      id: get-base-image-ref
+      script: docker pull ghcr.io/rj-smtr/pipelines_v3:latest >/dev/null && docker image inspect ghcr.io/rj-smtr/pipelines_v3:latest | python -c 'import json, sys; print(json.load(sys.stdin)[0]["RepoDigests"][0])'
+      stream_output: false
+      shell: true
   - prefect_docker.deployments.steps.build_docker_image:
       id: build-image
       requires: prefect-docker>=0.6.5
       image_name: ghcr.io/rj-smtr/pipelines_v3/deployments
       tag: "capture__jae_ordem_pagamento-{{ get-commit-hash.stdout }}"
       dockerfile: pipelines/capture__jae_ordem_pagamento/Dockerfile
+      buildargs:
+        BASE_IMAGE_REF: "{{ get-base-image-ref.stdout }}"
 
 push:
   - prefect_docker.deployments.steps.push_docker_image:

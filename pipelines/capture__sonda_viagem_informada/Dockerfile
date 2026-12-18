@@ -1,4 +1,7 @@
-FROM ghcr.io/rj-smtr/pipelines_v3:latest
+ARG BASE_IMAGE_REF
+FROM ${BASE_IMAGE_REF}
+
+USER root
 
 LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3
 
@@ -10,4 +13,4 @@ COPY ./pipelines/capture__sonda_viagem_informada ./pipelines/capture__sonda_viag
 
 COPY ./pipelines/common/ ./pipelines/common/
 
-RUN uv sync --all-packages
+RUN sh ./pipelines/common/scripts/uv-sync.sh
