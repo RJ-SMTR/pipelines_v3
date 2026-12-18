@@ -735,6 +735,14 @@ sources:
       - name: cloudaudit_googleapis_com_data_access
       - name: cloudaudit_googleapis_com_data_access_*
 
+  - name: elementary
+    database: rj-smtr
+    schema: elementary
+
+    tables:
+      - name: elementary_test_results
+      - name: dbt_invocations
+
   - name: bq_logs_dev
     database: rj-smtr-dev
     schema: bq_logs
