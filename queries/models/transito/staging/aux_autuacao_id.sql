@@ -44,7 +44,7 @@ with
     new_data as (
         select s.*
         from source s
-        {% if is_incremental() %}
+        {% if is_incremental() and partitions | length > 0 %}
             left join
                 {{ this }} t
                 on s.data = t.data
@@ -53,6 +53,7 @@ with
                 and t.data in ({{ partitions | join(", ") }})
             where
                 t.id_auto_infracao is null and s.data in ({{ partitions | join(", ") }})
+        {% elif is_incremental() %} where false
         {% endif %}
     ),
     hash_id as (
