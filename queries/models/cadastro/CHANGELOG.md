@@ -1,5 +1,11 @@
 # Changelog - cadastro
 
+## [1.8.8] - 2026-12-17
+
+### Alterado
+
+- Converte `test_check_data_arquivo_licenciamento__veiculo_licenciamento_dia` em teste singular, preservando a descrição no alerta do Discord. Resolve a data inicial dos arquivos STU antes da consulta principal para reduzir a leitura de partições. (https://github.com/RJ-SMTR/pipelines_v3/pull/989)
+
 ## [1.8.7] - 2026-12-16
 
 ### Alterado
