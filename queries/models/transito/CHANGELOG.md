@@ -1,5 +1,11 @@
 # Changelog - transito
 
+## [1.0.7] - 2026-12-18
+
+### Corrigido
+
+- Corrige a execução incremental de `aux_autuacao_id` quando a janela de tratamento não tem partições a processar ([#995](https://github.com/RJ-SMTR/pipelines_v3/pull/995)).
+
 ## [1.0.6] - 2026-09-15
 
 ### Alterado
