@@ -5,6 +5,12 @@
 ### Adicionado
 
 - Adiciona a macro `indicador_prazo_envio_viagem`, que verifica o prazo de envio de cinco dias e as exceções de `aux_viagem_validacao_excecao` para uma viagem informada (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Adiciona o teste singular `test_resultado_testes_diarios__gps_onibus`, que alerta quando os testes diários de `gps_onibus_conecta`, `gps_onibus_zirix`, `gps_v2_onibus_maxtrack` ou `gps_v2_onibus_conecta_sistema_rio` tiveram falha, alerta ou nenhum resultado registrado pelo Elementary em algum dia do período testado, a partir de 2026-12-18 (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+- Adiciona a source `elementary` com as tabelas `elementary_test_results` e `dbt_invocations` (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+
+### Alterado
+
+- Habilita o upload do `dbt_invocations` do Elementary (`disable_dbt_invocation_autoupload: false`), para registrar as `vars` de cada execução do dbt em prod (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
 
 ## [1.2.7] - 2026-12-17
 
