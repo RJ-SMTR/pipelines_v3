@@ -25,7 +25,7 @@ vars:
   disable_run_results: true
   disable_tests_results: "{{ target.name != 'prod' }}"
   disable_dbt_artifacts_autoupload: true
-  disable_dbt_invocation_autoupload: true
+  disable_dbt_invocation_autoupload: false
 
   ### dbt utils ###
   surrogate_key_treat_nulls_as_empty_strings: true
