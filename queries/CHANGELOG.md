@@ -1,6 +1,6 @@
 # Changelog - queries
 
-## [1.2.7] - 2026-12-18
+## [1.2.8] - 2026-12-18
 
 ### Adicionado
 
@@ -10,6 +10,12 @@
 ### Alterado
 
 - Habilita o upload do `dbt_invocations` do Elementary (`disable_dbt_invocation_autoupload: false`), para registrar as `vars` de cada execução do dbt em prod (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+
+## [1.2.7] - 2026-12-17
+
+### Corrigido
+
+- A source `source_gtfs` passa a resolver o projeto do target em `dev`/`hmg` em vez de estar fixa em `rj-smtr-staging` (mantido em produção), evitando que o tratamento nesses ambientes leia capturas de produção defasadas (https://github.com/RJ-SMTR/pipelines_v3/pull/994)
 
 ## [1.2.6] - 2026-12-15
 
