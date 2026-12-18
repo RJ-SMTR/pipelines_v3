@@ -162,7 +162,7 @@ sources:
             - "PII.None"
 
   - name: source_gtfs
-    database: rj-smtr-staging
+    database: "{{ target.project if target.name in ['dev', 'hmg'] else 'rj-smtr-staging' }}"
 
     tables:
       - name: agency
