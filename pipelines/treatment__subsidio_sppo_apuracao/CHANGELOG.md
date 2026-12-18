@@ -1,5 +1,11 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
+## [1.0.14] - 2026-12-18
+
+### Adicionado
+
+- Inclui no pré-teste da apuração V25 o teste `test_resultado_testes_diarios__gps_onibus`, que alerta quando os testes diários de GPS das fontes ativas falharam, geraram alerta ou não rodaram no período da apuração, sem executar novamente esses testes (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+
 ## [1.0.13] - 2026-12-07
 
 ### Adicionado
