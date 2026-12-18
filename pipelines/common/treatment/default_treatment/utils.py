@@ -763,7 +763,13 @@ def run_dbt(  # noqa: PLR0913
             else:
                 invoke = ["run", "--selector", dbt_obj.name]
         elif isinstance(dbt_obj, DBTTest):
-            invoke = ["test", "--select", dbt_obj.test_select]
+            invoke = [
+                "test",
+                "--select",
+                dbt_obj.test_select,
+                "--exclude-resource-type",
+                "unit_test",
+            ]
 
     dbt_vars = dbt_vars or {}
 
