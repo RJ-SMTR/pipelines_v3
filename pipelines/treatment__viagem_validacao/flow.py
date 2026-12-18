@@ -5,7 +5,10 @@ Flow de materialização de viagem validação
 Parâmetros:
 
 - use_partition_dates: se True, reprocessa as partições do intervalo informado
-  (datetime_start/datetime_end) em vez das partições modificadas no upstream
+  (datetime_start/datetime_end) em vez das partições modificadas no upstream.
+  Todas as viagens dessas partições são recalculadas, sem exigir exceção; o
+  prazo de envio é verificado por envio. Não é necessário alterar
+  viagem_validacao_max_age_days para reprocessar períodos anteriores
 
 DBT: 2026-05-07
 """

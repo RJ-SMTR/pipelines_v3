@@ -302,7 +302,7 @@ with
                 v.datetime_captura as datetime_captura_viagem,
                 v.fonte_viagem,
                 v.fonte_gps
-            from {{ ref("viagem_informada_monitoramento") }} v
+            from {{ ref("aux_viagem_informada_validacao") }} v
         {% endif %}
         join calendario c using (data)
         left join partida_chegada_automatica_fallback pca using (data, id_viagem)

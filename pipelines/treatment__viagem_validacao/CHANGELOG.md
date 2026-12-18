@@ -1,5 +1,12 @@
 # Changelog - treatment__viagem_validacao
 
+## [1.0.9] - 2026-12-16
+
+### Alterado
+
+- Atualiza a documentação do parâmetro `use_partition_dates`: todas as viagens do intervalo informado são recalculadas sem exigir exceção ([PR #992](https://github.com/RJ-SMTR/pipelines_v3/pull/992)).
+
+
 ## [1.0.8] - 2026-12-07
 
 ### Alterado
