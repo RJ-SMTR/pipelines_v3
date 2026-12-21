@@ -1,5 +1,12 @@
 # Changelog capture__jae_backup_billingpay
 
+## [1.2.6] - 2026-12-21
+
+### Adicionado
+
+- Adiciona tabelas temporárias no exclude do `financeiro_db`, `transacao_db` e `principal_db` (https://github.com/RJ-SMTR/pipelines_v3/pull/1004)
+- Adiciona tabelas no filter do `ressarcimento_db` e `principal_db` (https://github.com/RJ-SMTR/pipelines_v3/pull/1004)
+
 ## [1.2.5] - 2026-11-25
 
 ### Adicionado
