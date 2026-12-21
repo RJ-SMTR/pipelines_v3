@@ -61,6 +61,10 @@ BACKUP_JAE_BILLING_PAY = {
             "temp_estudante_11032026",
             "temp_pedido_midia_transferidas_08072026",
             "temp_cliente_midia_volta_mercado",
+            "temp_cliente_gratuidade",
+            "temp_cliente_gratuidade_maior12anos",
+            "temp_enem_2026",
+            "temp_imagem_bp_multiface",
         ],
         "filter": {
             "ITEM_PEDIDO": ["DT_INCLUSAO"],
@@ -120,6 +124,7 @@ BACKUP_JAE_BILLING_PAY = {
             "pcd_mae": ["count(*)"],
             "MOVIMENTO_ESTOQUE_MIDIA": ["DT_INCLUSAO"],
             "VT_EVENT_IDEMPOTENCY": ["CREATED_AT"],
+            "CLIENTE_IMAGEM_SEMIMG": ["DT_INCLUSAO"],
         },
         "custom_select": {
             "CLIENTE_IMAGEM": """
@@ -150,6 +155,12 @@ BACKUP_JAE_BILLING_PAY = {
             "embossadora_producao_20240809",
             "transacao_faltante_23082023",
             "temp_midia_lm",
+            "tmp_ids",
+            "temp_enem_credito_validar",
+            "temp_enem_07112026",
+            "temp_enem_2",
+            "temp_enem",
+            "temp_midia_descancelar",
             # sem permissão #
             "temp_estudante_cpfduplicado_13032025",
             "temp_estudante_cpfduplicado_14032025",
@@ -191,6 +202,8 @@ BACKUP_JAE_BILLING_PAY = {
         ],
         "filter": {
             "item_ordem_transferencia_custodia": ["data_inclusao"],
+            "sim_integracao_transacao": ["data_inclusao"],
+            "sim_ordem_rateio": ["data_inclusao"],
             "batch_step_execution": [
                 "create_time",
                 "last_updated",
@@ -204,6 +217,8 @@ BACKUP_JAE_BILLING_PAY = {
                 "last_updated",
             ],
             "batch_job_execution_context": ["job_execution_id"],
+            "ordem_bloqueio_judicial": ["id"],
+            "ordem_pagamento_guardador": ["id"],
         },
     },
     "gratuidade_db": {
@@ -349,6 +364,8 @@ BACKUP_JAE_BILLING_PAY = {
             "temp_debito_0711",
             "temp_debito_1411",
             "estorno_credito_conta_vt",
+            "reseq_log",
+            "reseq_conta",
             # sem índice
             "evento_processado",
         ],
