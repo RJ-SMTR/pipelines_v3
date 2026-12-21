@@ -1,58 +1,25 @@
 {{
     config(
-        severity="error",
-        description="Há datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento das viagens informadas, com a quantidade de viagens processadas com atraso.",
+        severity="warn",
+        description="Há viagens informadas enviadas fora do prazo de cinco dias após a data da viagem, sem exceção formal de prazo aprovada, com a quantidade de viagens atrasadas por data e fonte.",
     )
 }}
 
 with
     viagens as (
-        select data, datetime_processamento
-        from {{ ref("aux_viagem_informada_validacao") }}
+        select v.data, v.fonte_viagem, v.id_viagem, v.datetime_processamento
+        from {{ ref("aux_viagem_informada_validacao") }} as v
         where
-            data between date('{{ var("date_range_start") }}') and date(
+            v.data between date('{{ var("date_range_start") }}') and date(
                 '{{ var("date_range_end") }}'
             )
-    ),
-    primeiro_por_data as (
-        select data, min(datetime_processamento) as primeiro_processamento
-        from viagens
-        group by data
-    ),
-    processamento_por_data as (
-        select
-            v.data,
-            p.primeiro_processamento,
-            max(v.datetime_processamento) as ultimo_processamento,
-            /* Viagens processadas seis dias completos ou mais depois do primeiro processamento da data */
-            countif(
-                timestamp_diff(
-                    timestamp(v.datetime_processamento),
-                    timestamp(p.primeiro_processamento),
-                    day
-                )
-                >= 6
-            ) as quantidade_viagens_atrasadas
-        from viagens as v
-        join primeiro_por_data as p using (data)
-        group by v.data, p.primeiro_processamento
-    ),
-    intervalo_processamento as (
-        select
-            data,
-            primeiro_processamento,
-            ultimo_processamento,
-            quantidade_viagens_atrasadas,
-            timestamp_diff(
-                timestamp(ultimo_processamento), timestamp(primeiro_processamento), day
-            ) as dias_diferenca
-        from processamento_por_data
+            /* Fora do prazo de cinco dias e sem exceção formal aprovada (aux_viagem_validacao_excecao) */
+            and not coalesce({{ indicador_prazo_envio_viagem("v") }}, false)
     )
 select
     data,
-    primeiro_processamento,
-    ultimo_processamento,
-    dias_diferenca,
-    quantidade_viagens_atrasadas
-from intervalo_processamento
-where dias_diferenca >= 6
+    fonte_viagem,
+    max(datetime_processamento) as ultimo_processamento,
+    count(distinct id_viagem) as quantidade_viagens_atrasadas
+from viagens
+group by data, fonte_viagem

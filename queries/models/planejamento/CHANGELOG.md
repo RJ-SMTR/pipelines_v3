@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem entre o GTFS e a Ordem de Serviço nas datas de fim de ano: 24/12/2026 (`Véspera de Natal`), 25/12/2026 (`Natal`), 31/12/2026 e 01/01/2027 (`Ano-Novo`). A ausência de partidas no GTFS (`indicador_ausencia_partidas_gtfs`) continua sendo acusada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006)).
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem entre o GTFS e a Ordem de Serviço nas Ordens de Serviço de fim de ano dos feeds de 19/12/2026 a 01/01/2027, identificadas pelos `tipo_os` `Atípico`, `Natal`, `Reveillon_31-12` e `Reveillon_01-01` (24/12 e 31/12 operam como `Sabado`; 25/12 e 01/01 como `Domingo`). A ausência de partidas no GTFS (`indicador_ausencia_partidas_gtfs`) continua sendo acusada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
 
 ## [1.12.7] - 2026-12-09
 
