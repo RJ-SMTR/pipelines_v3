@@ -29,6 +29,26 @@
                 )
         {% endset %}
         {% set partitions = run_query(partitions_query).columns[0].values() %}
+        {% set columns = (
+            list_columns()
+            | reject(
+                "in",
+                ["datetime_ultima_atualizacao", "versao", "id_execucao_dbt"],
+            )
+            | list
+        ) %}
+        {% set sha_column %}
+            sha256(
+                concat(
+                    {% for c in columns %}
+                        ifnull(cast({{ c }} as string), 'n/a')
+                        {% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                )
+            )
+        {% endset %}
+    {% else %}
+        {% set sha_column %} cast(null as bytes) {% endset %}
     {% endif %}
 {% endif %}
 
@@ -263,7 +283,7 @@ with
             where data in ({{ partitions | join(", ") }})
         {% endif %}
     ),
-    final as (
+    dados_completos as (
         select
             c.data,
             a.id_autuacao,
@@ -319,11 +339,31 @@ with
         from complete_partitions as c
         left join autuacao_ids as a using (data, id_auto_infracao, fonte)
         left join infracoes_renainf as i using (codigo_enquadramento)
+    ),
+    sha_dados as (select *, {{ sha_column }} as sha_dado from dados_completos),
+    sha_dados_deduplicados as (
+        /* Mantém o datetime_ultima_atualizacao da linha atual quando o conteúdo não muda */
+        select
+            *,
+            min(datetime_ultima_atualizacao) over (
+                partition by id_autuacao, sha_dado
+            ) as datetime_ultima_atualizacao_mantido
+        from sha_dados
         qualify
             row_number() over (
-                partition by a.id_autuacao order by c.datetime_ultima_atualizacao desc
+                partition by id_autuacao order by datetime_ultima_atualizacao desc
             )
             = 1
+    ),
+    final as (
+        select
+            * except (
+                datetime_ultima_atualizacao,
+                sha_dado,
+                datetime_ultima_atualizacao_mantido
+            ),
+            datetime_ultima_atualizacao_mantido as datetime_ultima_atualizacao
+        from sha_dados_deduplicados
     )
 select *, '{{ var("version") }}' as versao, '{{ invocation_id }}' as id_execucao_dbt
 from final
