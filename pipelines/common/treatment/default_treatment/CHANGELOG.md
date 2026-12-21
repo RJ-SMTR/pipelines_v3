@@ -1,5 +1,11 @@
 # Changelog - default_treatment
 
+## [1.5.4] - 2026-12-18
+
+### Alterado
+
+- Os testes dos flows de tratamento passam a excluir os unit tests (`--exclude-resource-type unit_test`), que rodam só na CI ou em execução manual (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
 ## [1.5.3] - 2026-12-04
 
 ### Alterado
