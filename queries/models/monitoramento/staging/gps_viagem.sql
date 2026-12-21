@@ -11,8 +11,8 @@
     )
 }}
 
-{% set viagem_informada = ref("viagem_informada_monitoramento") %}
-{% if execute and is_incremental() %}
+{% if not execute or is_incremental() %}
+    {% set viagem_informada = ref("viagem_informada_monitoramento") %}
     {% set partitions = get_modified_partitions_filter(
         viagem_informada,
         truncate_date=true,
@@ -63,8 +63,7 @@ with
             sentido,
             fonte_gps,
             fonte_viagem
-        from {{ ref("viagem_informada_monitoramento") }}
-        {# from `rj-smtr.monitoramento.viagem_informada` #}
+        from {{ ref("aux_viagem_informada_validacao") }}
         where {{ incremental_filter }}
     ),
     gps_onibus as (
