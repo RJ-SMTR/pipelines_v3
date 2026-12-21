@@ -82,35 +82,6 @@
 {% endif %}
 
 with
-    {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-        viagens_reprocessadas as (
-            select distinct vi.data, vi.id_viagem
-            from {{ viagem_informada }} as vi
-            where
-                {{ output_filter }}
-                and (
-                    {% if not var("use_partition_dates", false) %}
-                        /*
-                        Mesmo limite usado na seleção das partições modificadas. O
-                        prazo de envio é verificado em indicador_prazo_envio
-                        */
-                        vi.data >= date_sub(
-                            date('{{ var("date_range_end") }}'),
-                            interval {{ var("viagem_validacao_max_age_days", 6) }} day
-                        )
-                        or {% endif %} exists (
-                        select 1
-                        from {{ ref("aux_viagem_validacao_excecao") }} as e
-                        where
-                            vi.data between e.data_inicio and e.data_fim
-                            and (
-                                e.fonte_viagem is null
-                                or e.fonte_viagem = vi.fonte_viagem
-                            )
-                    )
-                )
-        ),
-    {% endif %}
     /*
     Agregação para cálculo da quantidade de segmentos verificados, válidos e tolerados por viagem
     */
@@ -218,31 +189,8 @@ with
             ifnull(
                 datetime_processamento >= datetime_chegada_considerada, true
             ) as indicador_processamento_apos_chegada,
-            ifnull(
-                (
-                    c.data < date("{{ var('DATA_SUBSIDIO_V26_INICIO') }}")
-                    or (
-                        c.datetime_processamento is not null
-                        and date(c.datetime_processamento)
-                        <= date_add(c.data, interval 5 day)
-                    )
-                    {% if var("tipo_materializacao") != "monitoramento" %}
-                        or exists (
-                            select 1
-                            from {{ ref("aux_viagem_validacao_excecao") }} e
-                            where
-                                c.data between e.data_inicio and e.data_fim
-                                and (
-                                    e.fonte_viagem is null
-                                    or e.fonte_viagem = c.fonte_viagem
-                                )
-                                and c.datetime_processamento is not null
-                                and date(c.datetime_processamento)
-                                <= e.data_limite_envio
-                        )
-                    {% endif %}
-                ),
-                false
+            coalesce(
+                {{ indicador_prazo_envio_viagem("c") }}, false
             ) as indicador_prazo_envio,
             service_ids,
             tipo_dia,
@@ -434,7 +382,11 @@ with
         select
             v.*,
             {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-                r.id_viagem is null as indicador_nao_reprocessada,
+                /*
+                Todas as viagens das partições de saída são reprocessadas. As demais
+                (dias adjacentes) disputam com a validade armazenada
+                */
+                not ({{ output_filter }}) as indicador_nao_reprocessada,
                 ifnull(a.indicador_viagem_valida, false) as indicador_valida_armazenada
             {% else %}
                 false as indicador_nao_reprocessada,
@@ -442,7 +394,6 @@ with
             {% endif %}
         from viagens_velocidade_media as v
         {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-            left join viagens_reprocessadas as r using (data, id_viagem)
             left join
                 (
                     select data, id_viagem, indicador_viagem_valida
@@ -801,31 +752,3 @@ select
 {% else %} from viagem_completa as v
 {% endif %}
 where {{ output_filter }}
-{% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-        and exists (
-            select 1
-            from viagens_reprocessadas as r
-            where r.data = v.data and r.id_viagem = v.id_viagem
-        )
-
-    union all by name
-
-    /*
-    Mantém as viagens não reprocessadas, desde que o par (data, id_viagem) ainda exista
-    em viagem_informada. Viagens removidas ou movidas de data na fonte são descartadas
-    */
-    select atual.*
-    from {{ this }} as atual
-    where
-        {{ output_filter }}
-        and not exists (
-            select 1
-            from viagens_reprocessadas as r
-            where r.data = atual.data and r.id_viagem = atual.id_viagem
-        )
-        and exists (
-            select 1
-            from {{ viagem_informada }} as vi
-            where vi.data = atual.data and vi.id_viagem = atual.id_viagem
-        )
-{% endif %}

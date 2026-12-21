@@ -11,7 +11,7 @@ with
             data,
             min(datetime_processamento) as primeiro_processamento,
             max(datetime_processamento) as ultimo_processamento
-        from {{ ref("viagem_informada_monitoramento") }}
+        from {{ ref("aux_viagem_informada_validacao") }}
         where
             data between date('{{ var("date_range_start") }}') and date(
                 '{{ var("date_range_end") }}'

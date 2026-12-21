@@ -15,7 +15,7 @@ from pipelines.common import constants as smtr_constants
 from pipelines.common.treatment.default_treatment.utils import DBTSelector, DBTTest
 
 VIAGEM_INFORMADA_TEST = DBTTest(
-    test_select="viagem_informada_monitoramento",
+    test_select="viagem_informada_monitoramento aux_viagem_informada_validacao",
     exclude="test_envio_atrasado__viagem_informada",
     truncate_date=True,
 )
