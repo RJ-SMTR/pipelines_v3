@@ -45,6 +45,7 @@ with
         from {{ ref("aux_autuacao_id") }}
         {% if is_incremental() and partitions | length > 0 %}
             where data in ({{ partitions | join(", ") }})
+        {% elif is_incremental() %} where false
         {% endif %}
     ),
     citran as (
