@@ -1,5 +1,11 @@
 # Changelog - treatment__viagem_validacao
 
+## [1.0.10] - 2026-12-21
+
+### Adicionado
+
+- Adiciona o selector `snapshot_viagem_validacao` ao flow para executar o snapshot dbt após a materialização e preservar o histórico de `monitoramento.viagem_validacao` ([#1012](https://github.com/RJ-SMTR/pipelines_v3/pull/1012)).
+
 ## [1.0.9] - 2026-12-16
 
 ### Alterado
