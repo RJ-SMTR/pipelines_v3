@@ -1,5 +1,11 @@
 # Changelog - monitoramento
 
+## [2.7.1] - 2026-12-21
+
+### Alterado
+
+- Adiciona a coluna `quantidade_viagens_atrasadas` ao resultado de `test_envio_atrasado__viagem_informada`, com o número de viagens da data processadas seis dias completos ou mais depois do primeiro processamento daquela data ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006)).
+
 ## [2.7.0] - 2026-12-16
 
 ### Adicionado

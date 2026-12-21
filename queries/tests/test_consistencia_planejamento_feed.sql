@@ -170,4 +170,12 @@ where
         )
         /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
         and not coalesce(feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false)
+        /* Fim de ano: divergências esperadas entre GTFS e OS nas datas especiais (#1006) */
+        and not coalesce(
+            (feed_start_date = '2026-12-24' and tipo_dia = 'Véspera de Natal')
+            or (feed_start_date = '2026-12-25' and tipo_dia = 'Natal')
+            or (feed_start_date = '2026-12-31' and tipo_dia = 'Ano-Novo')
+            or (feed_start_date = '2027-01-01' and tipo_dia = 'Ano-Novo'),
+            false
+        )
     )
