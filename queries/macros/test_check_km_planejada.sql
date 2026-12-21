@@ -1,4 +1,32 @@
 {% test check_km_planejada(model) -%}
+    {#
+        Cada variante cobre apenas a sua janela: a de `viagem_planejada` vai até o
+        dia anterior ao início da V25 e a de `servico_planejado_faixa_horaria`
+        começa nesse dia. Assim a mesma checagem de quilometragem não roda duas
+        vezes quando os dois modelos entram na seleção.
+    #}
+    {% set modelo_legado = "viagem_planejada" in model %}
+    {% set modelo_v25 = "servico_planejado_faixa_horaria" in model %}
+    {% if modelo_legado %}
+        {% set data_inicio %}date("{{ var('date_range_start') }}"){% endset %}
+        {% set data_fim %}
+            least(
+                date("{{ var('date_range_end') }}"),
+                date_sub(date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}"), interval 1 day)
+            )
+        {% endset %}
+    {% elif modelo_v25 %}
+        {% set data_inicio %}
+            greatest(
+                date("{{ var('date_range_start') }}"),
+                date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}")
+            )
+        {% endset %}
+        {% set data_fim %}date("{{ var('date_range_end') }}"){% endset %}
+    {% else %}
+        {% set data_inicio %}date("{{ var('date_range_start') }}"){% endset %}
+        {% set data_fim %}date("{{ var('date_range_end') }}"){% endset %}
+    {% endif %}
     with
         viagem_planejada as (
             select distinct
@@ -16,9 +44,7 @@
             from {{ ref("viagem_planejada") }}
             -- `rj-smtr.projeto_subsidio_sppo.viagem_planejada`
             where
-                data between date("{{ var('date_range_start') }}") and date(
-                    "{{ var('date_range_end') }}"
-                )
+                data between {{ data_inicio }} and {{ data_fim }}
                 and data < date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}")
 
             union all
@@ -35,9 +61,7 @@
                 ) as dias_planejados
             from {{ ref("servico_planejado_faixa_horaria") }}
             where
-                data between date("{{ var('date_range_start') }}") and date(
-                    "{{ var('date_range_end') }}"
-                )
+                data between {{ data_inicio }} and {{ data_fim }}
                 and data >= date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}")
                 and sistema = 'SPPO'  -- Não compara com o sistema do RIO
             group by all
@@ -46,9 +70,7 @@
             select data, feed_start_date, tipo_os, tipo_dia
             from {{ ref("subsidio_data_versao_efetiva") }}
             where
-                data between date("{{ var('date_range_start') }}") and date(
-                    "{{ var('date_range_end') }}"
-                )
+                data between {{ data_inicio }} and {{ data_fim }}
                 and data < date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}")
 
             union all
@@ -56,9 +78,7 @@
             select data, feed_start_date, tipo_os, tipo_dia
             from {{ ref("calendario") }}
             where
-                data between date("{{ var('date_range_start') }}") and date(
-                    "{{ var('date_range_end') }}"
-                )
+                data between {{ data_inicio }} and {{ data_fim }}
                 and data >= date("{{ var('DATA_SUBSIDIO_V25_INICIO') }}")
         ),
         os as (
@@ -79,9 +99,8 @@
                 )
             where
                 data between greatest(
-                    date("{{ var('date_range_start') }}"),
-                    date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
-                ) and date("{{ var('date_range_end') }}")
+                    {{ data_inicio }}, date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
+                ) and {{ data_fim }}
             full outer union all by name
             select
                 data,
@@ -98,9 +117,7 @@
                     feed_start_date, tipo_os, tipo_dia
                 )
             where
-                data between date("{{ var('date_range_start') }}") and date(
-                    "{{ var('date_range_end') }}"
-                )
+                data between {{ data_inicio }} and {{ data_fim }}
                 and data < date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
         ),
         os_faixa as (
@@ -145,10 +162,7 @@
                     {% endif %}
                 from {{ model }}
                 -- `rj-smtr.dashboard_subsidio_sppo_v2.sumario_faixa_servico_dia_pagamento`
-                where
-                    data between date("{{ var('date_range_start') }}") and date(
-                        "{{ var('date_range_end') }}"
-                    )
+                where data between {{ data_inicio }} and {{ data_fim }}
             )
         {% endif %}
     select * except (partidas_os, dias_os, dias_planejados)

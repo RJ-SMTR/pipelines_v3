@@ -1,5 +1,15 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
+## [1.0.15] - 2026-12-21
+
+### Adicionado
+
+- Inclui `test_cobertura_temperatura__viagem_valida` no pré-teste da apuração V25, bloqueando a remuneração quando houver viagem válida do SPPO sem linha em `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
+### Alterado
+
+- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento, que entravam por seleção indireta e repetiam a checagem na janela errada ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [1.0.14] - 2026-12-18
 
 ### Adicionado

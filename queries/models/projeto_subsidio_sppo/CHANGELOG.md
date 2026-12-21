@@ -1,5 +1,12 @@
 # Changelog - projeto_subsidio_sppo
 
+## [9.5.6] - 2026-12-21
+
+### Alterado
+
+- Restringe `test_tecnologia_servico_planejado__viagem_planejada` ao período até 31/07/2026, última data de `viagem_planejada` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Restringe `check_km_planejada__viagem_planejada` ao período até 31/07/2026, decorrente da alteração da macro `check_km_planejada`, que passa a limitar cada variante à sua janela ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [9.5.5] - 2026-10-14
 
 ### Adicionado

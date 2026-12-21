@@ -1,5 +1,11 @@
 # Changelog - subsidio
 
+## [2.3.11] - 2026-12-21
+
+### Adicionado
+
+- Adiciona o teste `test_cobertura_temperatura__viagem_valida`, que aponta as viagens válidas do SPPO sem linha correspondente em `aux_viagem_temperatura`, sinalizando partição desatualizada da auxiliar ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [2.3.10] - 2026-10-28
 
 ### Alterado

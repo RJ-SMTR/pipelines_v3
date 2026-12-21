@@ -24,7 +24,7 @@ WEBHOOK_KEY = "subsidio_data_check"
 
 ADDITIONAL_VARS = {"tipo_teste": "subsidio"}
 
-PRE_TEST_SELECT = (
+PRE_TEST_V14_SELECT = (
     "sppo_registros sppo_realocacao check_gps_treatment__gps_sppo sppo_veiculo_dia"
     " veiculo_dia tecnologia_servico viagem_planejada transacao transacao_riocard"
     " gps_validador test_completude__temperatura test_jae_captura_subsidio viagem_completa"
@@ -32,15 +32,29 @@ PRE_TEST_SELECT = (
 PRE_TEST_V25_SELECT = (
     "veiculo_dia tecnologia_servico servico_planejado_faixa_horaria transacao transacao_riocard"
     " gps_validador test_completude__temperatura test_jae_captura_subsidio viagem_valida"
+    " test_cobertura_temperatura__viagem_valida"
     " test_consistencia_planejamento_feed test_consistencia_calendario_manual"
     " test_consistencia_calendario__viagem_validacao"
     " test_envio_atrasado__viagem_informada test_resultado_testes_diarios__gps_onibus"
 )
-PRE_TEST_EXCLUDE = (
+PRE_TEST_COMMON_EXCLUDE = (
     "dashboard_subsidio_sppo_v2 teto_viagens__viagens_remuneradas"
     " not_null__data_ordem__transacao"
     " sincronizacao_tabelas__transacao_gratuidade_estudante_municipal"
     " tag:freshness"
+)
+# `viagem_planejada` termina em 31/07/2026. Cada janela mantém uma única checagem de
+# quilometragem e de tecnologia: as variantes do outro modelo entram por seleção
+# indireta e são excluídas de cada pré-teste.
+PRE_TEST_V14_EXCLUDE = (
+    PRE_TEST_COMMON_EXCLUDE
+    + " check_km_planejada__servico_planejado_faixa_horaria"
+    + " test_tecnologia_servico_planejado__servico_planejado_faixa_horaria"
+)
+PRE_TEST_V25_EXCLUDE = (
+    PRE_TEST_COMMON_EXCLUDE
+    + " check_km_planejada__viagem_planejada"
+    + " test_tecnologia_servico_planejado__viagem_planejada"
 )
 
 
@@ -53,15 +67,15 @@ POST_TEST_V14_SELECT = (
 
 
 APURACAO_SUBSIDIO_PRE_TEST = DBTTest(
-    test_select=PRE_TEST_SELECT,
-    exclude=PRE_TEST_EXCLUDE,
+    test_select=PRE_TEST_V14_SELECT,
+    exclude=PRE_TEST_V14_EXCLUDE,
     additional_vars=ADDITIONAL_VARS,
     truncate_date=True,
 )
 
 APURACAO_SUBSIDIO_V25_PRE_TEST = DBTTest(
     test_select=PRE_TEST_V25_SELECT,
-    exclude=PRE_TEST_EXCLUDE,
+    exclude=PRE_TEST_V25_EXCLUDE,
     additional_vars=ADDITIONAL_VARS,
     truncate_date=True,
 )

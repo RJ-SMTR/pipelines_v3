@@ -1,5 +1,11 @@
 # Changelog - treatment__viagem_validacao
 
+## [1.0.9] - 2026-12-21
+
+### Alterado
+
+- Exclui o `test_cobertura_temperatura__viagem_valida` do pós-teste do flow, pois a auxiliar `aux_viagem_temperatura` ainda não foi materializada nesse ponto da esteira ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [1.0.8] - 2026-12-07
 
 ### Alterado

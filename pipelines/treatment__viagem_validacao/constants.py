@@ -24,6 +24,7 @@ VIAGEM_VALIDACAO_TEST = DBTTest(
     exclude=(
         "check_viagem_completa__viagens_remuneradas teto_viagens__viagens_remuneradas"
         " test_consistencia_calendario__viagem_validacao"
+        " test_cobertura_temperatura__viagem_valida"
     ),
     delay_days_start=6,
     truncate_date=True,
