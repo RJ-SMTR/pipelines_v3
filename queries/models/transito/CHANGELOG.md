@@ -5,6 +5,7 @@
 ### Corrigido
 
 - Evita a leitura completa de `aux_autuacao_id` no modelo `autuacao` quando a janela de tratamento não tem partições a processar ([#1009](https://github.com/RJ-SMTR/pipelines_v3/pull/1009)).
+- Mantém o `datetime_ultima_atualizacao` de `autuacao` quando o conteúdo da linha não muda, evitando novas versões sem alteração no `snapshot_autuacao` ([#1009](https://github.com/RJ-SMTR/pipelines_v3/pull/1009)).
 
 ## [1.0.7] - 2026-12-18
 
