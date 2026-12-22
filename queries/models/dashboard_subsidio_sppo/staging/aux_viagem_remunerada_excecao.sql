@@ -11,7 +11,7 @@ with
         from
             unnest(
                 [
-                    struct(  -- Processo nº 000399.045651/2026-40. Exceção de limite da primeira quinzena de dezembro.
+                    struct(  -- Processo nº 000399.045651/2026-40.
                         '2026-12-01' as data_inicio,
                         '2026-12-15' as data_fim,
                         cast(null as string) as faixa_horaria_inicio,
