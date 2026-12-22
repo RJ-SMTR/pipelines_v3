@@ -38,14 +38,7 @@
             | list
         ) %}
         {% set sha_column %}
-            sha256(
-                concat(
-                    {% for c in columns %}
-                        ifnull(cast({{ c }} as string), 'n/a')
-                        {% if not loop.last %}, {% endif %}
-                    {% endfor %}
-                )
-            )
+            sha256(to_json_string(struct({{ columns | join(", ") }})))
         {% endset %}
     {% else %}
         {% set sha_column %} cast(null as bytes) {% endset %}
