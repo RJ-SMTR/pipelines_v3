@@ -1,7 +1,7 @@
 {{
     config(
         severity="warn",
-        description="Há datas de viagem com viagens informadas processadas mais de cinco dias após a data da viagem.",
+        description="Há viagens informadas com seis dias completos ou mais entre a data da viagem e o seu processamento.",
     )
 }}
 
