@@ -176,7 +176,7 @@ where
            quilometragem em todos eles (#1006). A lista cobre tanto o 'Atípico'
            informado pela Controle OS para 24/12/2026 quanto os nomes usados no fim
            de ano de 2025, caso a OS volte ao padrão nominal. A restrição de
-           feed_start_date preserva as OS 'Atípico' das eleições de out/2025. */
+           feed_start_date preserva as OS 'Atípico' das eleições de out/2026. */
         and not coalesce(
             feed_start_date between date('2026-12-19') and date('2027-01-01')
             and tipo_os in ('Atípico', 'Natal', 'Reveillon_31-12', 'Reveillon_01-01'),
