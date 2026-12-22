@@ -170,7 +170,7 @@ where
         )
         /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
         and not coalesce(feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false)
-        /* Feeds do Natal: tolera divergências de partidas e km com OS Atípico ou tipo_os nulo. */
+        /* Feeds do Natal: tolera divergências de partidas e km com OS Atípico ou tipo_os nulo, que nesses feeds são as viagens do Plano Verão, sem OS de Verão para casar. */
         and not coalesce(
             feed_start_date in ('2026-12-24', '2026-12-26') and tipo_os in ('Atípico'),
             true
