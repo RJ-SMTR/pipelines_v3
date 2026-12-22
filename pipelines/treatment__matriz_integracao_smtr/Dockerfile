@@ -1,6 +1,7 @@
 ARG BASE_IMAGE_REF
 FROM ${BASE_IMAGE_REF}
 
+# Executa como root intencionalmente (issue #925). NOSONAR
 USER root
 
 LABEL org.opencontainers.image.source=https://github.com/rj-smtr/pipelines_v3

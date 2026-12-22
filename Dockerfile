@@ -7,6 +7,7 @@ RUN wget -O /tmp/instantclient.zip "https://download.oracle.com/otn_software/lin
     && rm /tmp/instantclient.zip
 FROM python:3.13-slim-bookworm
 
+# Executa como root intencionalmente (issue #925). NOSONAR
 USER root
 
 RUN mkdir -p /opt/prefect/pipelines_v3
