@@ -1,5 +1,11 @@
 # Changelog - dashboard_subsidio_sppo
 
+## [8.3.7] - 2026-12-22
+
+### Alterado
+
+- Alterado o modelo `aux_viagem_remunerada_excecao` para adicionar exceções de limite de viagens para os 15 serviços especificados no Processo nº 000399.045651/2026-40, referentes à primeira quinzena de dezembro de 2026 (01/12/2026 a 15/12/2026). (https://github.com/RJ-SMTR/pipelines_v3/pull/1013)
+
 ## [8.3.6] - 2026-12-09
 
 ### Alterado
