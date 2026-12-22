@@ -10,12 +10,7 @@
                 -- Para o histórico, usa os tipos do calendário.
                 cast(
                     null as array<
-                        struct<
-                            data_operacional date,
-                            feed_start_date date,
-                            tipo_dia string,
-                            tipo_os string
-                        >
+                        struct<data_operacional date, tipo_dia string, tipo_os string>
                     >
                 ) as dias_planejados
             from {{ ref("viagem_planejada") }}
@@ -36,7 +31,7 @@
                 round(quilometragem, 3) as distancia_total_planejada,
                 -- Preserva os tipos do planejamento, inclusive quando são nulos.
                 array_agg(
-                    struct(data as data_operacional, feed_start_date, tipo_dia, tipo_os)
+                    struct(data as data_operacional, tipo_dia, tipo_os)
                 ) as dias_planejados
             from {{ ref("servico_planejado_faixa_horaria") }}
             where
@@ -69,7 +64,6 @@
         os as (
             select
                 data,
-                feed_start_date,
                 servico,
                 consorcio,
                 left(sentido, 1) as sentido,
@@ -91,7 +85,6 @@
             full outer union all by name
             select
                 data,
-                feed_start_date,
                 servico,
                 consorcio,
                 tipo_os,
@@ -127,9 +120,7 @@
                 sum(partidas) as partidas_os,
                 -- Guarda a data e a classificação do calendário antes da virada do dia.
                 array_agg(
-                    struct(
-                        os.data as data_operacional, feed_start_date, tipo_dia, tipo_os
-                    )
+                    struct(os.data as data_operacional, tipo_dia, tipo_os)
                 ) as dias_os
             from os
             -- Restringe a OS aos consórcios do SPPO antes de somar as faixas.
@@ -222,11 +213,13 @@
                                 and dia_os.tipo_os = 'Verão'
                             )
                             {% if "servico_planejado_faixa_horaria" in model %}
-                                -- Feeds de Natal. Viagens do Plano Verão sem OS
-                                -- correspondente têm tipo_os nulo.
+                                -- Feeds de Natal. O dia 27 usa o mesmo feed do dia 26.
                                 or (
-                                    dia_os.feed_start_date
-                                    in (date '2026-12-24', date '2026-12-26')
+                                    dia_os.data_operacional in (
+                                        date '2026-12-24',
+                                        date '2026-12-26',
+                                        date '2026-12-27'
+                                    )
                                     and (
                                         dia_os.tipo_os = 'Atípico'
                                         or dia_os.tipo_os is null
