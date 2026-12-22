@@ -1,5 +1,11 @@
 # Changelog - monitoramento
 
+## [2.7.1] - 2026-12-21
+
+### Alterado
+
+- Mantém o `datetime_ultima_atualizacao` e o `id_execucao_dbt` de `viagem_validacao` quando o conteúdo da linha não muda, evitando novas versões sem alteração no `snapshot_viagem_validacao` ([#1012](https://github.com/RJ-SMTR/pipelines_v3/pull/1012)).
+
 ## [2.7.0] - 2026-12-16
 
 ### Adicionado
