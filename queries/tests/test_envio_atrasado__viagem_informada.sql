@@ -1,7 +1,7 @@
 {{
     config(
         severity="warn",
-        description="Há datas de viagem com seis dias completos ou mais entre o primeiro e o último processamento das viagens informadas, com a quantidade de viagens processadas com atraso.",
+        description="Há viagens informadas processadas mais de cinco dias após a data da viagem, com a quantidade de atrasadas por data e fonte.",
     )
 }}
 
