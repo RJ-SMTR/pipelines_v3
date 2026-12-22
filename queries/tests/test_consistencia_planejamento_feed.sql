@@ -170,13 +170,16 @@ where
         )
         /* OS de Verão: exceção aprovada a partir do feed 14/11/2026 solicitada por Matheus Dias Magalhães (16/11/2026, 19:43, grupo Dominio de Planejamento), até nova comunicação para reativar */
         and not coalesce(feed_start_date >= '2026-11-14' and tipo_os = 'Verão', false)
-        /* Fim de ano: a OS é publicada com tipo_os de operação especial (24/12 e
-           31/12 operam como Sabado; 25/12 e 01/01 como Domingo), e o GTFS mantém
-           os quatro tipo_dia do feed, gerando divergências esperadas de partidas e
-           quilometragem em todos eles (#1006). A lista cobre tanto o 'Atípico'
-           informado pela Controle OS para 24/12/2026 quanto os nomes usados no fim
-           de ano de 2025, caso a OS volte ao padrão nominal. A restrição de
-           feed_start_date preserva as OS 'Atípico' dos feeds eleitorais de outubro. */
+        /* Fim de ano: quando a OS sai com tipo_os de operação especial, o GTFS
+           mantém os quatro tipo_dia do feed e as partidas e a quilometragem
+           divergem em todos eles (#1006). Nos feeds já publicados esta exceção
+           ainda não altera o resultado: o feed de 24/12/2026 traz 'Atípico' nos
+           dois lados e suas divergências são de ausência de partidas no GTFS,
+           acusada sempre no ramo acima, ou de viagens sem OS, com tipo_os nulo; o
+           feed de 25/12/2026 saiu como 'Regular' e 'Verão'. Os nomes de 2025 ficam
+           na lista para o caso de os feeds de 31/12 e 01/01, ainda não publicados,
+           voltarem ao padrão nominal. A restrição de feed_start_date preserva as OS
+           'Atípico' dos feeds eleitorais de outubro. */
         and not coalesce(
             feed_start_date between date('2026-12-19') and date('2027-01-01')
             and tipo_os in ('Atípico', 'Natal', 'Reveillon_31-12', 'Reveillon_01-01'),
