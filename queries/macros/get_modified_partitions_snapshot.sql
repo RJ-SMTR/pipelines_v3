@@ -17,9 +17,16 @@
                 table_name = "{{ source_relation.identifier }}"
                 and partition_id not in ("__NULL__", "__UNPARTITIONED__")
                 {% if use_date_range %}
-                    and date(last_modified_time, "America/Sao_Paulo")
-                    between date("{{ var('date_range_start') }}")
-                    and date("{{ var('date_range_end') }}")
+                    and (
+                        date(last_modified_time, "America/Sao_Paulo")
+                        between date("{{ var('date_range_start') }}")
+                        and date("{{ var('date_range_end') }}")
+                        {% if var("use_partition_dates", false) %}
+                            or parse_date("%Y%m%d", partition_id)
+                            between date("{{ var('date_range_start') }}")
+                            and date("{{ var('date_range_end') }}")
+                        {% endif %}
+                    )
                 {% else %}
                     and datetime(last_modified_time, "America/Sao_Paulo")
                     >= datetime_sub(current_datetime("America/Sao_Paulo"), interval {{ interval_days }} day)
