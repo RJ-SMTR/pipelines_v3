@@ -4,8 +4,8 @@
 
 ### Alterado
 
-- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem entre o GTFS e a Ordem de Serviço nas Ordens de Serviço de fim de ano dos feeds de 19/12/2026 a 01/01/2027, identificadas pelos `tipo_os` `Atípico`, `Natal`, `Reveillon_31-12` e `Reveillon_01-01` (24/12 e 31/12 operam como `Sabado`; 25/12 e 01/01 como `Domingo`). A ausência de partidas no GTFS (`indicador_ausencia_partidas_gtfs`) continua sendo acusada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
-- A exceção é selecionada por `feed_start_date` e `tipo_os`, sem restringir a data operacional. Como o feed de 19/12/2026 vigora até 31/01/2027, uma OS `Atípico` publicada nesse feed para datas posteriores ao fim de ano também deixa de ser sinalizada nas divergências de partidas e quilometragem ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem nas Ordens de Serviço de fim de ano dos feeds de 19/12/2026 a 01/01/2027 (`tipo_os` `Atípico`, `Natal`, `Reveillon_31-12` e `Reveillon_01-01`). A ausência de partidas no GTFS continua sendo acusada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
+- A exceção é selecionada por `feed_start_date` e `tipo_os`, sem restringir a data operacional: como o feed de 19/12/2026 vigora até 31/01/2027, uma OS `Atípico` posterior ao fim de ano também deixa de ser sinalizada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
 
 ## [1.12.7] - 2026-12-09
 
