@@ -181,8 +181,8 @@ where
            voltarem ao padrão nominal. A restrição de feed_start_date preserva as OS
            'Atípico' dos feeds eleitorais de outubro. */
         and not coalesce(
-            feed_start_date between date('2026-12-19') and date('2027-01-01')
-            and tipo_os in ('Atípico', 'Natal', 'Reveillon_31-12', 'Reveillon_01-01'),
-            false
+            feed_start_date in ('2026-12-24', '2026-12-26')
+            and tipo_os in ('Atípico'),
+            true
         )
     )
