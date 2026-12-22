@@ -1,9 +1,10 @@
 # Changelog - monitoramento
 
-## [2.8.0] - 2026-12-21
+## [2.7.1] - 2026-12-21
 
 ### Alterado
 
+- Mantém o `datetime_ultima_atualizacao` e o `id_execucao_dbt` de `viagem_validacao` quando o conteúdo da linha não muda, evitando novas versões sem alteração no `snapshot_viagem_validacao` ([#1012](https://github.com/RJ-SMTR/pipelines_v3/pull/1012)).
 - Altera `test_envio_atrasado__viagem_informada` para usar o prazo de cinco dias da macro `indicador_prazo_envio_viagem` no lugar do intervalo de seis dias entre o primeiro e o último processamento da data, retornar uma linha por `(data, fonte_viagem)` com `ultimo_processamento` e `quantidade_viagens_atrasadas` e ter severidade `warn` no lugar de `error`, sem interromper o pré-teste da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
 
 ### Removido
