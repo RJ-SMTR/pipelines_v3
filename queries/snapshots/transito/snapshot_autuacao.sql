@@ -9,6 +9,7 @@
             updated_at="timestamp_ultima_atualizacao",
             invalidate_hard_deletes=True,
             partition_by={"field": "data", "data_type": "date", "granularity": "day"},
+            use_date_range=true,
         )
     }}
 

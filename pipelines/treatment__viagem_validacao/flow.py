@@ -46,4 +46,5 @@ def treatment__viagem_validacao(  # noqa: PLR0913
         additional_vars=additional_vars,
         force_test_run=force_test_run,
         skip_source_check=skip_source_check,
+        snapshot_selector=constants.SNAPSHOT_VIAGEM_VALIDACAO_SELECTOR,
     )
