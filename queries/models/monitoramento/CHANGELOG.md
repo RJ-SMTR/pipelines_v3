@@ -4,13 +4,11 @@
 
 ### Alterado
 
-- Altera `test_envio_atrasado__viagem_informada` para usar o prazo de cinco dias da macro `indicador_prazo_envio_viagem` no lugar do intervalo de seis dias entre o primeiro e o último processamento da data ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
-- Altera o resultado de `test_envio_atrasado__viagem_informada` para uma linha por `(data, fonte_viagem)`, com `ultimo_processamento` e `quantidade_viagens_atrasadas` ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
-- Altera a severidade de `test_envio_atrasado__viagem_informada` de `error` para `warn`: o teste deixa de interromper o pré-teste da apuração ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
+- Altera `test_envio_atrasado__viagem_informada` para usar o prazo de cinco dias da macro `indicador_prazo_envio_viagem` no lugar do intervalo de seis dias entre o primeiro e o último processamento da data, retornar uma linha por `(data, fonte_viagem)` com `ultimo_processamento` e `quantidade_viagens_atrasadas` e ter severidade `warn` no lugar de `error`, sem interromper o pré-teste da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
 
 ### Removido
 
-- Remove as colunas `primeiro_processamento` e `dias_diferenca` do resultado de `test_envio_atrasado__viagem_informada` ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
+- Remove as colunas `primeiro_processamento` e `dias_diferenca` do resultado de `test_envio_atrasado__viagem_informada` (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
 
 ## [2.7.0] - 2026-12-16
 

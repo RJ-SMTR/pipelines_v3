@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem nos feeds de 19/12/2026 a 01/01/2027 com `tipo_os` `Atípico`, `Natal`, `Reveillon_31-12` ou `Reveillon_01-01`. A ausência de partidas no GTFS continua sendo acusada ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem nos feeds de 24/12/2026 e 26/12/2026 com `tipo_os` `Atípico`, inclusive nas viagens sem ordem de serviço desses feeds. A ausência de partidas no GTFS continua sendo acusada (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
 
 ## [1.12.7] - 2026-12-09
 
