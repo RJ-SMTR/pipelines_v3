@@ -11,6 +11,30 @@ with
         from
             unnest(
                 [
+                    struct(  -- Processo nº 000399.045651/2026-40.
+                        '2026-12-01' as data_inicio,
+                        '2026-12-15' as data_fim,
+                        cast(null as string) as faixa_horaria_inicio,
+                        cast(null as string) as faixa_horaria_fim,
+                        [
+                            "104",
+                            "107",
+                            "426",
+                            "453",
+                            "472",
+                            "473",
+                            "474",
+                            "SV474",
+                            "476",
+                            "483",
+                            "SV483",
+                            "492",
+                            "867",
+                            "878",
+                            "954"
+                        ] as servicos,
+                        true as indicador_viagem_dentro_limite
+                    ),
                     struct(  -- Processo nº 000399.040312/2026-77. Exceção de limite da quinzena, de 21/11/2026 a 30/11/2026.
                         '2026-11-21' as data_inicio,
                         '2026-11-30' as data_fim,
