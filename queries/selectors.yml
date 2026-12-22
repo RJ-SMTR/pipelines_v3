@@ -136,6 +136,11 @@ selectors:
         - method: fqn
           value: view_viagem_onibus_datario
 
+  - name: snapshot_viagem_validacao
+    definition:
+      method: fqn
+      value: snapshot_viagem_validacao
+
   - name: planejamento_diario
     description: Materialização das tabelas de planejamento que devem rodar diariamente
     definition:
