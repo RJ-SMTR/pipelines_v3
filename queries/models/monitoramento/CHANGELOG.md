@@ -7,7 +7,6 @@
 - Altera `test_envio_atrasado__viagem_informada` para usar o prazo de cinco dias da macro `indicador_prazo_envio_viagem` no lugar do intervalo de seis dias entre o primeiro e o último processamento da data ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
 - Altera o resultado de `test_envio_atrasado__viagem_informada` para uma linha por `(data, fonte_viagem)`, com `ultimo_processamento` e `quantidade_viagens_atrasadas` ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
 - Altera a severidade de `test_envio_atrasado__viagem_informada` de `error` para `warn`: o teste deixa de interromper o pré-teste da apuração ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
-- `test_envio_atrasado__viagem_informada` não sinaliza datas anteriores a 16/08/2026 (`DATA_SUBSIDIO_V26_INICIO`), inclusive a janela da V25 ([#1006](https://github.com/RJ-SMTR/pipelines_v3/issues/1006), [#1008](https://github.com/RJ-SMTR/pipelines_v3/pull/1008)).
 
 ### Removido
 
