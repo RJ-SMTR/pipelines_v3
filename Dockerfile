@@ -17,6 +17,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /uvx /bin/
 COPY ./openssl.cnf /etc/ssl/openssl.cnf
 
 ENV RUNNING_IN_DOCKER=1
+# Evita que o `uv run` revalide o uv.lock contra o PyPI no startup dos pods
+ENV UV_FROZEN=1
 
 RUN apt-get update \
     && apt-get install --no-install-recommends -y git curl gnupg2 libaio1 ca-certificates build-essential \
