@@ -10,27 +10,22 @@
     )
 }}
 
-{% set filtro_excecao_vistoria %}
-    date(data) between "2026-06-09" and "2027-12-31"
-    and struct(id_veiculo, placa) in (
-        struct('A50200', 'TUL6D99'),
-        struct('A50189', 'TUM6E22'),
-        struct('A29200', 'TUI8B82'),
-        struct('C47820', 'TUN6D97'),
-        struct('C47821', 'TUL6D91'),
-        struct('C47822', 'TUO6E93'),
-        struct('C47823', 'TUO6E86'),
-        struct('C47824', 'TUL6D95')
-    )
-{% endset %}
-
 with
+    excecoes_vistoria as (select * from {{ ref("aux_veiculo_dia_excecao_vistoria") }}),
     licenciamento as (
         select
-            *,
+            l.*,
             case
-                when {{ filtro_excecao_vistoria }}
-                then true  -- Processo Nº 000301.009966/2026-65 e Processo Nº 000301.009968/2026-54.
+                when
+                    exists (
+                        select 1
+                        from excecoes_vistoria e
+                        where
+                            e.id_veiculo = l.id_veiculo
+                            and e.placa = l.placa
+                            and date(l.data) between e.data_inicio and e.data_fim
+                    )
+                then true
                 when
                     date(data) between ('2026-01-01') and ('2026-01-31')
                     and ano_ultima_vistoria >= extract(year from date(data)) - 2
@@ -58,7 +53,7 @@ with
                 then true  -- Caso o veículo seja novo, existe a tolerância de 15 dias para a primeira vistoria
                 else false
             end as indicador_vistoriado,
-        from {{ ref("veiculo_licenciamento_dia") }}
+        from {{ ref("veiculo_licenciamento_dia") }} l
         where
             (
                 data_processamento <= date_add(data, interval 7 day)
@@ -110,9 +105,15 @@ with
                     data between "2026-05-01" and "2026-05-18"  -- Exceção para tratamento de dados de licenciamento de maio de 2026, devido à falha na captura dos dados de licenciamento e infração no período
                     and data_processamento between "2026-05-01" and "2026-05-18"
                 )
-                or (
-                    {{ filtro_excecao_vistoria }}
-                    and data_processamento between "2026-06-09" and "2027-12-31"  -- Exceção de vistoria
+                or exists (
+                    select 1
+                    from excecoes_vistoria e
+                    where
+                        e.id_veiculo = l.id_veiculo
+                        and e.placa = l.placa
+                        and date(l.data) between e.data_inicio and e.data_fim
+                        and e.aceita_processamento_apos_d7
+                        and l.data_processamento between e.data_inicio and e.data_fim
                 )
                 or (
                     data between "2026-07-16" and "2026-07-31"  -- Exceção devido a falha na captura dos dados de licenciamento
