@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- `snapshot_autuacao` passa a processar só as partições de `autuacao` modificadas no período de tratamento, com a nova configuração `use_date_range` na macro `get_modified_partitions_snapshot` ([#1009](https://github.com/RJ-SMTR/pipelines_v3/pull/1009)).
+- `snapshot_autuacao` passa a processar só as partições de `autuacao` modificadas no período de tratamento, com a nova configuração `use_date_range` na macro `get_modified_partitions_snapshot`. Com a variável `use_partition_dates`, o filtro inclui também as partições com data no intervalo informado ([#1009](https://github.com/RJ-SMTR/pipelines_v3/pull/1009)).
 
 ## [1.0.0] - 2025-04-14
 
