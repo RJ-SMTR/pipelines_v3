@@ -1,7 +1,7 @@
 {{
     config(
         severity="warn",
-        description="Há viagens informadas enviadas fora do prazo de cinco dias após a data da viagem, sem exceção formal de prazo aprovada, com a quantidade de viagens atrasadas por data e fonte.",
+        description="Há datas de viagem com viagens informadas processadas mais de cinco dias após a data da viagem.",
     )
 }}
 
