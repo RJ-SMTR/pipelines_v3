@@ -222,8 +222,8 @@
                                 and dia_os.tipo_os = 'Verão'
                             )
                             {% if "servico_planejado_faixa_horaria" in model %}
-                                -- PR #1008: nos feeds do Natal, viagens do Plano Verão
-                                -- sem OS correspondente têm tipo_os nulo.
+                                -- Feeds de Natal. Viagens do Plano Verão sem OS
+                                -- correspondente têm tipo_os nulo.
                                 or (
                                     dia_os.feed_start_date
                                     in (date '2026-12-24', date '2026-12-26')
