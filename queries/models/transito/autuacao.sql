@@ -266,19 +266,17 @@ with
         select *
         from citran
     ),
+    autuacao_enquadramento as (
+        select a.*, i.tipificacao_resumida, i.amparo_legal
+        from autuacao as a
+        left join infracoes_renainf as i using (codigo_enquadramento)
+    ),
     complete_partitions as (
         select *
-        from autuacao
+        from autuacao_enquadramento
         {% if is_incremental() and partitions | length > 0 %}
-            union all
-            select
-                * except (
-                    id_autuacao,
-                    tipificacao_resumida,
-                    amparo_legal,
-                    versao,
-                    id_execucao_dbt
-                )
+            union all by name
+            select * except (id_autuacao, versao, id_execucao_dbt)
             from {{ this }}
             where data in ({{ partitions | join(", ") }})
         {% endif %}
@@ -294,10 +292,10 @@ with
             c.descricao_situacao_autuacao,
             c.status_infracao,
             c.codigo_enquadramento,
-            i.tipificacao_resumida,
+            c.tipificacao_resumida,
             c.pontuacao,
             c.gravidade,
-            i.amparo_legal,
+            c.amparo_legal,
             c.tipo_veiculo,
             c.descricao_veiculo,
             c.placa_veiculo,
@@ -338,7 +336,6 @@ with
             c.datetime_ultima_atualizacao
         from complete_partitions as c
         left join autuacao_ids as a using (data, id_auto_infracao, fonte)
-        left join infracoes_renainf as i using (codigo_enquadramento)
     ),
     sha_dados as (select *, {{ sha_column }} as sha_dado from dados_completos),
     sha_dados_deduplicados as (
