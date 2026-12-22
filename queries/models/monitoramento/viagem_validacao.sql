@@ -79,6 +79,19 @@
             {% set gtfs_feeds = ["'2000-01-01'"] %}
         {% endif %}
     {% endif %}
+    {% if is_incremental() %}
+        {% set columns = (
+            list_columns()
+            | reject(
+                "in",
+                ["datetime_ultima_atualizacao", "versao", "id_execucao_dbt"],
+            )
+            | list
+        ) %}
+        {% set sha_column %}
+            sha256(to_json_string(struct({{ columns | join(", ") }})))
+        {% endset %}
+    {% endif %}
 {% endif %}
 
 with
@@ -700,55 +713,98 @@ with
 
         select *
         from viagens_fora_disputa
+    ),
+    dados_completos as (
+        select
+            data,
+            id_viagem,
+            id_viagem_planejada,
+            datetime_partida_informada,
+            datetime_chegada_informada,
+            datetime_partida_automatica,
+            datetime_chegada_automatica,
+            datetime_partida_considerada,
+            datetime_chegada_considerada,
+            modo,
+            consorcio,
+            sistema,
+            vista,
+            tipo_dia,
+            servico,
+            route_id,
+            trip_id,
+            shape_id,
+            sentido,
+            id_veiculo,
+            distancia_planejada,
+            velocidade_media,
+            quantidade_segmentos_considerados,
+            quantidade_segmentos_validos,
+            quantidade_segmentos_necessarios,
+            indice_validacao,
+            indicador_viagem_nao_sobreposta,
+            indicador_trajeto_valido,
+            indicador_servico_planejado_gtfs,
+            indicador_servico_planejado_os,
+            indicador_primeiro_segmento_valido,
+            indicador_ultimo_segmento_valido,
+            indicador_servico_convergente,
+            indicador_shape_valido,
+            indicador_campos_obrigatorios,
+            indicador_chegada_posterior_partida,
+            indicador_trajeto_alternativo,
+            indicador_abaixo_velocidade_max,
+            indicador_sem_alteracao_retroativa,
+            indicador_processamento_apos_chegada,
+            indicador_prazo_envio,
+            indicador_viagem_valida,
+            feed_start_date
+        {% if var("tipo_materializacao") == "monitoramento" %}
+            from viagens_monitoramento
+        {% else %} from viagem_completa as v
+        {% endif %}
+        where {{ output_filter }}
     )
-select
-    data,
-    id_viagem,
-    id_viagem_planejada,
-    datetime_partida_informada,
-    datetime_chegada_informada,
-    datetime_partida_automatica,
-    datetime_chegada_automatica,
-    datetime_partida_considerada,
-    datetime_chegada_considerada,
-    modo,
-    consorcio,
-    sistema,
-    vista,
-    tipo_dia,
-    servico,
-    route_id,
-    trip_id,
-    shape_id,
-    sentido,
-    id_veiculo,
-    distancia_planejada,
-    velocidade_media,
-    quantidade_segmentos_considerados,
-    quantidade_segmentos_validos,
-    quantidade_segmentos_necessarios,
-    indice_validacao,
-    indicador_viagem_nao_sobreposta,
-    indicador_trajeto_valido,
-    indicador_servico_planejado_gtfs,
-    indicador_servico_planejado_os,
-    indicador_primeiro_segmento_valido,
-    indicador_ultimo_segmento_valido,
-    indicador_servico_convergente,
-    indicador_shape_valido,
-    indicador_campos_obrigatorios,
-    indicador_chegada_posterior_partida,
-    indicador_trajeto_alternativo,
-    indicador_abaixo_velocidade_max,
-    indicador_sem_alteracao_retroativa,
-    indicador_processamento_apos_chegada,
-    indicador_prazo_envio,
-    indicador_viagem_valida,
-    feed_start_date,
-    current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
-    "{{ var('version') }}" as versao,
-    '{{ invocation_id }}' as id_execucao_dbt
-{% if var("tipo_materializacao") == "monitoramento" %} from viagens_monitoramento
-{% else %} from viagem_completa as v
-{% endif %}
-where {{ output_filter }}
+    {% if is_incremental() %}
+        ,
+        dados_atuais as (
+            select
+                data,
+                id_viagem,
+                {{ sha_column }} as sha_dado,
+                min(datetime_ultima_atualizacao) as datetime_ultima_atualizacao_atual,
+                any_value(
+                    id_execucao_dbt having min datetime_ultima_atualizacao
+                ) as id_execucao_dbt_atual
+            from {{ this }}
+            where {{ output_filter }}
+            group by all
+        ),
+        sha_dados as (select *, {{ sha_column }} as sha_dado from dados_completos),
+        final as (
+            select
+                n.* except (sha_dado),
+                ifnull(
+                    a.datetime_ultima_atualizacao_atual,
+                    current_datetime("America/Sao_Paulo")
+                ) as datetime_ultima_atualizacao,
+                "{{ var('version') }}" as versao,
+                ifnull(
+                    a.id_execucao_dbt_atual, '{{ invocation_id }}'
+                ) as id_execucao_dbt
+            from sha_dados as n
+            left join dados_atuais as a using (data, id_viagem, sha_dado)
+        )
+    {% else %}
+        ,
+        final as (
+            select
+                *,
+                current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
+                "{{ var('version') }}" as versao,
+                '{{ invocation_id }}' as id_execucao_dbt
+            from dados_completos
+        )
+    {% endif %}
+select *
+from final
