@@ -1,5 +1,11 @@
 # Changelog - planejamento
 
+## [1.12.8] - 2026-12-21
+
+### Alterado
+
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem nos feeds de 24/12/2026 e 26/12/2026 com `tipo_os` `Atípico`, inclusive nas viagens sem ordem de serviço desses feeds. A ausência de partidas no GTFS continua sendo acusada (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
+
 ## [1.12.7] - 2026-12-09
 
 ### Adicionado
