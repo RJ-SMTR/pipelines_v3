@@ -1,5 +1,11 @@
 # Changelog - control__openmetadata_dbt_artifacts
 
+## [0.1.2] - 2026-12-23
+
+### Corrigido
+
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam `meta.override_primary_test_model_id` ou, sem ela, a primeira dependência
+
 ## [0.1.1] - 2026-09-10
 
 ### Adicionado

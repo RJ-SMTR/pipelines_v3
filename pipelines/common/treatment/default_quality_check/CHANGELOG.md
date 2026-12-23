@@ -1,5 +1,11 @@
 # Changelog - default_quality_check
 
+## [1.2.1] - 2026-12-23
+
+### Corrigido
+
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam `meta.override_primary_test_model_id` ou, sem ela, a primeira dependência
+
 ## [1.2.0] - 2026-08-27
 
 ### Adicionado
