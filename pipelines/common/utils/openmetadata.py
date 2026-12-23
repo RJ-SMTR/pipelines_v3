@@ -193,16 +193,54 @@ def preserve_dbt_run_results(
         return None
 
 
+def restrict_tests_to_attached_node(manifest: dict) -> int:
+    """
+    Mantém em `depends_on.nodes` dos testes genéricos somente o modelo testado.
+
+    O OpenMetadata 1.13.3 publica o resultado do teste em todas as tabelas de `depends_on` e
+    procura a tabela testada pelo nome do modelo, ignorando o alias.
+
+    Args:
+        manifest (dict): Conteúdo do manifest do dbt, alterado in-place
+
+    Returns:
+        int: Quantidade de testes alterados
+    """
+    restricted_tests = 0
+    for node_id, node in (manifest.get("nodes") or {}).items():
+        attached_node = node.get("attached_node")
+        if not node_id.startswith("test.") or not attached_node:
+            continue
+
+        depends_on = node.get("depends_on") or {}
+        if depends_on.get("nodes") != [attached_node]:
+            node["depends_on"] = {**depends_on, "nodes": [attached_node]}
+            restricted_tests += 1
+
+    return restricted_tests
+
+
 def _prepare_dbt_artifact_pair(
     manifest_path: Path,
     run_results_path: Path,
     ingestion_directory: Path,
 ) -> tuple[Path, Path]:
-    """Prepara os artefatos e contorna o bug open-metadata/OpenMetadata#29824."""
+    """Prepara cópias dos artefatos com os workarounds do conector dbt do OpenMetadata."""
     ingestion_directory.mkdir(parents=True, exist_ok=True)
     ingestion_manifest_path = ingestion_directory / "manifest.json"
     ingestion_run_results_path = ingestion_directory / "run_results.json"
-    shutil.copyfile(manifest_path, ingestion_manifest_path)
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    restricted_tests = restrict_tests_to_attached_node(manifest)
+    ingestion_manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    if restricted_tests:
+        print(
+            f"OpenMetadata: {restricted_tests} teste(s) de {manifest_path.name} "
+            "associado(s) somente à tabela testada"
+        )
 
     run_results = json.loads(run_results_path.read_text(encoding="utf-8"))
     normalized_results = 0
@@ -220,7 +258,8 @@ def _prepare_dbt_artifact_pair(
             and not result.get("message")
         ):
             # O OpenMetadata 1.13.3 descarta indevidamente testes executados quando
-            # message=null. O valor não é persistido para resultados com sucesso.
+            # message=null (open-metadata/OpenMetadata#29824). O valor não é persistido
+            # para resultados com sucesso.
             result["message"] = f"dbt test finished with status '{status}'"
             normalized_results += 1
 
