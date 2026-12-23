@@ -4,7 +4,7 @@
 
 ### Corrigido
 
-- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam `meta.override_primary_test_model_id` ou, sem ela, a primeira dependência
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam `meta.override_primary_test_model_id` ou, sem ela, a primeira dependência (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
 
 ## [1.2.0] - 2026-08-27
 

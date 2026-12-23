@@ -4,7 +4,7 @@
 
 ### Corrigido
 
-- Define `meta.override_primary_test_model_id` em `test_consistencia_planejamento_feed` para associar o teste a `viagem_planejada_planejamento` no OpenMetadata e no elementary
+- Define `meta.override_primary_test_model_id` em `test_consistencia_planejamento_feed` para associar o teste a `viagem_planejada_planejamento` no OpenMetadata e no elementary (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
 
 ## [1.12.8] - 2026-12-21
 
