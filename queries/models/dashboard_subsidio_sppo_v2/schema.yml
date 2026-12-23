@@ -73,8 +73,7 @@ models:
           name: check_km_planejada__sumario_faixa_servico_dia_pagamento
           config:
             description: "Todas as viagens possuem `km_planejada` correspondente à OS"
-            # Desativa o corte histórico herdado. A CTE sumario filtra o período.
-            where: ""
+            where: "data between date('{date_range_start}') and date('{date_range_end}')"
       - dbt_expectations.expect_row_values_to_have_data_for_every_n_datepart:
           name: dbt_expectations__expect_row_values_to_have_data_for_every_n_datepart__sumario_faixa_servico_dia_pagamento
           config:
