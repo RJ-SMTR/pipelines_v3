@@ -1,5 +1,11 @@
 # Changelog - queries
 
+## [1.2.9] - 2026-12-23
+
+### Corrigido
+
+- Declara `elementary_test_results` como primeira dependência de `test_resultado_testes_diarios__gps_onibus` para associar o teste a essa tabela no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
 ## [1.2.8] - 2026-12-18
 
 ### Adicionado
