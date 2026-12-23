@@ -139,7 +139,7 @@
                     km_planejada_faixa,
                     {% if var("date_range_end") >= var(
                         "DATA_SUBSIDIO_V17_INICIO"
-                    ) and "pagamento" in model %}
+                    ) and "pagamento" in (model | string) %}
                         sentido,
                     {% else %} cast(null as string) as sentido
                     {% endif %}
