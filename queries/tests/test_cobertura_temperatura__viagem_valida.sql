@@ -10,6 +10,13 @@
     indicadores por LEFT JOIN, então a cobertura vale inclusive para viagens sem
     leitura de temperatura. Uma ausência indica partição desatualizada da
     auxiliar e precisa ser sinalizada antes do cálculo da remuneração.
+
+    Em reprocessamento, alinhe a janela antes de interpretar o resultado: a
+    auxiliar é incremental sobre as partições modificadas de `viagem_classificada`,
+    com `viagem_validacao_max_age_days` (6 dias) por padrão. Se a janela pedida
+    aqui for mais larga que a materializada pelo produtor, as ausências apontadas
+    são da materialização, não do dado. Rematerialize
+    `treatment__monitoramento_temperatura` na mesma janela antes de reexecutar.
 #}
 {% set data_inicio %}
     greatest(

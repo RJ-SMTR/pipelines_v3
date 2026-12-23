@@ -1,6 +1,6 @@
 # Changelog - planejamento
 
-## [1.12.8] - 2026-12-21
+## [1.12.9] - 2026-12-21
 
 ### Adicionado
 
@@ -9,6 +9,12 @@
 ### Alterado
 
 - Altera `check_km_planejada` para restringir cada variante à sua janela: a de `viagem_planejada` até 31/07/2026 e a de `servico_planejado_faixa_horaria` a partir de 01/08/2026, evitando a mesma checagem de quilometragem duas vezes ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
+## [1.12.8] - 2026-12-21
+
+### Alterado
+
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem nos feeds de 24/12/2026 e 26/12/2026 com `tipo_os` `Atípico`, inclusive nas viagens sem ordem de serviço desses feeds. A ausência de partidas no GTFS continua sendo acusada (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
 
 ## [1.12.7] - 2026-12-09
 

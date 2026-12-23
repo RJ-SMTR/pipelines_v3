@@ -1,10 +1,40 @@
 # Changelog - monitoramento
 
-## [2.6.2] - 2026-12-21
+## [2.7.2] - 2026-12-21
 
 ### Adicionado
 
 - Adiciona `test_cobertura_temperatura__viagem_valida`, que lê `viagem_valida`. O teste está descrito no changelog de `subsidio`, domínio da auxiliar `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
+## [2.7.1] - 2026-12-21
+
+### Alterado
+
+- Mantém o `datetime_ultima_atualizacao` e o `id_execucao_dbt` de `viagem_validacao` quando o conteúdo da linha não muda, evitando novas versões sem alteração no `snapshot_viagem_validacao` ([#1012](https://github.com/RJ-SMTR/pipelines_v3/pull/1012)).
+- Altera `test_envio_atrasado__viagem_informada` para usar o prazo de cinco dias da macro `indicador_prazo_envio_viagem` no lugar do intervalo de seis dias entre o primeiro e o último processamento da data, retornar uma linha por `(data, fonte_viagem)` com `ultimo_processamento` e `quantidade_viagens_atrasadas` e ter severidade `warn` no lugar de `error`, sem interromper o pré-teste da apuração (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
+
+### Removido
+
+- Remove as colunas `primeiro_processamento` e `dias_diferenca` do resultado de `test_envio_atrasado__viagem_informada` (https://github.com/RJ-SMTR/pipelines_v3/pull/1008).
+
+## [2.7.0] - 2026-12-16
+
+### Adicionado
+
+- Adiciona `aux_viagem_informada_validacao`, que seleciona um envio por viagem: o último envio no prazo e, na falta dele, o último envio. O prazo considera os cinco dias e as exceções de `aux_viagem_validacao_excecao` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+### Alterado
+
+- Altera `viagem_informada_monitoramento` para manter todos os envios, com granularidade `(data, id_viagem, datetime_processamento)`. Recapturas do mesmo envio mantêm a captura mais recente (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Altera `gps_viagem`, `gps_segmento_viagem`, `viagem_validacao` e `test_envio_atrasado__viagem_informada` para ler `aux_viagem_informada_validacao`. Reenvios fora do prazo não substituem mais envios no prazo na validação (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Altera `viagem_validacao` para reprocessar todas as viagens das partições selecionadas. Com `use_partition_dates`, o reprocessamento do intervalo informado não exige mais exceção; a execução diária mantém a janela de `viagem_validacao_max_age_days` (6 dias) (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Move os testes de `sequencial_viagem` (`unique`, `sequential_values` e `sequential_order`) e o teste de unicidade de `(data, id_viagem_planejada)` de `viagem_informada_monitoramento` para `aux_viagem_informada_validacao`, que mantém uma linha por viagem (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Altera o teste de unicidade de `viagem_informada_monitoramento` para a combinação `(data, id_viagem, datetime_processamento)` e adiciona em `aux_viagem_informada_validacao` o teste de unicidade de `(data, id_viagem)` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+### Removido
+
+- Remove de `viagem_validacao` a CTE `viagens_reprocessadas` e a união com as viagens não reprocessadas de `{{ this }}` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Remove o teste `unique` de `id_viagem` em `viagem_informada_monitoramento`, substituído pela unicidade de `(data, id_viagem)` em `aux_viagem_informada_validacao` (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
 
 ## [2.6.1] - 2026-12-04
 
