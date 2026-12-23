@@ -1,5 +1,11 @@
 # Changelog - control__openmetadata_dbt_artifacts
 
+## [0.1.2] - 2026-12-23
+
+### Corrigido
+
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam o primeiro `ref` do SQL ou, sem nenhum, o primeiro `source` (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
 ## [0.1.1] - 2026-09-10
 
 ### Adicionado

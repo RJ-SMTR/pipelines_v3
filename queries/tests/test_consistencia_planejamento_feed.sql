@@ -4,6 +4,7 @@
     )
 }}
 
+{% set viagem_planejada = ref("viagem_planejada_planejamento") %}
 {% set is_subsidio_pretest = var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
 
 {% if is_subsidio_pretest %}
@@ -60,7 +61,7 @@ with
             sentido,
             horario_partida,
             extensao
-        from {{ ref("viagem_planejada_planejamento") }}
+        from {{ viagem_planejada }}
         where {{ feed_filter }} and {{ combinacao_filter }} and sistema = 'SPPO'
     ),
     ordem_servico as (
