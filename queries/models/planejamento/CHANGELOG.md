@@ -10,7 +10,6 @@
 
 - O teste `check_km_planejada` passa a tratar quilometragem nula e zero como equivalentes e deixa de acusar faixas zeradas tanto na OS quanto no planejamento (https://github.com/RJ-SMTR/pipelines_v3/pull/1020)
 
-
 ## [1.12.8] - 2026-12-21
 
 ### Alterado
