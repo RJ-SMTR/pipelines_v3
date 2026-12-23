@@ -71,3 +71,4 @@ dump.rdb
 # VSCode
 .vscode/
 dev-*.md
+fixes.md
