@@ -212,20 +212,17 @@
                                 dia_os.data_operacional >= date '2026-11-14'
                                 and dia_os.tipo_os = 'Verão'
                             )
-                            {% if "servico_planejado_faixa_horaria" in model %}
-                                -- Feeds de Natal. O dia 27 usa o mesmo feed do dia 26.
-                                or (
-                                    dia_os.data_operacional in (
-                                        date '2026-12-24',
-                                        date '2026-12-26',
-                                        date '2026-12-27'
-                                    )
-                                    and (
-                                        dia_os.tipo_os = 'Atípico'
-                                        or dia_os.tipo_os is null
-                                    )
+                            -- Feeds de Natal. O dia 27 usa o mesmo feed do dia 26.
+                            or (
+                                dia_os.data_operacional in (
+                                    date '2026-12-24',
+                                    date '2026-12-26',
+                                    date '2026-12-27'
                                 )
-                            {% endif %},
+                                and (
+                                    dia_os.tipo_os = 'Atípico' or dia_os.tipo_os is null
+                                )
+                            ),
                             false
                         )
                 )
