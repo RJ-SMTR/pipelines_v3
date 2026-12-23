@@ -1,5 +1,16 @@
 # Changelog - planejamento
 
+## [1.12.10] - 2026-12-23
+
+### Adicionado
+
+- Adiciona o teste `test_completude_servico_planejado_faixa_horaria` para identificar serviços com viagens no GTFS ativas na data, conforme o calendário, que não constam em `servico_planejado_faixa_horaria`, inclusive os do sistema RIO (https://github.com/RJ-SMTR/pipelines_v3/pull/1020)
+
+### Corrigido
+
+- O teste `check_km_planejada` passa a tratar quilometragem nula e zero como equivalentes e deixa de acusar faixas zeradas tanto na OS quanto no planejamento (https://github.com/RJ-SMTR/pipelines_v3/pull/1020)
+
+
 ## [1.12.8] - 2026-12-21
 
 ### Alterado
