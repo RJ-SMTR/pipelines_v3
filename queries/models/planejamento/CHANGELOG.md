@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, que exige cadastro de tecnologia vigente para cada serviço SPPO planejado a partir de 01/08/2026 ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, que avisa, com severidade `warn`, quando um serviço SPPO planejado a partir de 01/08/2026 não tem cadastro de tecnologia vigente ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
 
 ### Alterado
 
