@@ -1,5 +1,3 @@
-/* O teste é associado no OpenMetadata à primeira tabela referenciada. Manter esta linha antes dos demais sources */
-/* depends_on: {{ source("elementary", "elementary_test_results") }} */
 {{
     config(
         description="Os testes diários de GPS de cada fonte passaram, sem falhas nem alertas, em todos os dias do período testado, conforme os resultados registrados pelo Elementary",
@@ -8,6 +6,20 @@
 }}
 
 with
+    /* Resultados dos testes registrados pelo Elementary a partir do início do período */
+    resultados_elementary as (
+        select
+            invocation_id,
+            model_unique_id,
+            test_unique_id,
+            test_name,
+            status,
+            detected_at
+        from {{ source("elementary", "elementary_test_results") }}
+        where
+            detected_at
+            >= timestamp("{{ var('date_range_start') }}", "America/Sao_Paulo")
+    ),
     /*
     Modelos de GPS cujos testes rodam diariamente no post_test de cada flow de tratamento.
     gps_onibus_sppo e gps_onibus_cittati ficam de fora enquanto os flows estiverem desativados
@@ -59,14 +71,12 @@ with
     resultados as (
         select
             modelos.modelo, data, resultado.test_name, lower(resultado.status) as status
-        from {{ source("elementary", "elementary_test_results") }} as resultado
+        from resultados_elementary as resultado
         join invocacoes using (invocation_id)
         join modelos using (model_unique_id)
         cross join unnest(generate_date_array(data_inicio, data_fim)) as data
         where
-            resultado.detected_at
-            >= timestamp("{{ var('date_range_start') }}", "America/Sao_Paulo")
-            and data between date("{{ var('date_range_start') }}") and date(
+            data between date("{{ var('date_range_start') }}") and date(
                 "{{ var('date_range_end') }}"
             )
         qualify

@@ -1,11 +1,10 @@
-/* O teste é associado no OpenMetadata à primeira tabela referenciada. Manter esta linha antes dos demais refs */
-/* depends_on: {{ ref("viagem_planejada_planejamento") }} */
 {{
     config(
         description="As partidas e a quilometragem das viagens planejadas do SPPO no GTFS correspondem às da Ordem de Serviço para cada feed_start_date, tipo_dia, tipo_os, servico, sentido e faixa horária."
     )
 }}
 
+{% set viagem_planejada = ref("viagem_planejada_planejamento") %}
 {% set is_subsidio_pretest = var("flow_name") == "treatment--subsidio-sppo-apuracao" %}
 
 {% if is_subsidio_pretest %}
@@ -62,7 +61,7 @@ with
             sentido,
             horario_partida,
             extensao
-        from {{ ref("viagem_planejada_planejamento") }}
+        from {{ viagem_planejada }}
         where {{ feed_filter }} and {{ combinacao_filter }} and sistema = 'SPPO'
     ),
     ordem_servico as (
