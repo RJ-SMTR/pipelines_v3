@@ -193,12 +193,14 @@ def preserve_dbt_run_results(
         return None
 
 
-def restrict_tests_to_attached_node(manifest: dict) -> int:
+def restrict_tests_to_primary_node(manifest: dict) -> int:
     """
-    Mantém em `depends_on.nodes` dos testes genéricos somente o modelo testado.
+    Mantém em `depends_on.nodes` de cada teste somente o modelo testado.
 
     O OpenMetadata 1.13.3 publica o resultado do teste em todas as tabelas de `depends_on` e
-    procura a tabela testada pelo nome do modelo, ignorando o alias.
+    procura a tabela testada pelo nome do modelo, ignorando o alias. Os testes genéricos usam
+    `attached_node`. Os singulares usam `meta.override_primary_test_model_id`, a mesma chave
+    lida pelo elementary, ou a primeira dependência quando ela não está definida.
 
     Args:
         manifest (dict): Conteúdo do manifest do dbt, alterado in-place
@@ -208,13 +210,24 @@ def restrict_tests_to_attached_node(manifest: dict) -> int:
     """
     restricted_tests = 0
     for node_id, node in (manifest.get("nodes") or {}).items():
-        attached_node = node.get("attached_node")
-        if not node_id.startswith("test.") or not attached_node:
+        depends_on = node.get("depends_on") or {}
+        upstream_nodes = depends_on.get("nodes") or []
+        if not node_id.startswith("test.") or not upstream_nodes:
             continue
 
-        depends_on = node.get("depends_on") or {}
-        if depends_on.get("nodes") != [attached_node]:
-            node["depends_on"] = {**depends_on, "nodes": [attached_node]}
+        primary_node = node.get("attached_node")
+        if not primary_node:
+            meta = (node.get("config") or {}).get("meta") or {}
+            primary_node = meta.get("override_primary_test_model_id") or upstream_nodes[0]
+            if primary_node not in upstream_nodes:
+                print(
+                    f"OpenMetadata: {primary_node} não é dependência de {node_id}; "
+                    f"usando {upstream_nodes[0]}"
+                )
+                primary_node = upstream_nodes[0]
+
+        if upstream_nodes != [primary_node]:
+            node["depends_on"] = {**depends_on, "nodes": [primary_node]}
             restricted_tests += 1
 
     return restricted_tests
@@ -231,7 +244,7 @@ def _prepare_dbt_artifact_pair(
     ingestion_run_results_path = ingestion_directory / "run_results.json"
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    restricted_tests = restrict_tests_to_attached_node(manifest)
+    restricted_tests = restrict_tests_to_primary_node(manifest)
     ingestion_manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False),
         encoding="utf-8",
