@@ -11,7 +11,6 @@
 }}
 
 with
-    excecoes_vistoria as (select * from {{ ref("aux_veiculo_dia_excecao_vistoria") }}),
     licenciamento as (
         select
             l.*,
@@ -19,7 +18,7 @@ with
                 when
                     exists (
                         select 1
-                        from excecoes_vistoria e
+                        from {{ ref("aux_veiculo_dia_excecao_vistoria") }} e
                         where
                             e.id_veiculo = l.id_veiculo
                             and e.placa = l.placa
@@ -104,16 +103,6 @@ with
                 or (
                     data between "2026-05-01" and "2026-05-18"  -- Exceção para tratamento de dados de licenciamento de maio de 2026, devido à falha na captura dos dados de licenciamento e infração no período
                     and data_processamento between "2026-05-01" and "2026-05-18"
-                )
-                or exists (
-                    select 1
-                    from excecoes_vistoria e
-                    where
-                        e.id_veiculo = l.id_veiculo
-                        and e.placa = l.placa
-                        and date(l.data) between e.data_inicio and e.data_fim
-                        and e.aceita_processamento_apos_d7
-                        and l.data_processamento between e.data_inicio and e.data_fim
                 )
                 or (
                     data between "2026-07-16" and "2026-07-31"  -- Exceção devido a falha na captura dos dados de licenciamento

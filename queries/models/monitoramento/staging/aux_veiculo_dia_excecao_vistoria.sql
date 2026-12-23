@@ -1,13 +1,12 @@
 {{ config(materialized="ephemeral") }}
 
-select v.id_veiculo, v.placa, e.data_inicio, e.data_fim, e.aceita_processamento_apos_d7
+select v.id_veiculo, v.placa, e.data_inicio, e.data_fim
 from
     unnest(
         [
             struct(  -- Processo SEI 000301.009966/2026-65 (Intersul)
                 date '2026-06-09' as data_inicio,
                 date '2027-12-31' as data_fim,
-                true as aceita_processamento_apos_d7,
                 array<struct<id_veiculo string, placa string>>[
                     struct('A50200', 'TUL6D99'),
                     struct('A50189', 'TUM6E22'),
@@ -17,7 +16,6 @@ from
             struct(  -- Processo SEI 000301.009968/2026-54 (Transcarioca)
                 date '2026-06-09' as data_inicio,
                 date '2027-12-31' as data_fim,
-                true as aceita_processamento_apos_d7,
                 array<struct<id_veiculo string, placa string>>[
                     struct('C47820', 'TUN6D97'),
                     struct('C47821', 'TUL6D91'),
@@ -29,7 +27,6 @@ from
             struct(  -- Processo SEI 000399.045615/2026-86, Ofício SMTR nº 18590/2026 e anexos
                 date '2026-12-18' as data_inicio,
                 date '2027-12-31' as data_fim,
-                false as aceita_processamento_apos_d7,
                 array<struct<id_veiculo string, placa string>>[
                     -- GTU
                     struct('A2-001', 'UGT0H31'),
