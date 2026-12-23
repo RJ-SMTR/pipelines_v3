@@ -199,8 +199,8 @@ def restrict_tests_to_primary_node(manifest: dict) -> int:
 
     O OpenMetadata 1.13.3 publica o resultado do teste em todas as tabelas de `depends_on` e
     procura a tabela testada pelo nome do modelo, ignorando o alias. Os testes genéricos usam
-    `attached_node`. Os singulares usam `meta.override_primary_test_model_id`, a mesma chave
-    lida pelo elementary, ou a primeira dependência quando ela não está definida.
+    `attached_node`. Os singulares usam o primeiro `ref` do SQL ou, sem nenhum, o primeiro
+    `source`.
 
     Args:
         manifest (dict): Conteúdo do manifest do dbt, alterado in-place
@@ -215,17 +215,9 @@ def restrict_tests_to_primary_node(manifest: dict) -> int:
         if not node_id.startswith("test.") or not upstream_nodes:
             continue
 
-        primary_node = node.get("attached_node")
-        if not primary_node:
-            meta = (node.get("config") or {}).get("meta") or {}
-            primary_node = meta.get("override_primary_test_model_id") or upstream_nodes[0]
-            if primary_node not in upstream_nodes:
-                print(
-                    f"OpenMetadata: {primary_node} não é dependência de {node_id}; "
-                    f"usando {upstream_nodes[0]}"
-                )
-                primary_node = upstream_nodes[0]
-
+        # O dbt lista os sources antes dos refs em `depends_on`
+        upstream_models = [i for i in upstream_nodes if not i.startswith("source.")]
+        primary_node = node.get("attached_node") or (upstream_models or upstream_nodes)[0]
         if upstream_nodes != [primary_node]:
             node["depends_on"] = {**depends_on, "nodes": [primary_node]}
             restricted_tests += 1
