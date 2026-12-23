@@ -1,5 +1,11 @@
 # Changelog - monitoramento
 
+## [2.7.2] - 2026-12-21
+
+### Adicionado
+
+- Adiciona `test_cobertura_temperatura__viagem_valida`, que lê `viagem_valida`. O teste está descrito no changelog de `subsidio`, domínio da auxiliar `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [2.7.1] - 2026-12-21
 
 ### Alterado

@@ -1,5 +1,11 @@
 # Changelog - treatment__monitoramento_temperatura
 
+## [1.0.4] - 2026-12-21
+
+### Adicionado
+
+- Inclui `test_cobertura_temperatura__viagem_valida` no pós-teste, sinalizando partições desatualizadas de `aux_viagem_temperatura` logo após a materialização ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [1.0.3] - 2026-10-26
 
 ### Adicionado

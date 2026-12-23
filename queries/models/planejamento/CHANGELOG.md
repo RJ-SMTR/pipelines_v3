@@ -1,5 +1,15 @@
 # Changelog - planejamento
 
+## [1.12.9] - 2026-12-21
+
+### Adicionado
+
+- Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, que avisa, com severidade `warn`, quando um serviço SPPO planejado a partir de 01/08/2026 não tem cadastro de tecnologia vigente ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
+### Alterado
+
+- Altera `check_km_planejada` para restringir cada variante à sua janela: a de `viagem_planejada` até 31/07/2026 e a de `servico_planejado_faixa_horaria` a partir de 01/08/2026, evitando a mesma checagem de quilometragem duas vezes ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+
 ## [1.12.8] - 2026-12-21
 
 ### Alterado
