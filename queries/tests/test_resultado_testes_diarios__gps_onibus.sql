@@ -1,3 +1,5 @@
+/* O teste é associado no OpenMetadata à primeira tabela referenciada. Manter esta linha antes dos demais sources */
+/* depends_on: {{ source("elementary", "elementary_test_results") }} */
 {{
     config(
         description="Os testes diários de GPS de cada fonte passaram, sem falhas nem alertas, em todos os dias do período testado, conforme os resultados registrados pelo Elementary",

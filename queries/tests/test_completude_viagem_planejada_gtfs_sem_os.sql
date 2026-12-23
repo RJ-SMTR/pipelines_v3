@@ -1,3 +1,5 @@
+/* O teste é associado no OpenMetadata à primeira tabela referenciada. Manter esta linha antes dos demais refs */
+/* depends_on: {{ ref("viagem_planejada_planejamento_dia") }} */
 {{
     config(
         description="As viagens sem Ordem de Serviço estão materializadas no planejamento diário conforme o calendário operacional."

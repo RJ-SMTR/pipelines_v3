@@ -1,9 +1,8 @@
+/* O teste é associado no OpenMetadata à primeira tabela referenciada. Manter esta linha antes dos demais refs */
+/* depends_on: {{ ref("viagem_planejada_planejamento") }} */
 {{
     config(
-        description="As partidas e a quilometragem das viagens planejadas do SPPO no GTFS correspondem às da Ordem de Serviço para cada feed_start_date, tipo_dia, tipo_os, servico, sentido e faixa horária.",
-        meta={
-            "override_primary_test_model_id": "model.rj_smtr.viagem_planejada_planejamento"
-        },
+        description="As partidas e a quilometragem das viagens planejadas do SPPO no GTFS correspondem às da Ordem de Serviço para cada feed_start_date, tipo_dia, tipo_os, servico, sentido e faixa horária."
     )
 }}
 
