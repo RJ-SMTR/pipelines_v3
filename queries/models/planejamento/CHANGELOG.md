@@ -1,5 +1,11 @@
 # Changelog - planejamento
 
+## [1.12.11] - 2026-12-23
+
+### Corrigido
+
+- O `calendario` passa a escolher os calendários do Plano Verão (`S/U/D/F_VERAO` e `S/U/D/F_REG_VERAO`) pelo `tipo_dia` do calendário manual, quando informado, e não pelo dia da semana. Antes, esses calendários não eram ativados em dias úteis tratados como sábado ou domingo, como 24/12/2026 e 25/12/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1016)
+
 ## [1.12.8] - 2026-12-21
 
 ### Alterado
