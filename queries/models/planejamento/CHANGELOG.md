@@ -4,7 +4,7 @@
 
 ### Corrigido
 
-- Declara a tabela testada como primeira dependência de `test_consistencia_planejamento_feed` (`viagem_planejada_planejamento`) e `test_completude_viagem_planejada_gtfs_sem_os` (`viagem_planejada_planejamento_dia`) para associar os testes a elas no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+- Referencia primeiro a tabela testada em `test_consistencia_planejamento_feed` (`viagem_planejada_planejamento`) e `test_completude_viagem_planejada_gtfs_sem_os` (`viagem_planejada_planejamento_dia`) para associar os testes a elas no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
 
 ## [1.12.8] - 2026-12-21
 
