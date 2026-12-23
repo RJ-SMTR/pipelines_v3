@@ -139,7 +139,7 @@
                     km_planejada_faixa,
                     {% if var("date_range_end") >= var(
                         "DATA_SUBSIDIO_V17_INICIO"
-                    ) and "pagamento" in (model | string) %}
+                    ) and "pagamento" in model %}
                         sentido,
                     {% else %} cast(null as string) as sentido
                     {% endif %}
@@ -211,17 +211,6 @@
                             or (
                                 dia_os.data_operacional >= date '2026-11-14'
                                 and dia_os.tipo_os = 'Verão'
-                            )
-                            -- Feeds de Natal. O dia 27 usa o mesmo feed do dia 26.
-                            or (
-                                dia_os.data_operacional in (
-                                    date '2026-12-24',
-                                    date '2026-12-26',
-                                    date '2026-12-27'
-                                )
-                                and (
-                                    dia_os.tipo_os = 'Atípico' or dia_os.tipo_os is null
-                                )
                             ),
                             false
                         )
