@@ -8,6 +8,9 @@ from zoneinfo import ZoneInfo
 
 from pipelines.common import constants as smtr_constants
 from pipelines.common.treatment.default_treatment.utils import DBTSelector, DBTTest
+from pipelines.treatment__monitoramento_temperatura import (
+    constants as monitoramento_temperatura_constants,
+)
 
 TZ = ZoneInfo(smtr_constants.TIMEZONE)
 
@@ -132,6 +135,9 @@ APURACAO_SUBSIDIO_V25_SELECTOR = DBTSelector(
     initial_datetime=DATA_SUBSIDIO_V25_INICIO,
     incremental_delay_hours=INCREMENTAL_DELAY_HOURS,
     flow_folder_name="treatment__subsidio_sppo_apuracao",
+    data_sources=[
+        monitoramento_temperatura_constants.MONITORAMENTO_TEMPERATURA_SELECTOR,
+    ],
     pre_test=APURACAO_SUBSIDIO_V25_PRE_TEST,
     post_test=APURACAO_SUBSIDIO_V14_POST_TEST,
 )
