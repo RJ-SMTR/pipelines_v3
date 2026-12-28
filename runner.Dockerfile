@@ -1,4 +1,4 @@
-FROM ghcr.io/actions/actions-runner:latest
+FROM ghcr.io/actions/actions-runner@sha256:f785cf777eff0c86b6b5fc77c12879a09f00f89a138ae3dba9a268b2203dac50
 
 ENV PYTHON_VERSION=3.13.7
 
