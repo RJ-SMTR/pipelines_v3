@@ -27,6 +27,8 @@ queries/
 
 Pass `--profiles-dir ./dev` when running dbt locally.
 
+Use `../.venv/bin/dbt` (dbt Core), never a global `dbt`, which may be dbt Fusion.
+
 ```bash
 cd queries
 cp dev/profiles-example.yml dev/profiles.yml   # first-time setup

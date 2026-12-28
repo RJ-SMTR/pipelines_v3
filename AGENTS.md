@@ -20,11 +20,12 @@ pre-commit run --all-files
 # New pipeline (interactive)
 uv run --package cookiecutter templates --output-dir=pipelines
 
-# dbt (from queries/ — ALWAYS pass --profiles-dir ./dev when running locally)
-dbt deps
-dbt build --selector <name> --profiles-dir ./dev
-dbt compile --select <model> --profiles-dir ./dev  # debug SQL
-dbt parse --profiles-dir ./dev                     # check for errors
+# dbt (from queries/ — use ../.venv/bin/dbt, never a global `dbt` (may be Fusion);
+# pass --profiles-dir ./dev when running locally)
+../.venv/bin/dbt deps
+../.venv/bin/dbt build --selector <name> --profiles-dir ./dev
+../.venv/bin/dbt compile --select <model> --profiles-dir ./dev  # debug SQL
+../.venv/bin/dbt parse --profiles-dir ./dev                     # check for errors
 sqlfmt <file>.sql                                  # ALWAYS after editing SQL
 ```
 
@@ -37,7 +38,7 @@ pipelines/
     flow.py, constants.py, prefect.yaml, Dockerfile, pyproject.toml
 
 templates/             # Cookiecutter templates for new pipelines (repo root)
-queries/               # dbt project — see queries/AGENTS.md
+queries/               # dbt project — read queries/AGENTS.md before editing anything here
 ```
 
 ### Pipeline Types
@@ -71,8 +72,9 @@ queries/               # dbt project — see queries/AGENTS.md
 
 - **Python 3.13** | **Prefect 3.7.1** | **dbt-bigquery 1.10.1**
 - **Formatter**: Ruff (Python), sqlfmt (SQL)
-- **Branches**: `staging/*` → staging deploy, `master` → prod deploy
+- **Branches**: `staging/*` and `devops/*` → staging deploy, `master` → prod deploy
 - **Work pools**: `smtr-pool` (general)
+- **Tests**: no pytest suite; `test/` holds ad-hoc scripts. Validate with `dbt parse`/`dbt build` and `ruff`
 
 ## Code Style
 
