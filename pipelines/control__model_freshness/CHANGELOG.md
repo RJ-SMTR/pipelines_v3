@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.3] - 2026-12-28
+
+### Alterado
+
+- Separa, na notificação do Discord, as tabelas desatualizadas dos testes com erro de execução (https://github.com/RJ-SMTR/pipelines_v3/pull/1030)
+- Falha o flow, após a notificação, quando algum teste do dbt termina com `ERROR` (https://github.com/RJ-SMTR/pipelines_v3/pull/1030)
+
+### Corrigido
+
+- Notifica os testes do dbt com `ERROR`, que antes interrompiam o flow com `KeyError` sem enviar a notificação (https://github.com/RJ-SMTR/pipelines_v3/pull/1030)
+
 ## [1.2.2] - 2026-10-28
 
 ### Adicionado
