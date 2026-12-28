@@ -1,5 +1,11 @@
 # Changelog - dashboard_subsidio_sppo_v2
 
+## [1.1.4] - 2026-12-23
+
+### Corrigido
+
+- Adiciona o filtro de datas (`where`) ao teste `check_km_planejada__sumario_faixa_servico_dia_pagamento`, para avaliar somente o período da execução (https://github.com/RJ-SMTR/pipelines_v3/pull/1016)
+
 ## [1.1.3] - 2026-10-14
 
 ### Adicionado

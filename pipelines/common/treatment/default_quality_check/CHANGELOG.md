@@ -1,5 +1,11 @@
 # Changelog - default_quality_check
 
+## [1.2.1] - 2026-12-23
+
+### Corrigido
+
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam o primeiro `ref` do SQL ou, sem nenhum, o primeiro `source` (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
 ## [1.2.0] - 2026-08-27
 
 ### Adicionado

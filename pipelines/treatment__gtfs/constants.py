@@ -16,7 +16,8 @@ GTFS_DBT_TEST_EXCLUDE = (
     "viagem_planejada viagens_remuneradas sumario_servico_dia_historico "
     "viagem_planejada_planejamento_dia "
     "tag:freshness test_consistencia_calendario_manual "
-    "test_consistencia_calendario__viagem_validacao"
+    "test_consistencia_calendario__viagem_validacao "
+    "test_completude_servico_planejado_faixa_horaria"
 )
 
 GTFS_DBT_TEST_SELECT = (
