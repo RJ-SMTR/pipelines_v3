@@ -25,8 +25,8 @@ Workflow for creating or modifying dbt models in `queries/models/`.
 7. **Validate**:
    ```bash
    cd queries
-   dbt parse --profiles-dir ./dev
-   dbt compile --select <model_name> --profiles-dir ./dev
+   ../.venv/bin/dbt parse --profiles-dir ./dev
+   ../.venv/bin/dbt compile --select <model_name> --profiles-dir ./dev
    ```
 
 ## Modifying an Existing Model
@@ -37,7 +37,7 @@ Workflow for creating or modifying dbt models in `queries/models/`.
 4. Validate with `dbt parse` and `dbt compile`
 5. Check downstream dependencies:
    ```bash
-   dbt ls --select <model_name>+ --profiles-dir ./dev
+   ../.venv/bin/dbt ls --select <model_name>+ --profiles-dir ./dev
    ```
 
 ## Key Reminders
