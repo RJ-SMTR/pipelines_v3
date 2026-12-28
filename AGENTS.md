@@ -74,7 +74,7 @@ queries/               # dbt project — read queries/AGENTS.md before editing a
 - **Formatter**: Ruff (Python), sqlfmt (SQL)
 - **Branches**: `staging/*` and `devops/*` → staging deploy, `master` → prod deploy
 - **Work pools**: `smtr-pool` (general)
-- **Tests**: no pytest suite; `test/` holds ad-hoc scripts. Validate with `dbt parse`/`dbt build` and `ruff`
+- **Validation**: `ruff check`, `dbt parse` / `dbt build` (dbt), `uv run pytest` where a `tests/` folder exists
 
 ## Code Style
 
