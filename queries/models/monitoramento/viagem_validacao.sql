@@ -390,6 +390,7 @@ with
     /*
     Verifica se a viagem não está sobreposta a outra viagem elegível do mesmo veículo.
     Viagens fora do conjunto reprocessado disputam com a validade armazenada.
+    Versões da mesma viagem reenviadas em datas diferentes também disputam entre si.
     */
     viagens_disputa as (
         select
@@ -430,7 +431,7 @@ with
                 v2.data, interval 1 day
             )
             and v1.id_veiculo = v2.id_veiculo
-            and v1.id_viagem != v2.id_viagem
+            and (v1.id_viagem != v2.id_viagem or v1.data != v2.data)
             and v1.indicador_sem_alteracao_retroativa
             and v1.indicador_processamento_apos_chegada
             -- fmt: off
@@ -459,7 +460,7 @@ with
                     -- fmt: on
                     /*
                     Desempate: captura mais recente, partida mais antiga,
-                    processamento mais recente e menor id_viagem.
+                    processamento mais recente, menor id_viagem e maior data.
                     */
                     and (
                         v2.datetime_captura_viagem > v1.datetime_captura_viagem
@@ -477,7 +478,13 @@ with
                                         or (
                                             v2.datetime_processamento
                                             = v1.datetime_processamento
-                                            and v2.id_viagem < v1.id_viagem
+                                            and (
+                                                v2.id_viagem < v1.id_viagem
+                                                or (
+                                                    v2.id_viagem = v1.id_viagem
+                                                    and v2.data > v1.data
+                                                )
+                                            )
                                         )
                                     )
                                 )
@@ -488,12 +495,13 @@ with
             )
         qualify
             row_number() over (
-                partition by v1.id_viagem
+                partition by v1.data, v1.id_viagem
                 order by
                     v2.datetime_captura_viagem desc,
                     v2.datetime_partida_considerada,
                     v2.datetime_processamento desc,
-                    v2.id_viagem
+                    v2.id_viagem,
+                    v2.data desc
             )
             = 1
     ),
@@ -567,7 +575,7 @@ with
             vm.tipo_dia,
             vm.feed_start_date
         from viagens_velocidade_media vm
-        left join viagens_sobrepostas vs using (id_viagem)
+        left join viagens_sobrepostas vs using (data, id_viagem)
     ),
     -- fmt: off
     /*

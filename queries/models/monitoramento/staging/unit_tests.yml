@@ -108,3 +108,104 @@ unit_tests:
         excecao,2026-11-20 23:59:59
         fora_do_prazo,2026-11-20 08:00:00
         anterior_v26,2026-08-17 08:00:00
+
+  - name: viagem_validacao_mantem_uma_versao_valida_por_reenvio_em_outra_data
+    description: >
+      Garante que versões da mesma viagem (mesmo id_viagem) enviadas em datas
+      diferentes disputam entre si: a captura mais recente permanece válida e a
+      outra continua na tabela com indicador_viagem_nao_sobreposta = false.
+      Na mesma captura, vence a menor partida considerada, conforme a resolução.
+      Em empate completo, vence a maior data.
+    model: viagem_validacao
+    overrides:
+      macros:
+        is_incremental: false
+      vars:
+        date_range_start: "2026-12-18"
+        date_range_end: "2026-12-19"
+    given:
+      - input: ref('gps_segmento_viagem')
+        format: sql
+        rows: |
+          select
+            *,
+            cast(null as string) as id_viagem_planejada,
+            datetime_partida_considerada as datetime_partida_informada,
+            datetime_chegada_considerada as datetime_chegada_informada,
+            cast(null as datetime) as datetime_partida_automatica,
+            cast(null as datetime) as datetime_chegada_automatica,
+            'Ônibus' as modo,
+            'trip-1' as trip_id,
+            'route-1' as route_id,
+            'shape-1' as shape_id,
+            '100' as servico,
+            'V' as sentido,
+            '1' as id_segmento,
+            10 as quantidade_gps,
+            false as indicador_segmento_desconsiderado,
+            true as indicador_primeiro_segmento_valido,
+            true as indicador_ultimo_segmento_valido,
+            true as indicador_servico_convergente,
+            ['U'] as service_ids,
+            'Dia Útil' as tipo_dia,
+            date '2026-12-01' as feed_start_date,
+            'zirix' as fonte_gps,
+            'rioonibus' as fonte_viagem
+          from unnest([
+            struct(date '2026-12-18' as data, 'reenvio_dia_seguinte' as id_viagem, 'A' as id_veiculo, datetime '2026-12-18 23:59:01' as datetime_partida_considerada, datetime '2026-12-19 00:53:23' as datetime_chegada_considerada, datetime '2026-12-21 07:35:50' as datetime_processamento, datetime '2026-12-22 07:00:00' as datetime_captura_viagem),
+            struct(date '2026-12-19', 'reenvio_dia_seguinte', 'A', datetime '2026-12-19 00:01:30', datetime '2026-12-19 00:53:23', datetime '2026-12-22 07:35:55', datetime '2026-12-23 07:00:00'),
+            struct(date '2026-12-19', 'reenvio_dia_anterior', 'B', datetime '2026-12-19 00:07:09', datetime '2026-12-19 00:49:44', datetime '2026-12-21 07:36:43', datetime '2026-12-22 07:00:00'),
+            struct(date '2026-12-18', 'reenvio_dia_anterior', 'B', datetime '2026-12-18 23:58:27', datetime '2026-12-19 00:49:44', datetime '2026-12-22 07:36:10', datetime '2026-12-23 07:00:00'),
+            struct(date '2026-12-18', 'empate', 'C', datetime '2026-12-19 00:05:00', datetime '2026-12-19 00:50:00', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00'),
+            struct(date '2026-12-19', 'empate', 'C', datetime '2026-12-19 00:05:00', datetime '2026-12-19 00:50:00', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00'),
+            struct(date '2026-12-18', 'mesma_captura', 'E', datetime '2026-12-18 23:59:01', datetime '2026-12-19 00:53:23', datetime '2026-12-21 07:35:50', datetime '2026-12-23 07:00:00'),
+            struct(date '2026-12-19', 'mesma_captura', 'E', datetime '2026-12-19 00:01:30', datetime '2026-12-19 00:53:23', datetime '2026-12-22 07:35:55', datetime '2026-12-23 07:00:00'),
+            struct(date '2026-12-18', 'sem_reenvio', 'D', datetime '2026-12-18 23:59:01', datetime '2026-12-19 00:53:23', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00')
+          ])
+      - input: ref('trips_gtfs')
+        format: sql
+        rows: |
+          select date '2026-12-01' as feed_start_date, 'route-1' as route_id, 'U' as service_id
+      - input: ref('servico_planejado_faixa_horaria')
+        format: sql
+        rows: |
+          select
+            data,
+            '100' as servico,
+            'Consórcio' as consorcio,
+            'SPPO' as sistema,
+            'Vista' as vista,
+            'V' as sentido,
+            25.0 as extensao,
+            100.0 as quilometragem,
+            datetime(data) as faixa_horaria_inicio,
+            datetime_add(datetime(data), interval 27 hour) as faixa_horaria_fim,
+            [struct('shape-1' as shape_id)] as trip_info,
+            array<struct<shape_id string, vista string, extensao float64>>[] as trajetos_alternativos
+          from unnest([date '2026-12-18', date '2026-12-19']) as data
+      - input: ref('calendario')
+        format: sql
+        rows: |
+          select date '2026-12-18' as data, date '2026-12-01' as feed_start_date
+      - input: ref('viagem_informada_monitoramento')
+        format: sql
+        rows: |
+          select date '2026-12-18' as data
+      - input: ref('aux_viagem_validacao_excecao')
+        format: sql
+        rows: |
+          select date '2000-01-01' as data_inicio, date '2000-01-01' as data_fim,
+            'rioonibus' as fonte_viagem, date '2000-01-01' as data_limite_envio
+    expect:
+      format: csv
+      rows: |
+        data,id_viagem,indicador_viagem_nao_sobreposta,indicador_viagem_valida
+        2026-12-18,reenvio_dia_seguinte,false,false
+        2026-12-19,reenvio_dia_seguinte,true,true
+        2026-12-18,reenvio_dia_anterior,true,true
+        2026-12-19,reenvio_dia_anterior,false,false
+        2026-12-18,mesma_captura,true,true
+        2026-12-19,mesma_captura,false,false
+        2026-12-18,empate,false,false
+        2026-12-19,empate,true,true
+        2026-12-18,sem_reenvio,true,true
