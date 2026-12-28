@@ -107,8 +107,10 @@ Adapted from [Clean Code para Agentes de IA](https://akitaonrails.com/2026/04/20
 - Wrap third-party libraries used in several pipelines (GCP, Redis, HTTP clients) behind a helper in `common/utils/`
 
 **Tests**
-- This repo has no pytest suite (`test/` holds ad-hoc scripts); validate changes with `dbt parse`/`dbt build` and `ruff`
-- Do not add tests or test infrastructure unless asked
+- Validate every change with the commands in **Validation** before declaring it done
+- When a change adds or alters logic that could break silently (parsing, date ranges, dedup, shared code in `pipelines/common/`), suggest the tests that would cover it and what each would check; write them only after the user agrees
+- Tests you write follow F.I.R.S.T.: **F**ast (milliseconds, no network), **I**ndependent (no shared state or required order), **R**epeatable (same result anywhere; fake clock and I/O), **S**elf-validating (plain pass/fail assertions, no reading logs), **T**imely (written with the code, not after)
+- Mock external I/O (BigQuery, GCS, Redis, APIs) with named fake classes instead of inline stubs
 
 **Scope**
 - Make the change that was asked; do not refactor unrelated code in the same diff
