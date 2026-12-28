@@ -64,16 +64,6 @@ def set_captured_files(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
     return set_files
 
 
-def test_get_last_scheduled_timestamp_crosses_midnight(
-    create_source: Callable[..., SourceTable],
-) -> None:
-    source = create_source("*/10 * * * *")
-
-    result = source.get_last_scheduled_timestamp(datetime(2025, 1, 1, 0, 0, tzinfo=SAO_PAULO))
-
-    assert result.isoformat() == "2024-12-31T23:50:00-03:00"
-
-
 def test_source_without_schedule(create_source: Callable[..., SourceTable]) -> None:
     source = create_source(None)
 

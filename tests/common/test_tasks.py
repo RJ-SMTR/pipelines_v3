@@ -11,7 +11,8 @@ from pipelines.common.tasks import get_run_env, get_scheduled_timestamp
     [
         (None, "rj-capture--jae_auxiliar--prod", "prod"),
         (None, "rj-capture--jae_auxiliar--staging", "dev"),
-        # O nome do deployment prevalece: um deployment de staging nunca roda em prod
+        # O nome do deployment prevalece sobre o env informado
+        ("dev", "rj-capture--jae_auxiliar--prod", "prod"),
         ("prod", "rj-capture--jae_auxiliar--staging", "dev"),
         ("prod", "rj-capture--prod--staging", "dev"),
         ("prod", None, "prod"),

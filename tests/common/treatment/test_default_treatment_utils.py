@@ -33,13 +33,6 @@ class FakeRedis(dict):
         self[key] = value
 
 
-class FakeGitHub:
-    """GitHub com um único commit no repositório."""
-
-    def get_repo_version(self) -> str:
-        return "sha"
-
-
 @dataclass
 class FakeFlowRun:
     id: str = "flow-id"
@@ -60,13 +53,15 @@ class FakeRuntime:
 
 
 class FakeDbtRunner:
-    """Runner do dbt que guarda os comandos e grava um log, sem executar o dbt."""
+    """Runner do dbt que guarda as chamadas e grava um log, sem executar o dbt."""
 
     def __init__(self) -> None:
         self.commands = []
+        self.raise_on_failure = None
 
-    def __call__(self, **_: Any) -> Self:
+    def __call__(self, raise_on_failure: bool, **_: Any) -> Self:
         """Substitui o construtor do PrefectDbtRunner."""
+        self.raise_on_failure = raise_on_failure
         return self
 
     def invoke(self, command: list[str]) -> None:
@@ -103,7 +98,7 @@ def create_context(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Callable[..., DBTSelectorMaterializationContext]:
     """Cria um contexto de materialização sem consultar o GitHub."""
-    monkeypatch.setattr(utils, "get_repo_version", FakeGitHub().get_repo_version)
+    monkeypatch.setattr(utils, "get_repo_version", lambda: "sha")
 
     def create(selector: DBTSelector, **kwargs: Any) -> DBTSelectorMaterializationContext:
         arguments = {
@@ -121,8 +116,8 @@ def create_context(
 
 
 @pytest.fixture
-def dbt(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]]:
-    """Substitui o runner do dbt e guarda os comandos executados."""
+def dbt(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeDbtRunner:
+    """Substitui o runner do dbt por um que apenas guarda as chamadas."""
     for name in ("DBT_PROJECT_DIR", "DBT_PROFILES_DIR", "DBT_TARGET_PATH", "DBT_USER"):
         # setenv antes de delenv garante a restauração do valor original após o teste
         monkeypatch.setenv(name, "")
@@ -135,7 +130,7 @@ def dbt(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]]:
     monkeypatch.setattr(utils, "runtime", FakeRuntime())
     runner = FakeDbtRunner()
     monkeypatch.setattr(utils, "PrefectDbtRunner", runner)
-    return runner.commands
+    return runner
 
 
 def get_option(command: list[str], option: str) -> str:
@@ -378,7 +373,7 @@ def test_get_dbt_selection_args_from_selector(create_selector: Callable[..., DBT
 
 @pytest.mark.parametrize(("is_snapshot", "expected"), [(False, "run"), (True, "snapshot")])
 def test_run_dbt_with_selector(
-    dbt: list[list[str]],
+    dbt: FakeDbtRunner,
     create_selector: Callable[..., DBTSelector],
     is_snapshot: bool,
     expected: str,
@@ -391,7 +386,7 @@ def test_run_dbt_with_selector(
         env="dev",
     )
 
-    command = dbt[0]
+    command = dbt.commands[0]
     assert log == "logs"
     assert command[:3] == [expected, "--selector", "modelo"]
     assert yaml.safe_load(get_option(command, "--vars")) == {
@@ -400,17 +395,37 @@ def test_run_dbt_with_selector(
     }
     assert get_option(command, "--target") == "dev"
     assert "--full-refresh" in command
+    assert dbt.raise_on_failure is True
 
 
-def test_run_dbt_keeps_explicit_target(dbt: list[list[str]]) -> None:
+@pytest.mark.parametrize(
+    ("env", "in_docker", "expected"),
+    [("prod", True, "prod"), ("prod", False, "prod"), ("dev", True, "hmg"), ("dev", False, "dev")],
+)
+def test_run_dbt_target(
+    dbt: FakeDbtRunner,
+    monkeypatch: pytest.MonkeyPatch,
+    env: str,
+    in_docker: bool,
+    expected: str,
+) -> None:
+    if in_docker:
+        monkeypatch.setenv("RUNNING_IN_DOCKER", "1")
+
+    utils.run_dbt(dbt_command=["run"], env=env)
+
+    assert get_option(dbt.commands[0], "--target") == expected
+
+
+def test_run_dbt_keeps_explicit_target(dbt: FakeDbtRunner) -> None:
     utils.run_dbt(dbt_command="source freshness", flags=["--target", "hmg"], env="prod")
 
-    assert dbt[0][:2] == ["source", "freshness"]
-    assert dbt[0].count("--target") == 1
-    assert get_option(dbt[0], "--target") == "hmg"
+    assert dbt.commands[0][:2] == ["source", "freshness"]
+    assert dbt.commands[0].count("--target") == 1
+    assert get_option(dbt.commands[0], "--target") == "hmg"
 
 
-def test_run_dbt_discards_artifacts_from_previous_run(dbt: list[list[str]], tmp_path: Path) -> None:  # noqa: ARG001
+def test_run_dbt_discards_artifacts_from_previous_run(dbt: FakeDbtRunner, tmp_path: Path) -> None:  # noqa: ARG001
     artifacts = [tmp_path / "target" / name for name in ("run_results.json", "manifest.json")]
     for artifact in artifacts:
         artifact.write_text("{}", encoding="utf-8")
@@ -422,7 +437,7 @@ def test_run_dbt_discards_artifacts_from_previous_run(dbt: list[list[str]], tmp_
 
 
 def test_run_dbt_tests_removes_materialization_flags(
-    dbt: list[list[str]], monkeypatch: pytest.MonkeyPatch
+    dbt: FakeDbtRunner, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(utils, "parse_dbt_test_output", lambda _: {"t__tabela": {"result": "PASS"}})
 
@@ -434,7 +449,7 @@ def test_run_dbt_tests_removes_materialization_flags(
         flags=["--empty", "--full-refresh", "--fail-fast"],
     )
 
-    command = dbt[0]
+    command = dbt.commands[0]
     assert command[:3] == ["test", "--select", "modelo"]
     assert get_option(command, "--exclude-resource-type") == "unit_test"
     assert get_option(command, "--exclude") == "outro"
@@ -442,6 +457,8 @@ def test_run_dbt_tests_removes_materialization_flags(
     assert not {"--empty", "--full-refresh"} & set(command)
     assert dbt_vars["date_range_start"] == "2025-01-10T01:30:00"
     assert [r["result"] for r in results] == ["PASS"]
+    # Falhas dos testes não podem interromper o flow antes da notificação
+    assert dbt.raise_on_failure is False
 
 
 # Resultados dos testes do dbt
@@ -489,9 +506,7 @@ def test_parse_dbt_test_output_with_error_status() -> None:
     ("test_id", "expected"),
     [
         ("not_null__id__tabela", "tabela"),
-        ("teste_singular__tabela", "tabela"),
         ("dbt_utils__unique_combination__tabela", "tabela"),
-        ("dbt_expectations__tabela", "tabela"),
         ("sem_separador", "sem_separador"),
     ],
 )

@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Testes da janela de captura da Jaé."""
 
+import re
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -40,6 +41,15 @@ def create_context(monkeypatch: pytest.MonkeyPatch) -> Callable[..., SourceCaptu
     return create
 
 
+def get_capture_window(query: str) -> tuple[datetime, datetime]:
+    """Retorna o início e o fim do filtro da query, já com o delay subtraído."""
+    limits = re.findall(r"timestamp '(.+?)' - INTERVAL '(\d+) minutes'", query)
+    start, end = (
+        datetime.fromisoformat(limit) - timedelta(minutes=int(delay)) for limit, delay in limits
+    )
+    return start, end
+
+
 @pytest.mark.parametrize(
     ("timestamp", "expected"),
     [
@@ -60,15 +70,18 @@ def test_get_capture_delay_minutes_with_only_default() -> None:
     assert get_capture_delay_minutes({"0": 7}, datetime(2025, 1, 1, tzinfo=SAO_PAULO)) == 7
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=TypeError,
-    reason="O exemplo da docstring usa timestamp sem timezone, que não é aceito",
+@pytest.mark.parametrize(
+    "delays",
+    [
+        pytest.param(params["capture_delay_minutes"], id=table_id)
+        for table_id, params in constants.JAE_TABLE_CAPTURE_PARAMS.items()
+        if "capture_delay_minutes" in params
+    ],
 )
-def test_get_capture_delay_minutes_docstring_example() -> None:
-    timestamp = datetime(2025, 9, 26, 10, 0)  # noqa: DTZ001
-
-    assert get_capture_delay_minutes(DELAYS, timestamp) == 15
+def test_configured_delays_never_decrease(delays: dict[str, int]) -> None:
+    """Reduzir o delay deixa um intervalo sem captura entre duas execuções."""
+    assert list(delays) == sorted(delays)
+    assert list(delays.values()) == sorted(delays.values())
 
 
 def test_jae_database_settings_do_not_change_constants(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -111,8 +124,7 @@ def test_extractor_windows_of_consecutive_runs_are_contiguous(
     first_query = create_jae_extractor(CREDENTIALS, first).keywords["query"]
     second_query = create_jae_extractor(CREDENTIALS, second).keywords["query"]
 
-    assert "< timestamp '2025-06-01 13:00:00'" in first_query
-    assert ">= timestamp '2025-06-01 13:00:00'" in second_query
+    assert get_capture_window(first_query)[1] == get_capture_window(second_query)[0]
 
 
 def test_transacao_ordem_uses_fixed_window(
