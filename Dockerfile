@@ -7,13 +7,18 @@ RUN wget -O /tmp/instantclient.zip "https://download.oracle.com/otn_software/lin
     && rm /tmp/instantclient.zip
 FROM python:3.13-slim-bookworm
 
+# Executa como root intencionalmente (issue #925). NOSONAR
+USER root
+
 RUN mkdir -p /opt/prefect/pipelines_v3
 
 COPY --from=get-instant-client-step /tmp/instantclient_21_18 /opt/oracle/instantclient
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /uvx /bin/
 COPY ./openssl.cnf /etc/ssl/openssl.cnf
 
 ENV RUNNING_IN_DOCKER=1
+# Evita que o `uv run` revalide o uv.lock contra o PyPI no startup dos pods
+ENV UV_FROZEN=1
 
 RUN apt-get update \
     && apt-get install --no-install-recommends -y git curl gnupg2 libaio1 ca-certificates build-essential \
@@ -29,5 +34,6 @@ RUN apt-get update \
 WORKDIR /opt/prefect/pipelines_v3
 
 COPY ./pyproject.toml ./uv.lock /opt/prefect/pipelines_v3/
+COPY ./pipelines/common/scripts/uv-sync.sh /usr/local/bin/uv-sync.sh
 
-RUN uv sync --all-packages
+RUN sh /usr/local/bin/uv-sync.sh

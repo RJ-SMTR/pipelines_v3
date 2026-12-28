@@ -1,6 +1,6 @@
 # Changelog - planejamento
 
-## [1.12.12] - 2026-12-28
+## [1.12.10] - 2026-12-28
 
 ### Adicionado
 
@@ -10,7 +10,7 @@
 
 - Altera `check_km_planejada` para restringir cada variante à sua janela, evitando a mesma checagem de quilometragem duas vezes (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
-## [1.12.11] - 2026-12-23
+## [1.12.9] - 2026-12-23
 
 ### Adicionado
 
@@ -19,6 +19,7 @@
 ### Corrigido
 
 - O `calendario` passa a escolher os calendários do Plano Verão (`S/U/D/F_VERAO` e `S/U/D/F_REG_VERAO`) pelo `tipo_dia` do calendário manual, quando informado, e não pelo dia da semana. Antes, esses calendários não eram ativados em dias úteis tratados como sábado ou domingo, como 24/12/2026 e 25/12/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1016)
+- Referencia primeiro a tabela testada em `test_consistencia_planejamento_feed` (`viagem_planejada_planejamento`) e `test_completude_viagem_planejada_gtfs_sem_os` (`viagem_planejada_planejamento_dia`) para associar os testes a elas no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
 - O teste `check_km_planejada` passa a tratar quilometragem nula e zero como equivalentes e deixa de acusar faixas zeradas tanto na OS quanto no planejamento (https://github.com/RJ-SMTR/pipelines_v3/pull/1020)
 
 ## [1.12.8] - 2026-12-21
