@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -61,10 +63,6 @@ jobs:
 
       - name: Install sqlfmt
         run: pip install 'shandy-sqlfmt[jinjafmt]'
-
-      - name: Get changed files
-        id: files
-        uses: tj-actions/changed-files@v34
 
       - name: Setup dbt profiles
         working-directory: queries
@@ -112,8 +110,11 @@ jobs:
           gsutil cp gs://${{ env.GCS_BUCKET_NAME }}/dbt-docs/manifest.json queries/state/manifest.json || true
 
       - name: Run sqlfmt
-        if: steps.files.outputs.all_changed_files != ''
-        run: sqlfmt --diff ${{ steps.files.outputs.all_changed_files }}
+        shell: bash
+        run: |-
+          # HEAD^1 is master, both on the PR merge commit and on a squash merge
+          git diff --name-only -z --diff-filter=ACMR HEAD^1 HEAD -- '*.sql' \
+            | xargs -0 -r sqlfmt --diff
 
       - name: Run DBT compile
         working-directory: queries
