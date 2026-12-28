@@ -1,5 +1,11 @@
 # Changelog - capture__gtfs
 
+## [1.4.4] - 2026-12-23
+
+### Alterado
+
+- Exclui o `test_completude_servico_planejado_faixa_horaria` dos testes do GTFS, pois o fluxo não materializa `servico_planejado_faixa_horaria` (https://github.com/RJ-SMTR/pipelines_v3/pull/1020)
+
 ## [1.4.3] - 2026-12-07
 
 ### Alterado
