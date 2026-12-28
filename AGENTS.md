@@ -18,7 +18,7 @@ ruff check --fix . && ruff format .
 pre-commit run --all-files
 
 # New pipeline (interactive)
-uv run --package cookiecutter templates --output-dir=pipelines
+uvx cookiecutter templates --output-dir=pipelines
 
 # dbt (from queries/ — use ../.venv/bin/dbt, never a global `dbt` (may be Fusion);
 # pass --profiles-dir ./dev when running locally)
@@ -74,7 +74,7 @@ queries/               # dbt project — read queries/AGENTS.md before editing a
 - **Formatter**: Ruff (Python), sqlfmt (SQL)
 - **Branches**: `staging/*` and `devops/*` → staging deploy, `master` → prod deploy
 - **Work pools**: `smtr-pool` (general)
-- **Validation**: `ruff check`, `dbt parse` / `dbt build` (dbt), `uv run pytest` where a `tests/` folder exists
+- **Validation**: `ruff check`, `dbt parse` / `dbt build` (dbt), `uv run pytest` for the Python unit tests in the root `tests/` folder, when present (`queries/tests/` holds dbt tests, not pytest)
 
 ## Code Style
 

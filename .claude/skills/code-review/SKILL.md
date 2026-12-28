@@ -11,7 +11,8 @@ Review changed files against project conventions and best practices.
 
 1. Get the list of changed files:
    ```bash
-   git diff --name-only HEAD~1..HEAD
+   git diff --name-only $(git merge-base HEAD origin/master)..HEAD
+   # only the last commit, if explicitly asked: git diff --name-only HEAD~1..HEAD
    # or for staged changes:
    git diff --name-only --cached
    ```
