@@ -1,6 +1,6 @@
 # Changelog - monitoramento
 
-## [2.7.2] - 2026-12-28
+## [2.7.3] - 2026-12-28
 
 ### Adicionado
 
@@ -9,6 +9,20 @@
 ### Corrigido
 
 - Corrige a regra de sobreposição de `viagem_validacao` para que versões da mesma viagem (mesmo `id_viagem`) reenviadas com partida em outra data disputem entre si, evitando a contagem da viagem nas duas datas ([#1022](https://github.com/RJ-SMTR/pipelines_v3/pull/1022)).
+
+## [2.7.2] - 2026-12-22
+
+### Adicionado
+
+- Adiciona a exceção de vistoria para 169 veículos de GTU e TUSE do processo SEI 000399.045615/2026-86, com vigência de 18/12/2026 a 31/12/2027 e prazo normal de processamento de D+7 (https://github.com/RJ-SMTR/pipelines_v3/pull/1014)
+
+### Alterado
+
+- Centraliza as exceções de vistoria de `veiculo_dia` no modelo ephemeral `aux_veiculo_dia_excecao_vistoria`, com vigência e lista de veículos por processo SEI. Mantém a exceção de vistoria para os oito pares dos processos 000301.009966/2026-65 e 000301.009968/2026-54 (https://github.com/RJ-SMTR/pipelines_v3/pull/1014)
+
+### Removido
+
+- Remove a exceção ao prazo de processamento de D+7 aplicada aos oito pares originais em `veiculo_dia` (https://github.com/RJ-SMTR/pipelines_v3/pull/1014)
 
 ## [2.7.1] - 2026-12-21
 
