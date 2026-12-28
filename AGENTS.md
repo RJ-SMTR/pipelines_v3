@@ -81,6 +81,39 @@ queries/               # dbt project — read queries/AGENTS.md before editing a
 - Ruff handles linting + formatting (replaces black/isort/flake8)
 - Run `sqlfmt` on every dbt SQL model you edit, so formatting never lands in diffs
 
+### Clean code
+
+Adapted from [Clean Code para Agentes de IA](https://akitaonrails.com/2026/04/20/clean-code-para-agentes-de-ia/). Where a rule below conflicts with **Key Patterns**, Key Patterns win.
+
+**Functions and files**
+- Keep functions short (4–20 lines) with a single responsibility; split a task that fetches, transforms and loads into one task per step
+- Keep files under ~500 lines; move shared logic to `pipelines/common/` instead of copying it between pipelines
+- Use early returns and avoid nesting deeper than 2 levels
+- Use specific, unique names (`parse_gtfs_calendar`, not `process_data`, `handler` or `Manager`); a good name returns few grep hits
+- Add type hints to function signatures
+- Do not duplicate logic: a second copy is a signal to extract a helper; do not abstract before the second use
+
+**Comments**
+- Keep existing comments when refactoring, unless they became false
+- Comment WHY, never WHAT; reference the issue/PR number when a line exists because of a specific bug or constraint
+- Docstrings on public helpers in `common/`; none on flow functions (see **Docstrings**)
+
+**Errors**
+- Raise exceptions whose message includes the offending value and the expected shape (`f"Invalid date_range_start: {value!r}, expected YYYY-MM-DD"`)
+- Do not add retries, fallbacks, circuit breakers or rate limiting unless asked
+
+**Dependencies**
+- Pass dependencies (clients, paths, constants) as parameters instead of reading globals or building clients inside helpers
+- Wrap third-party libraries used in several pipelines (GCP, Redis, HTTP clients) behind a helper in `common/utils/`
+
+**Tests**
+- This repo has no pytest suite (`test/` holds ad-hoc scripts); validate changes with `dbt parse`/`dbt build` and `ruff`
+- Do not add tests or test infrastructure unless asked
+
+**Scope**
+- Make the change that was asked; do not refactor unrelated code in the same diff
+- Ask before adding config knobs, parameters, secrets or heuristics that were not requested
+
 ## References
 
 - [Prefect 3 Docs](https://docs.prefect.io/v3/) | [dbt Docs](https://docs.getdbt.com/) | [uv Docs](https://github.com/astral-sh/uv)
