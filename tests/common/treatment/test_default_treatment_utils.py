@@ -142,10 +142,12 @@ def create_dbt_log(
     msg: str = "",
     materialized: str = "test",
     test_name: str = "not_null__id__tabela",
+    event_name: str = "",
 ) -> str:
     """Cria uma linha de log no formato JSON emitido pelo dbt."""
     node_info = {"materialized": materialized, "node_name": test_name}
-    return json.dumps({"data": {"node_info": node_info, **data}, "info": {"msg": msg}}) + "\n"
+    info = {"name": event_name, "msg": msg}
+    return json.dumps({"data": {"node_info": node_info, **data}, "info": info}) + "\n"
 
 
 # DBTTest
@@ -491,15 +493,83 @@ def test_parse_dbt_test_output_reads_compiled_query(tmp_path: Path, status: str)
     }
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=KeyError,
-    reason="Teste do dbt com status ERROR quebra o parse, que lê a chave 'error' nunca preenchida",
-)
-def test_parse_dbt_test_output_with_error_status() -> None:
-    logs = create_dbt_log({"status": "error"}, msg="1 of 1 ERROR not_null__id__tabela")
+def test_parse_dbt_test_output_with_error_status(tmp_path: Path) -> None:
+    query_path = tmp_path / "teste.sql"
+    query_path.write_text("select 1\n", encoding="utf-8")
+    logs = (
+        create_dbt_log({"status": "error"}, event_name="LogTestResult")
+        + create_dbt_log({"path": "models/schema.yml"}, event_name="RunResultFailure")
+        + create_dbt_log({"msg": "Database Error\n  Access Denied"}, event_name="RunResultError")
+        + create_dbt_log({"path": str(query_path)}, msg=f"  compiled code at {query_path}")
+    )
 
-    assert utils.parse_dbt_test_output(logs)["not_null__id__tabela"]["result"] == "ERROR"
+    assert utils.parse_dbt_test_output(logs) == {
+        "not_null__id__tabela": {
+            "result": "ERROR",
+            "error": "Database Error\n  Access Denied",
+            "query": "select 1\n",
+        }
+    }
+
+
+def test_parse_dbt_test_output_with_error_status_without_message() -> None:
+    logs = create_dbt_log({"status": "error"}, event_name="LogTestResult") + create_dbt_log(
+        {"status": "error"}, event_name="RunResultErrorNoMessage"
+    )
+
+    assert utils.parse_dbt_test_output(logs) == {"not_null__id__tabela": {"result": "ERROR"}}
+
+
+def test_parse_dbt_test_output_with_error_without_test_result() -> None:
+    logs = create_dbt_log({"msg": "Exception on worker thread"}, event_name="RunResultError")
+
+    assert utils.parse_dbt_test_output(logs) == {
+        "not_null__id__tabela": {"result": "ERROR", "error": "Exception on worker thread"}
+    }
+
+
+@pytest.mark.parametrize("status", ["fail", "warn"])
+def test_parse_dbt_test_output_without_compiled_query(status: str) -> None:
+    logs = create_dbt_log({"status": status}, event_name="LogTestResult")
+
+    assert utils.parse_dbt_test_output(logs) == {"not_null__id__tabela": {"result": status.upper()}}
+
+
+def test_parse_dbt_test_output_with_missing_query_file(tmp_path: Path) -> None:
+    query_path = tmp_path / "inexistente.sql"
+    logs = create_dbt_log({"status": "fail"}) + create_dbt_log(
+        {"path": str(query_path)}, msg=f"  compiled code at {query_path}"
+    )
+
+    assert utils.parse_dbt_test_output(logs) == {"not_null__id__tabela": {"result": "FAIL"}}
+
+
+def test_parse_dbt_test_output_ignores_failure_count_message() -> None:
+    logs = create_dbt_log({"status": "fail"}, event_name="LogTestResult") + create_dbt_log(
+        {"msg": "Got 3 results, configured to fail if != 0"}, event_name="RunResultError"
+    )
+
+    assert "error" not in utils.parse_dbt_test_output(logs)["not_null__id__tabela"]
+
+
+def test_dbt_test_notify_discord_sends_error_results(monkeypatch: pytest.MonkeyPatch) -> None:
+    messages = []
+    monkeypatch.setattr(utils, "get_env_secret", lambda **_: {"dataplex": "url"})
+    monkeypatch.setattr(utils, "get_dbt_test_descriptions", dict)
+    monkeypatch.setattr(utils, "runtime", FakeRuntime())
+    monkeypatch.setattr(
+        utils,
+        "format_send_discord_message",
+        lambda formatted_messages, _: messages.append("".join(formatted_messages)),
+    )
+    logs = create_dbt_log({"status": "error"}, event_name="LogTestResult")
+
+    with pytest.raises(utils.DBTTestFailedError):
+        utils.dbt_test_notify_discord(dbt_vars={}, dbt_logs=logs)
+
+    assert len(messages) == 1
+    assert ":x: Teste: not\\_null\\_\\_id\\_\\_tabela" in messages[0]
+    assert "Testes falharam" in messages[0]
 
 
 @pytest.mark.parametrize(
@@ -519,7 +589,7 @@ def test_get_dbt_test_results_groups_by_table() -> None:
         checks_results={
             "unique__id__a": {"result": "PASS"},
             "unique__id__b": {"result": "FAIL", "query": "select 1"},
-            "not_null__id__a": {"result": "PASS"},
+            "not_null__id__a": {"result": "ERROR", "error": "Database Error"},
         },
         test_descriptions={"unique__id__b": "Id único"},
     )
@@ -531,8 +601,10 @@ def test_get_dbt_test_results_groups_by_table() -> None:
         "description": "Id único",
         "result": "FAIL",
         "query": "select 1",
+        "error": None,
     }
     assert results[0]["description"] is None
+    assert results[1]["error"] == "Database Error"
 
 
 @pytest.mark.parametrize(

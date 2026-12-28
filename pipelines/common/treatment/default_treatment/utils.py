@@ -900,7 +900,9 @@ def parse_dbt_test_output(dbt_logs: str) -> dict:
         dbt_logs (str): Logs do DBT em formato texto JSON.
 
     Returns:
-        dict: Resultados dos testes com status e queries associadas.
+        dict: Resultados dos testes com status (result), query compilada (query) e, nos testes
+            com ERROR, mensagem de erro do dbt (error). As chaves query e error só existem
+            quando o dbt registra essas informações nos logs.
     """
 
     log_lines = re.split(r"(?m)(?=^)", dbt_logs)
@@ -914,22 +916,34 @@ def parse_dbt_test_output(dbt_logs: str) -> dict:
             continue
         log_line_json = json.loads(line)
         data = log_line_json["data"]
+        event_info = log_line_json.get("info", {})
 
         node_info = data.get("node_info", {})
         if node_info.get("materialized", "") == "test":
             test_name = node_info["node_name"]
             status = data.get("status")
             if status is not None:
-                results[test_name] = {"result": status.upper()}
+                results.setdefault(test_name, {})["result"] = status.upper()
+
+            if event_info.get("name") == "RunResultError":
+                # exceções na thread do dbt geram este evento sem o LogTestResult com o status
+                test_result = results.setdefault(test_name, {"result": "ERROR"})
+                # em testes com FAIL, a mensagem é só a contagem de falhas
+                if test_result["result"] == "ERROR" and data.get("msg"):
+                    test_result["error"] = data["msg"]
 
             path = data.get("path")
 
             if (
                 path is not None
-                and "compiled code at" in log_line_json.get("info", {}).get("msg", "").lower()
+                and test_name in results
+                and "compiled code at" in event_info.get("msg", "").lower()
             ):
                 filepath = queries_path / Path(os.path.relpath(path, queries_path))
                 filepath = filepath.resolve()
+                if not filepath.is_file():
+                    print(f"Query compilada não encontrada: {filepath}")
+                    continue
                 with filepath.open("r") as f:
                     query = f.read()
 
@@ -943,10 +957,12 @@ def parse_dbt_test_output(dbt_logs: str) -> dict:
 
         if result in ("FAIL", "WARN"):
             log_message += "Query:\n"
-            log_message += f"{info['query']}\n"
+            log_message += f"{info.get('query', 'não encontrada nos logs do dbt')}\n"
 
         if result == "ERROR":
-            log_message += f"Error: {info['error']}\n"
+            log_message += (
+                f"Error: {info.get('error', 'mensagem não encontrada nos logs do dbt')}\n"
+            )
 
         log_message += "\n"
 
@@ -997,8 +1013,8 @@ def get_dbt_test_results(checks_results: dict, test_descriptions: dict[str, str]
 
     Returns:
         list[dict]: Testes agrupados por tabela, com as chaves table, test, description
-            (None quando o teste não tem descrição), result e query (query compilada de testes
-            com FAIL ou WARN).
+            (None quando o teste não tem descrição), result, query (query compilada, ou None
+            sem query nos logs) e error (mensagem do dbt em testes com ERROR, ou None).
     """
     table_groups = {}
     for test_id, test_result in checks_results.items():
@@ -1011,6 +1027,7 @@ def get_dbt_test_results(checks_results: dict, test_descriptions: dict[str, str]
             "description": test_descriptions.get(test_id),
             "result": test_result["result"],
             "query": test_result.get("query"),
+            "error": test_result.get("error"),
         }
         for table_name, tests in table_groups.items()
         for test_id, test_result in tests
