@@ -116,6 +116,7 @@ unit_tests:
       outra continua na tabela com indicador_viagem_nao_sobreposta = false.
       Na mesma captura, vence a menor partida considerada, conforme a resolução.
       Em empate completo, vence a maior data.
+      Reenvio fora do prazo não disputa e a versão enviada no prazo permanece válida.
     model: viagem_validacao
     overrides:
       macros:
@@ -160,6 +161,8 @@ unit_tests:
             struct(date '2026-12-19', 'empate', 'C', datetime '2026-12-19 00:05:00', datetime '2026-12-19 00:50:00', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00'),
             struct(date '2026-12-18', 'mesma_captura', 'E', datetime '2026-12-18 23:59:01', datetime '2026-12-19 00:53:23', datetime '2026-12-21 07:35:50', datetime '2026-12-23 07:00:00'),
             struct(date '2026-12-19', 'mesma_captura', 'E', datetime '2026-12-19 00:01:30', datetime '2026-12-19 00:53:23', datetime '2026-12-22 07:35:55', datetime '2026-12-23 07:00:00'),
+            struct(date '2026-12-18', 'reenvio_fora_do_prazo', 'F', datetime '2026-12-18 23:59:01', datetime '2026-12-19 00:53:23', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00'),
+            struct(date '2026-12-19', 'reenvio_fora_do_prazo', 'F', datetime '2026-12-19 00:01:30', datetime '2026-12-19 00:53:23', datetime '2026-12-25 07:35:55', datetime '2026-12-26 07:00:00'),
             struct(date '2026-12-18', 'sem_reenvio', 'D', datetime '2026-12-18 23:59:01', datetime '2026-12-19 00:53:23', datetime '2026-12-21 07:35:50', datetime '2026-12-22 07:00:00')
           ])
       - input: ref('trips_gtfs')
@@ -208,4 +211,6 @@ unit_tests:
         2026-12-19,mesma_captura,false,false
         2026-12-18,empate,false,false
         2026-12-19,empate,true,true
+        2026-12-18,reenvio_fora_do_prazo,true,true
+        2026-12-19,reenvio_fora_do_prazo,true,false
         2026-12-18,sem_reenvio,true,true
