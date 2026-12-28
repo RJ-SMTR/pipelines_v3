@@ -178,8 +178,11 @@
     {% endif %}
     where
         (
-            -- Detecta distância planejada diferente ou nula.
-            quilometragem is distinct from distancia_total_planejada
+            /*
+            Detecta distância planejada diferente ou nula. Faixas zeradas na OS saem de
+            os_faixa, então zero e nulo são equivalentes
+            */
+            coalesce(quilometragem, 0) != coalesce(distancia_total_planejada, 0)
             and (
                 -- Sinaliza a faixa ausente com partidas previstas mesmo nas exceções.
                 (
