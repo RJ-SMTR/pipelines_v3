@@ -72,3 +72,8 @@ dump.rdb
 .vscode/
 dev-*.md
 fixes.md
+
+# Testes Python
+.coverage
+coverage.xml
+.pytest_cache/

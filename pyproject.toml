@@ -44,6 +44,8 @@ exclude-newer-package = { datacontract-cli = "2026-10-07T00:00:00Z", open-data-c
 [dependency-groups]
 dev = [
     "prefect-docker>=0.6.5",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
     "ruff>=0.15.4",
 ]
 
@@ -72,5 +74,21 @@ select = [
   "W",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.pytest.ini_options]
+# Pastas pipelines/test__* são flows do Prefect, não testes unitários
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+
+[tool.coverage.run]
+source = ["pipelines/common"]
+relative_files = true
+
+[tool.coverage.report]
+include_namespace_packages = true
