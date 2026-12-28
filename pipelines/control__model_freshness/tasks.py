@@ -26,7 +26,9 @@ def parse_model_freshness_output(test_results: list[dict]) -> tuple[bool, Option
             - Dicionário {test_name: {"result": ..., ...}} contendo apenas falhas.
     """
     failed = {
-        result["test"]: result for result in test_results if result["result"] in ("FAIL", "WARN")
+        result["test"]: result
+        for result in test_results
+        if result["result"] in ("FAIL", "WARN", "ERROR")
     }
     return len(failed) > 0, failed
 
