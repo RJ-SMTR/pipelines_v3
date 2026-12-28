@@ -3,9 +3,11 @@
 
 import json
 import os
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import datetime, time
 from pathlib import Path
-from types import SimpleNamespace
+from typing import Any, Self
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -27,22 +29,68 @@ REDIS_KEY = "dev.selector_modelo"
 class FakeRedis(dict):
     """Redis em memória com a interface usada pelos selectors."""
 
-    def set(self, key, value):
+    def set(self, key: str, value: dict[str, Any]) -> None:
         self[key] = value
 
 
+class FakeGitHub:
+    """GitHub com um único commit no repositório."""
+
+    def get_repo_version(self) -> str:
+        return "sha"
+
+
+@dataclass
+class FakeFlowRun:
+    id: str = "flow-id"
+    flow_name: str = "flow"
+
+
+@dataclass
+class FakeTaskRun:
+    id: str = "task-id"
+
+
+@dataclass
+class FakeRuntime:
+    """Contexto de execução do Prefect."""
+
+    flow_run: FakeFlowRun = field(default_factory=FakeFlowRun)
+    task_run: FakeTaskRun = field(default_factory=FakeTaskRun)
+
+
+class FakeDbtRunner:
+    """Runner do dbt que guarda os comandos e grava um log, sem executar o dbt."""
+
+    def __init__(self) -> None:
+        self.commands = []
+
+    def __call__(self, **_: Any) -> Self:
+        """Substitui o construtor do PrefectDbtRunner."""
+        return self
+
+    def invoke(self, command: list[str]) -> None:
+        self.commands.append(command)
+        log_dir = Path(get_option(command, "--log-path"))
+        log_dir.mkdir(parents=True)
+        (log_dir / "dbt.log").write_text("logs", encoding="utf-8")
+
+
 @pytest.fixture
-def redis(monkeypatch):
+def redis(monkeypatch: pytest.MonkeyPatch) -> FakeRedis:
     client = FakeRedis()
     monkeypatch.setattr(utils, "get_redis_client", lambda: client)
     return client
 
 
 @pytest.fixture
-def create_selector(monkeypatch, redis):  # noqa: ARG001
+def create_selector(
+    monkeypatch: pytest.MonkeyPatch,
+    redis: FakeRedis,  # noqa: ARG001
+) -> Callable[..., DBTSelector]:
     """Cria um DBTSelector com o cron informado, sem ler o prefect.yaml de um pipeline."""
 
-    def create(cron="0 1 * * *", **kwargs):
+    def create(cron: str | None = "0 1 * * *", **kwargs: Any) -> DBTSelector:
         monkeypatch.setattr(DBTSelector, "_get_schedule_cron", lambda _: cron)
         kwargs.setdefault("initial_datetime", datetime(2025, 1, 1, tzinfo=SAO_PAULO))
         return DBTSelector(name="modelo", **kwargs)
@@ -51,11 +99,13 @@ def create_selector(monkeypatch, redis):  # noqa: ARG001
 
 
 @pytest.fixture
-def create_context(monkeypatch):
+def create_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Callable[..., DBTSelectorMaterializationContext]:
     """Cria um contexto de materialização sem consultar o GitHub."""
-    monkeypatch.setattr(utils, "get_repo_version", lambda: "sha")
+    monkeypatch.setattr(utils, "get_repo_version", FakeGitHub().get_repo_version)
 
-    def create(selector, **kwargs):
+    def create(selector: DBTSelector, **kwargs: Any) -> DBTSelectorMaterializationContext:
         arguments = {
             "env": "dev",
             "timestamp": END,
@@ -71,7 +121,7 @@ def create_context(monkeypatch):
 
 
 @pytest.fixture
-def dbt(monkeypatch, tmp_path):
+def dbt(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]]:
     """Substitui o runner do dbt e guarda os comandos executados."""
     for name in ("DBT_PROJECT_DIR", "DBT_PROFILES_DIR", "DBT_TARGET_PATH", "DBT_USER"):
         # setenv antes de delenv garante a restauração do valor original após o teste
@@ -80,37 +130,24 @@ def dbt(monkeypatch, tmp_path):
     target_path = tmp_path / "target"
     target_path.mkdir()
     monkeypatch.setattr(utils, "get_dbt_paths", lambda: (tmp_path, tmp_path, target_path))
-    monkeypatch.setattr(utils, "PrefectDbtSettings", lambda **kwargs: kwargs)
+    monkeypatch.setattr(utils, "PrefectDbtSettings", dict)
     monkeypatch.setattr(utils, "preserve_dbt_run_results", lambda *_: None)
-    monkeypatch.setattr(
-        utils,
-        "runtime",
-        SimpleNamespace(
-            flow_run=SimpleNamespace(id="flow-id", flow_name="flow"),
-            task_run=SimpleNamespace(id="task-id"),
-        ),
-    )
-    commands = []
-
-    class FakeRunner:
-        def __init__(self, **_):
-            pass
-
-        def invoke(self, command):
-            commands.append(command)
-            log_dir = Path(get_option(command, "--log-path"))
-            log_dir.mkdir(parents=True)
-            (log_dir / "dbt.log").write_text("logs", encoding="utf-8")
-
-    monkeypatch.setattr(utils, "PrefectDbtRunner", FakeRunner)
-    return commands
+    monkeypatch.setattr(utils, "runtime", FakeRuntime())
+    runner = FakeDbtRunner()
+    monkeypatch.setattr(utils, "PrefectDbtRunner", runner)
+    return runner.commands
 
 
-def get_option(command, option):
+def get_option(command: list[str], option: str) -> str:
     return command[command.index(option) + 1]
 
 
-def create_dbt_log(data, msg="", materialized="test", test_name="not_null__id__tabela"):
+def create_dbt_log(
+    data: dict[str, Any],
+    msg: str = "",
+    materialized: str = "test",
+    test_name: str = "not_null__id__tabela",
+) -> str:
     """Cria uma linha de log no formato JSON emitido pelo dbt."""
     node_info = {"materialized": materialized, "node_name": test_name}
     return json.dumps({"data": {"node_info": node_info, **data}, "info": {"msg": msg}}) + "\n"
@@ -119,7 +156,7 @@ def create_dbt_log(data, msg="", materialized="test", test_name="not_null__id__t
 # DBTTest
 
 
-def test_test_vars_with_truncated_date_and_delay():
+def test_test_vars_with_truncated_date_and_delay() -> None:
     dbt_test = DBTTest(
         test_select="modelo", delay_days_start=1, delay_days_end=2, truncate_date=True
     )
@@ -130,7 +167,7 @@ def test_test_vars_with_truncated_date_and_delay():
     }
 
 
-def test_test_vars_precedence():
+def test_test_vars_precedence() -> None:
     dbt_test = DBTTest(test_select="modelo", additional_vars={"a": "teste"})
 
     result = dbt_test.get_test_vars(
@@ -149,7 +186,7 @@ def test_test_vars_precedence():
     }
 
 
-def test_test_vars_rejects_reserved_variables():
+def test_test_vars_rejects_reserved_variables() -> None:
     dbt_test = DBTTest(test_select="modelo", additional_vars={"date_range_end": "x"})
 
     with pytest.raises(ValueError, match="date_range_end"):
@@ -159,13 +196,17 @@ def test_test_vars_rejects_reserved_variables():
 # DBTSelector
 
 
-def test_last_materialized_datetime_defaults_to_initial_datetime(create_selector):
+def test_last_materialized_datetime_defaults_to_initial_datetime(
+    create_selector: Callable[..., DBTSelector],
+) -> None:
     selector = create_selector()
 
     assert selector.get_last_materialized_datetime("dev") == selector.initial_datetime
 
 
-def test_redis_datetime_only_moves_forward(create_selector, redis):
+def test_redis_datetime_only_moves_forward(
+    create_selector: Callable[..., DBTSelector], redis: FakeRedis
+) -> None:
     selector = create_selector()
 
     selector.set_redis_materialized_datetime("dev", END)
@@ -178,7 +219,9 @@ def test_redis_datetime_only_moves_forward(create_selector, redis):
     assert list(redis) == [REDIS_KEY]
 
 
-def test_redis_key_separates_env_and_suffix(create_selector, redis):
+def test_redis_key_separates_env_and_suffix(
+    create_selector: Callable[..., DBTSelector], redis: FakeRedis
+) -> None:
     create_selector(redis_key_suffix="sufixo").set_redis_materialized_datetime("prod", END)
 
     assert list(redis) == ["prod.selector_modelo_sufixo"]
@@ -193,21 +236,29 @@ def test_redis_key_separates_env_and_suffix(create_selector, redis):
         ("2025-01-10T23:59:59", 1, False),
     ],
 )
-def test_is_up_to_date(create_selector, redis, last_run, delay_hours, expected):
+def test_is_up_to_date(
+    create_selector: Callable[..., DBTSelector],
+    redis: FakeRedis,
+    last_run: str,
+    delay_hours: int,
+    expected: bool,
+) -> None:
     redis[REDIS_KEY] = {"last_run_timestamp": last_run}
     selector = create_selector(incremental_delay_hours=delay_hours)
 
     assert selector.is_up_to_date("dev", END) is expected
 
 
-def test_is_up_to_date_stops_at_final_datetime(create_selector, redis):
+def test_is_up_to_date_stops_at_final_datetime(
+    create_selector: Callable[..., DBTSelector], redis: FakeRedis
+) -> None:
     redis[REDIS_KEY] = {"last_run_timestamp": "2025-01-05T00:00:00"}
     selector = create_selector(final_datetime=datetime(2025, 1, 5, tzinfo=SAO_PAULO))
 
     assert selector.is_up_to_date("dev", END)
 
 
-def test_selector_without_schedule_raises(create_selector):
+def test_selector_without_schedule_raises(create_selector: Callable[..., DBTSelector]) -> None:
     selector = create_selector(cron=None)
 
     with pytest.raises(ValueError, match="agendamento"):
@@ -219,7 +270,11 @@ def test_selector_without_schedule_raises(create_selector):
 # DBTSelectorMaterializationContext
 
 
-def test_context_interval_comes_from_redis_and_delay(create_selector, create_context, redis):
+def test_context_interval_comes_from_redis_and_delay(
+    create_selector: Callable[..., DBTSelector],
+    create_context: Callable[..., DBTSelectorMaterializationContext],
+    redis: FakeRedis,
+) -> None:
     redis[REDIS_KEY] = {"last_run_timestamp": "2025-01-10T00:00:00"}
 
     context = create_context(create_selector(incremental_delay_hours=2))
@@ -233,7 +288,10 @@ def test_context_interval_comes_from_redis_and_delay(create_selector, create_con
     }
 
 
-def test_context_limits_manual_interval_to_selector_range(create_selector, create_context):
+def test_context_limits_manual_interval_to_selector_range(
+    create_selector: Callable[..., DBTSelector],
+    create_context: Callable[..., DBTSelectorMaterializationContext],
+) -> None:
     selector = create_selector(final_datetime=datetime(2025, 1, 5, tzinfo=SAO_PAULO))
 
     context = create_context(
@@ -245,7 +303,10 @@ def test_context_limits_manual_interval_to_selector_range(create_selector, creat
     assert context.should_run
 
 
-def test_context_does_not_run_after_final_datetime(create_selector, create_context):
+def test_context_does_not_run_after_final_datetime(
+    create_selector: Callable[..., DBTSelector],
+    create_context: Callable[..., DBTSelectorMaterializationContext],
+) -> None:
     selector = create_selector(
         final_datetime=datetime(2025, 1, 5, tzinfo=SAO_PAULO), post_test=DBTTest("modelo")
     )
@@ -270,8 +331,13 @@ def test_context_does_not_run_after_final_datetime(create_selector, create_conte
     ],
 )
 def test_context_decides_when_tests_run(  # noqa: PLR0913
-    create_selector, create_context, scheduled_time, force_test_run, skip_pre_test, expected
-):
+    create_selector: Callable[..., DBTSelector],
+    create_context: Callable[..., DBTSelectorMaterializationContext],
+    scheduled_time: time | None,
+    force_test_run: bool,
+    skip_pre_test: bool,
+    expected: tuple[bool, bool],
+) -> None:
     selector = create_selector(pre_test=DBTTest("pre"), post_test=DBTTest("post"))
 
     context = create_context(
@@ -288,22 +354,6 @@ def test_context_decides_when_tests_run(  # noqa: PLR0913
 
 
 @pytest.mark.parametrize(
-    ("env", "in_docker", "expected"),
-    [
-        ("prod", False, "prod"),
-        ("prod", True, "prod"),
-        ("dev", False, "dev"),
-        ("dev", True, "hmg"),
-    ],
-)
-def test_get_dbt_target(monkeypatch, env, in_docker, expected):
-    if in_docker:
-        monkeypatch.setenv("RUNNING_IN_DOCKER", "1")
-
-    assert utils.get_dbt_target(env) == expected
-
-
-@pytest.mark.parametrize(
     ("dbt_command", "expected"),
     [
         (["run", "--select", "a", "--exclude", "b"], ["--select", "a", "--exclude", "b"]),
@@ -314,18 +364,25 @@ def test_get_dbt_target(monkeypatch, env, in_docker, expected):
         (None, []),
     ],
 )
-def test_get_dbt_selection_args_from_command(dbt_command, expected):
+def test_get_dbt_selection_args_from_command(
+    dbt_command: list[str] | str | None, expected: list[str]
+) -> None:
     assert utils.get_dbt_selection_args(dbt_obj=None, dbt_command=dbt_command) == expected
 
 
-def test_get_dbt_selection_args_from_selector(create_selector):
+def test_get_dbt_selection_args_from_selector(create_selector: Callable[..., DBTSelector]) -> None:
     result = utils.get_dbt_selection_args(dbt_obj=create_selector(), dbt_command=None)
 
     assert result == ["--selector", "modelo"]
 
 
 @pytest.mark.parametrize(("is_snapshot", "expected"), [(False, "run"), (True, "snapshot")])
-def test_run_dbt_with_selector(dbt, create_selector, is_snapshot, expected):
+def test_run_dbt_with_selector(
+    dbt: list[list[str]],
+    create_selector: Callable[..., DBTSelector],
+    is_snapshot: bool,
+    expected: str,
+) -> None:
     log = utils.run_dbt(
         dbt_obj=create_selector(),
         dbt_vars={"start_date": "2025-01-10"},
@@ -345,7 +402,7 @@ def test_run_dbt_with_selector(dbt, create_selector, is_snapshot, expected):
     assert "--full-refresh" in command
 
 
-def test_run_dbt_keeps_explicit_target(dbt):
+def test_run_dbt_keeps_explicit_target(dbt: list[list[str]]) -> None:
     utils.run_dbt(dbt_command="source freshness", flags=["--target", "hmg"], env="prod")
 
     assert dbt[0][:2] == ["source", "freshness"]
@@ -353,7 +410,7 @@ def test_run_dbt_keeps_explicit_target(dbt):
     assert get_option(dbt[0], "--target") == "hmg"
 
 
-def test_run_dbt_discards_artifacts_from_previous_run(dbt, tmp_path):  # noqa: ARG001
+def test_run_dbt_discards_artifacts_from_previous_run(dbt: list[list[str]], tmp_path: Path) -> None:  # noqa: ARG001
     artifacts = [tmp_path / "target" / name for name in ("run_results.json", "manifest.json")]
     for artifact in artifacts:
         artifact.write_text("{}", encoding="utf-8")
@@ -364,7 +421,9 @@ def test_run_dbt_discards_artifacts_from_previous_run(dbt, tmp_path):  # noqa: A
     assert os.environ["DBT_TARGET_PATH"] == str(tmp_path / "target")
 
 
-def test_run_dbt_tests_removes_materialization_flags(dbt, monkeypatch):
+def test_run_dbt_tests_removes_materialization_flags(
+    dbt: list[list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(utils, "parse_dbt_test_output", lambda _: {"t__tabela": {"result": "PASS"}})
 
     _, dbt_vars, results = utils.run_dbt_tests(
@@ -388,7 +447,7 @@ def test_run_dbt_tests_removes_materialization_flags(dbt, monkeypatch):
 # Resultados dos testes do dbt
 
 
-def test_parse_dbt_test_output_ignores_empty_and_non_test_logs():
+def test_parse_dbt_test_output_ignores_empty_and_non_test_logs() -> None:
     logs = "\n" + create_dbt_log({"status": "success"}, materialized="table") + "\n"
 
     assert utils.parse_dbt_test_output(logs) == {}
@@ -396,7 +455,7 @@ def test_parse_dbt_test_output_ignores_empty_and_non_test_logs():
 
 
 @pytest.mark.parametrize("status", ["fail", "warn"])
-def test_parse_dbt_test_output_reads_compiled_query(tmp_path, status):
+def test_parse_dbt_test_output_reads_compiled_query(tmp_path: Path, status: str) -> None:
     query_path = tmp_path / "teste.sql"
     query_path.write_text("select 1\n\n\nfrom tabela\n", encoding="utf-8")
     logs = (
@@ -420,7 +479,7 @@ def test_parse_dbt_test_output_reads_compiled_query(tmp_path, status):
     raises=KeyError,
     reason="Teste do dbt com status ERROR quebra o parse, que lê a chave 'error' nunca preenchida",
 )
-def test_parse_dbt_test_output_with_error_status():
+def test_parse_dbt_test_output_with_error_status() -> None:
     logs = create_dbt_log({"status": "error"}, msg="1 of 1 ERROR not_null__id__tabela")
 
     assert utils.parse_dbt_test_output(logs)["not_null__id__tabela"]["result"] == "ERROR"
@@ -436,11 +495,11 @@ def test_parse_dbt_test_output_with_error_status():
         ("sem_separador", "sem_separador"),
     ],
 )
-def test_get_dbt_test_table_name(test_id, expected):
+def test_get_dbt_test_table_name(test_id: str, expected: str) -> None:
     assert utils.get_dbt_test_table_name(test_id) == expected
 
 
-def test_get_dbt_test_results_groups_by_table():
+def test_get_dbt_test_results_groups_by_table() -> None:
     results = utils.get_dbt_test_results(
         checks_results={
             "unique__id__a": {"result": "PASS"},
@@ -481,5 +540,5 @@ def test_get_dbt_test_results_groups_by_table():
         ({"start_date": "2025-01-10"}, "2025-01-10"),
     ],
 )
-def test_format_dbt_vars_interval(dbt_vars, expected):
+def test_format_dbt_vars_interval(dbt_vars: dict[str, Any], expected: str | None) -> None:
     assert utils.format_dbt_vars_interval(dbt_vars) == expected

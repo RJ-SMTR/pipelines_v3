@@ -4,6 +4,7 @@
 import json
 import uuid
 from datetime import UTC, date, datetime, time
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -56,15 +57,15 @@ SAO_PAULO = ZoneInfo("America/Sao_Paulo")
         ),
     ],
 )
-def test_convert_timezone(timestamp, expected):
+def test_convert_timezone(timestamp: datetime, expected: str) -> None:
     assert convert_timezone(timestamp).isoformat() == expected
 
 
-def test_convert_timezone_returns_plain_datetime_for_pendulum():
+def test_convert_timezone_returns_plain_datetime_for_pendulum() -> None:
     assert type(convert_timezone(pendulum.datetime(2025, 1, 1))) is datetime
 
 
-def test_cron_date_range_excludes_start_and_includes_end():
+def test_cron_date_range_excludes_start_and_includes_end() -> None:
     result = cron_date_range(
         cron_expr="0 * * * *",
         start_time=datetime(2025, 1, 1, 22, tzinfo=SAO_PAULO),
@@ -78,7 +79,7 @@ def test_cron_date_range_excludes_start_and_includes_end():
     ]
 
 
-def test_cron_date_range_without_occurrences():
+def test_cron_date_range_without_occurrences() -> None:
     result = cron_date_range(
         cron_expr="0 5 * * *",
         start_time=datetime(2025, 1, 1, 6, tzinfo=SAO_PAULO),
@@ -97,7 +98,7 @@ def test_cron_date_range_without_occurrences():
         ("2025-01-01T00:59:59-03:00", "2024-12-31T01:00:00-03:00", "2025-01-01T01:00:00-03:00"),
     ],
 )
-def test_cron_last_and_next_date(timestamp, last_date, next_date):
+def test_cron_last_and_next_date(timestamp: str, last_date: str, next_date: str) -> None:
     timestamp = datetime.fromisoformat(timestamp)
 
     assert cron_get_last_date("0 1 * * *", timestamp).isoformat() == last_date
@@ -119,10 +120,10 @@ def test_cron_last_and_next_date(timestamp, last_date, next_date):
         (memoryview(b"abc"), "YWJj"),
     ],
 )
-def test_custom_serialization_in_json(value, expected):
+def test_custom_serialization_in_json(value: Any, expected: str) -> None:
     assert json.loads(json.dumps({"v": value}, default=custom_serialization)) == {"v": expected}
 
 
-def test_custom_serialization_rejects_unknown_types():
+def test_custom_serialization_rejects_unknown_types() -> None:
     with pytest.raises(TypeError, match="not JSON serializable"):
         json.dumps({"v": object()}, default=custom_serialization)

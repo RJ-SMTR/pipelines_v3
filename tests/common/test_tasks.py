@@ -18,16 +18,16 @@ from pipelines.common.tasks import get_run_env, get_scheduled_timestamp
         (None, None, "dev"),
     ],
 )
-def test_get_run_env(env, deployment_name, expected):
+def test_get_run_env(env: str | None, deployment_name: str | None, expected: str) -> None:
     assert get_run_env.fn(env=env, deployment_name=deployment_name) == expected
 
 
-def test_get_run_env_rejects_unknown_env():
+def test_get_run_env_rejects_unknown_env() -> None:
     with pytest.raises(ValueError, match="prod ou dev"):
         get_run_env.fn(env="staging", deployment_name=None)
 
 
-def test_get_run_env_requires_env_outside_local_execution(monkeypatch):
+def test_get_run_env_requires_env_outside_local_execution(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RUNNING_IN_DOCKER", "1")
 
     with pytest.raises(ValueError, match="prod ou dev"):
@@ -42,5 +42,5 @@ def test_get_run_env_requires_env_outside_local_execution(monkeypatch):
         ("2025-01-01T00:30:59+00:00", "2024-12-31T21:30:00-03:00"),
     ],
 )
-def test_get_scheduled_timestamp_from_parameter(timestamp, expected):
+def test_get_scheduled_timestamp_from_parameter(timestamp: str, expected: str) -> None:
     assert get_scheduled_timestamp.fn(timestamp=timestamp).isoformat() == expected
