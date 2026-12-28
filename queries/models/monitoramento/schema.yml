@@ -1954,7 +1954,7 @@ models:
       - dbt_utils.relationships_where:
           name: dbt_utils__relationships_where__data_id_viagem__viagem_valida
           config:
-            description: "Toda viagem válida do SPPO a partir da V25 tem linha correspondente em `aux_viagem_temperatura` para a mesma data. A auxiliar parte de `viagem_classificada` e incorpora os indicadores por LEFT JOIN, então a cobertura vale inclusive para viagens sem leitura de temperatura: uma ausência indica partição desatualizada da auxiliar. Em reprocessamento, alinhe a janela da auxiliar à da apuração antes de interpretar o resultado, porque ela é incremental sobre as partições modificadas de `viagem_classificada`, com `viagem_validacao_max_age_days` de 6 dias por padrão."
+            description: "Toda viagem válida do SPPO a partir da V25 tem linha correspondente em `aux_viagem_temperatura` na mesma data."
             where: "sistema = 'SPPO' and data between greatest(date('{date_range_start}'), date('{DATA_SUBSIDIO_V25_INICIO}')) and date('{date_range_end}')"
           arguments:
             column_name: "concat(cast(data as string), '||', cast(id_viagem as string))"

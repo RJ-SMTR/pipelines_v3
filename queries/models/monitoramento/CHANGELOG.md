@@ -1,10 +1,10 @@
 # Changelog - monitoramento
 
-## [2.7.2] - 2026-12-21
+## [2.7.2] - 2026-12-28
 
 ### Adicionado
 
-- Adiciona `dbt_utils__relationships_where__data_id_viagem__viagem_valida`, que exige, para toda viagem válida do SPPO a partir de 01/08/2026, uma linha correspondente em `aux_viagem_temperatura` na mesma data. A ausência indica partição desatualizada da auxiliar ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Adiciona `dbt_utils__relationships_where__data_id_viagem__viagem_valida`, que exige linha em `aux_viagem_temperatura` para cada viagem válida do SPPO a partir de 01/08/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [2.7.1] - 2026-12-21
 

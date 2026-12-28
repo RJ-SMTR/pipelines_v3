@@ -1,20 +1,15 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
-## [1.0.16] - 2026-12-23
+## [1.0.15] - 2026-12-28
 
 ### Adicionado
 
-- Declara `monitoramento_temperatura` como fonte de dados do selector da apuração V25. A apuração passa a esperar a materialização da auxiliar de temperatura antes de rodar, falhando com `IncompleteDataError` nomeando a fonte em vez de acusar viagens sem temperatura no pré-teste ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
-
-## [1.0.15] - 2026-12-21
-
-### Adicionado
-
-- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25, bloqueando a remuneração quando houver viagem válida do SPPO sem linha em `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Declara `monitoramento_temperatura` como fonte de dados do selector da apuração V25, que passa a esperar a materialização da auxiliar de temperatura (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ### Alterado
 
-- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento, que entravam por seleção indireta e repetiam a checagem na janela errada ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento, que entravam por seleção indireta (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [1.0.14] - 2026-12-18
 

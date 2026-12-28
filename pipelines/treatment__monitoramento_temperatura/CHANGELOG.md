@@ -1,10 +1,10 @@
 # Changelog - treatment__monitoramento_temperatura
 
-## [1.0.4] - 2026-12-21
+## [1.0.4] - 2026-12-28
 
 ### Adicionado
 
-- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pós-teste, sinalizando partições desatualizadas de `aux_viagem_temperatura` logo após a materialização ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pós-teste do flow (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [1.0.3] - 2026-10-26
 
