@@ -1,5 +1,15 @@
 # Changelog - queries
 
+## [1.2.9] - 2026-12-23
+
+### Adicionado
+
+- Adiciona `queries/tests/README.md` com a orientação de referenciar primeiro a tabela testada nos testes singulares (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
+### Corrigido
+
+- Referencia primeiro `elementary_test_results` em `test_resultado_testes_diarios__gps_onibus` para associar o teste a essa tabela no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
 ## [1.2.8] - 2026-12-18
 
 ### Adicionado
