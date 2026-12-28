@@ -4,7 +4,7 @@
 
 ### Alterado
 
-- Exclui o `test_cobertura_temperatura__viagem_valida` do pós-teste do flow, pois a auxiliar `aux_viagem_temperatura` ainda não foi materializada nesse ponto da esteira ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Exclui o `dbt_utils__relationships_where__data_id_viagem__viagem_valida` do pós-teste do flow, pois a auxiliar `aux_viagem_temperatura` ainda não foi atualizada para a janela nesse ponto da esteira ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
 
 ## [1.0.10] - 2026-12-21
 

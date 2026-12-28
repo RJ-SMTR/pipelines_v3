@@ -15,7 +15,7 @@ MONITORAMENTO_TEMPERATURA_TEST = DBTTest(
     test_select=(
         "temperatura_inmet temperatura_alertario aux_viagem_temperatura"
         " aux_veiculo_falha_ar_condicionado veiculo_regularidade_temperatura_dia temperatura"
-        " test_cobertura_temperatura__viagem_valida"
+        " dbt_utils__relationships_where__data_id_viagem__viagem_valida"
     ),
     exclude=(
         "test_check_regularidade_temperatura__viagem_regularidade_temperatura"

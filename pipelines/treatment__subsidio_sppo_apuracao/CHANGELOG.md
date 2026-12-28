@@ -10,7 +10,7 @@
 
 ### Adicionado
 
-- Inclui `test_cobertura_temperatura__viagem_valida` no pré-teste da apuração V25, bloqueando a remuneração quando houver viagem válida do SPPO sem linha em `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25, bloqueando a remuneração quando houver viagem válida do SPPO sem linha em `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
 
 ### Alterado
 

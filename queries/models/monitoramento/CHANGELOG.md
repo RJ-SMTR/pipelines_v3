@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Adiciona `test_cobertura_temperatura__viagem_valida`, que lê `viagem_valida`. O teste está descrito no changelog de `subsidio`, domínio da auxiliar `aux_viagem_temperatura` ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
+- Adiciona `dbt_utils__relationships_where__data_id_viagem__viagem_valida`, que exige, para toda viagem válida do SPPO a partir de 01/08/2026, uma linha correspondente em `aux_viagem_temperatura` na mesma data. A ausência indica partição desatualizada da auxiliar ([#993](https://github.com/RJ-SMTR/pipelines_v3/issues/993)).
 
 ## [2.7.1] - 2026-12-21
 
