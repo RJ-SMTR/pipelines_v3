@@ -39,7 +39,7 @@ exclude = ["pipelines/__pycache__"]
 
 [tool.uv]
 exclude-newer = "2026-05-31T00:00:00Z"
-exclude-newer-package = { datacontract-cli = "2026-10-07T00:00:00Z", open-data-contract-standard = "2026-10-07T00:00:00Z" }
+exclude-newer-package = { datacontract-cli = "2026-10-07T00:00:00Z", open-data-contract-standard = "2026-10-07T00:00:00Z", certifi = "2026-10-19T00:00:00Z", urllib3 = "2026-09-16T00:00:00Z" }
 
 [dependency-groups]
 dev = [
