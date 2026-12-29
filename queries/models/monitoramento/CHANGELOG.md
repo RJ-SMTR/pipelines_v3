@@ -1,5 +1,15 @@
 # Changelog - monitoramento
 
+## [2.7.3] - 2026-12-28
+
+### Adicionado
+
+- Adiciona o teste unitário `viagem_validacao_mantem_uma_versao_valida_por_reenvio_em_outra_data` ([#1022](https://github.com/RJ-SMTR/pipelines_v3/pull/1022)).
+
+### Corrigido
+
+- Corrige a regra de sobreposição de `viagem_validacao` para que versões da mesma viagem (mesmo `id_viagem`) reenviadas com partida em outra data disputem entre si, evitando a contagem da viagem nas duas datas ([#1022](https://github.com/RJ-SMTR/pipelines_v3/pull/1022)).
+
 ## [2.7.2] - 2026-12-22
 
 ### Adicionado
