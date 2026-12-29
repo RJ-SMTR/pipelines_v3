@@ -21,6 +21,7 @@ MONITORAMENTO_TEMPERATURA_TEST = DBTTest(
         "test_check_regularidade_temperatura__viagem_regularidade_temperatura"
         " test_consistencia_indicadores_temperatura__viagem_regularidade_temperatura"
     ),
+    delay_days_start=6,
     truncate_date=True,
 )
 
