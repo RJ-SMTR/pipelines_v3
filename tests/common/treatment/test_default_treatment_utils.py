@@ -4,6 +4,7 @@
 import json
 import os
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, time
 from pathlib import Path
@@ -29,8 +30,12 @@ REDIS_KEY = "dev.selector_modelo"
 class FakeRedis(dict):
     """Redis em memória com a interface usada pelos selectors."""
 
+    # O Redis real serializa os valores: alterar um objeto lido não altera o que está salvo
+    def get(self, key: str) -> dict[str, Any] | None:
+        return deepcopy(super().get(key))
+
     def set(self, key: str, value: dict[str, Any]) -> None:
-        self[key] = value
+        self[key] = deepcopy(value)
 
 
 @dataclass
