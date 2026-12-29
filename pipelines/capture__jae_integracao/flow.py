@@ -12,7 +12,7 @@ from typing import Optional
 from pipelines.capture__jae_integracao import constants
 from pipelines.common.capture.default_capture.flow import create_capture_flows_default_tasks
 from pipelines.common.capture.default_capture.utils import rename_capture_flow_run
-from pipelines.common.capture.jae.tasks import create_jae_general_extractor
+from pipelines.common.capture.jae.tasks import create_payment_order_check_jae_extractor
 from pipelines.common.utils.prefect import flow
 
 
@@ -28,7 +28,7 @@ def capture__jae_integracao(
         env=env,
         sources=[constants.INTEGRACAO_SOURCE],
         timestamp=timestamp,
-        create_extractor_task=create_jae_general_extractor,
+        create_extractor_task=create_payment_order_check_jae_extractor,
         recapture=recapture,
         recapture_days=recapture_days,
         recapture_timestamps=recapture_timestamps,

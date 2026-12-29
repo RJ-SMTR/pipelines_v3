@@ -9,6 +9,7 @@
     )
 }}
 
+{% set autuacao = ref("autuacao") %}
 {% set autuacao_controle_negativacao = ref("autuacao_controle_negativacao") %}
 {% set incremental_filter %}
     data between date("{{var('date_range_start')}}") and date("{{var('date_range_end')}}")
@@ -42,14 +43,23 @@
                 )
             )
         {% endset %}
-        {% set partitions_baixa_query %}
-            select distinct concat("'", date(data), "'") as partition_date
-            from {{ this }}
-            where data_baixa is null
-        {% endset %}
-        {% set partitions_baixa = (
-            run_query(partitions_baixa_query).columns[0].values()
+        /* Só há baixa nova em partições de autuacao modificadas no período */
+        {% set partitions_autuacao = get_modified_partitions_filter(
+            autuacao, truncate_date=true, max_age_days=none
         ) %}
+        {% if partitions_autuacao | length > 0 %}
+            {% set partitions_baixa_query %}
+                select distinct concat("'", date(data), "'") as partition_date
+                from {{ this }}
+                where
+                    data_baixa is null
+                    and data in ({{ partitions_autuacao | join(", ") }})
+            {% endset %}
+            {% set partitions_baixa = (
+                run_query(partitions_baixa_query).columns[0].values()
+            ) %}
+        {% else %} {% set partitions_baixa = [] %}
+        {% endif %}
     {% else %}
         {% set sha_column %}
         cast(null as bytes)
@@ -200,7 +210,7 @@ with
             replace(safe_cast(a.valor_infracao as string), '.', '') as valor,
             a.valor_pago,
             a.data_pagamento
-        from {{ ref("autuacao") }} as a
+        from {{ autuacao }} as a
         left join
             autuacoes_inclusao as ai
             on ai.id_auto_infracao = a.id_auto_infracao

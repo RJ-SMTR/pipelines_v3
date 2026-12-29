@@ -20,20 +20,23 @@
 -- depends_on: {{ ref('staging_guardador_veiculo_34152025000122_riorotativo') }}
 {% if execute %}
     {% set cnpj_partitions_query %}
-        select distinct cast(cnpj as int64)
-        from {{ ref("staging_guardador_veiculo_05019730000158_riorotativo") }}
-        where cnpj is not null
+        select mod(abs(farm_fingerprint(cnpj)), 100000000000000)
+        from (
+            select distinct cnpj
+            from {{ ref("staging_guardador_veiculo_05019730000158_riorotativo") }}
+            where cnpj is not null
 
-        union distinct
+            union distinct
 
-        select distinct cast(cnpj as int64)
-        from {{ ref("staging_guardador_veiculo_34152025000122_riorotativo") }}
-        where cnpj is not null
-        {# union all
+            select distinct cnpj
+            from {{ ref("staging_guardador_veiculo_34152025000122_riorotativo") }}
+            where cnpj is not null
+            {# union all
 
-        select distinct cast(cnpj as int64)
-        from {{ ref("staging_agente_verificacao_riorotativo") }}
-        where cnpj is not null #}
+            select distinct cnpj
+            from {{ ref("staging_agente_verificacao_riorotativo") }}
+            where cnpj is not null #}
+        )
     {% endset %}
     {% set cnpj_partitions = (
         run_query(cnpj_partitions_query).columns[0].values() | unique | list
@@ -47,7 +50,7 @@ with
             razao_social,
             nome_fantasia,
             current_date("America/Sao_Paulo") as data_inicio_vigencia
-        from {{ source("rmi_dados_mestres", "pessoa_juridica") }}
+        from {{ source("rmi_smtr", "pessoa_juridica") }}
         where
             cnpj_particao
             in ({{ cnpj_partitions | join(", ") if cnpj_partitions else "null" }})

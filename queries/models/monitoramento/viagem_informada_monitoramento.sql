@@ -293,8 +293,8 @@ with
         from complete_partitions
         qualify
             row_number() over (
-                partition by id_viagem
-                order by datetime_captura desc, datetime_processamento desc, priority
+                partition by data, id_viagem, datetime_processamento
+                order by datetime_captura desc, priority
             )
             = 1
     ),

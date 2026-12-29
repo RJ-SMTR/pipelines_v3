@@ -18,13 +18,14 @@ ruff check --fix . && ruff format .
 pre-commit run --all-files
 
 # New pipeline (interactive)
-uv run --package cookiecutter templates --output-dir=pipelines
+uvx cookiecutter templates --output-dir=pipelines
 
-# dbt (from queries/ — ALWAYS pass --profiles-dir ./dev when running locally)
-dbt deps
-dbt build --selector <name> --profiles-dir ./dev
-dbt compile --select <model> --profiles-dir ./dev  # debug SQL
-dbt parse --profiles-dir ./dev                     # check for errors
+# dbt (from queries/ — use ../.venv/bin/dbt, never a global `dbt` (may be Fusion);
+# pass --profiles-dir ./dev when running locally)
+../.venv/bin/dbt deps
+../.venv/bin/dbt build --selector <name> --profiles-dir ./dev
+../.venv/bin/dbt compile --select <model> --profiles-dir ./dev  # debug SQL
+../.venv/bin/dbt parse --profiles-dir ./dev                     # check for errors
 sqlfmt <file>.sql                                  # ALWAYS after editing SQL
 ```
 
@@ -35,9 +36,9 @@ pipelines/
   common/              # Shared: capture/treatment base flows, utils, constants
   <type>__<name>/      # Individual pipelines
     flow.py, constants.py, prefect.yaml, Dockerfile, pyproject.toml
-  templates/           # Cookiecutter templates for new pipelines
 
-queries/               # dbt project — see queries/AGENTS.md
+templates/             # Cookiecutter templates for new pipelines (repo root)
+queries/               # dbt project — read queries/AGENTS.md before editing anything here
 ```
 
 ### Pipeline Types
@@ -69,15 +70,51 @@ queries/               # dbt project — see queries/AGENTS.md
 
 ## Environment
 
-- **Python 3.13** | **Prefect 3.4.9** | **dbt-bigquery 1.10.1**
+- **Python 3.13** | **Prefect 3.7.1** | **dbt-bigquery 1.10.1**
 - **Formatter**: Ruff (Python), sqlfmt (SQL)
-- **Branches**: `staging/*` → staging deploy, `master` → prod deploy
+- **Branches**: `staging/*` and `devops/*` → staging deploy, `master` → prod deploy
 - **Work pools**: `smtr-pool` (general)
+- **Validation**: `ruff check`, `dbt parse` / `dbt build` (dbt), `uv run pytest` for the Python unit tests in the root `tests/` folder, when present (`queries/tests/` holds dbt tests, not pytest)
 
 ## Code Style
 
 - Ruff handles linting + formatting (replaces black/isort/flake8)
-- **IMPORTANT**: Always run `sqlfmt` after editing any dbt SQL model
+- Run `sqlfmt` on every dbt SQL model you edit, so formatting never lands in diffs
+
+### Clean code
+
+Adapted from [Clean Code para Agentes de IA](https://akitaonrails.com/2026/04/20/clean-code-para-agentes-de-ia/). Where a rule below conflicts with **Key Patterns**, Key Patterns win.
+
+**Functions and files**
+- Keep functions short (4–20 lines) with a single responsibility; split a task that fetches, transforms and loads into one task per step
+- Keep files under ~500 lines; move shared logic to `pipelines/common/` instead of copying it between pipelines
+- Use early returns and avoid nesting deeper than 2 levels
+- Use specific, unique names (`parse_gtfs_calendar`, not `process_data`, `handler` or `Manager`); a good name returns few grep hits
+- Add type hints to function signatures
+- Do not duplicate logic: a second copy is a signal to extract a helper; do not abstract before the second use
+
+**Comments**
+- Keep existing comments when refactoring, unless they became false
+- Comment WHY, never WHAT; reference the issue/PR number when a line exists because of a specific bug or constraint
+- Docstrings on public helpers in `common/`; none on flow functions (see **Docstrings**)
+
+**Errors**
+- Raise exceptions whose message includes the offending value and the expected shape (`f"Invalid date_range_start: {value!r}, expected YYYY-MM-DD"`)
+- Do not add retries, fallbacks, circuit breakers or rate limiting unless asked
+
+**Dependencies**
+- Pass dependencies (clients, paths, constants) as parameters instead of reading globals or building clients inside helpers
+- Wrap third-party libraries used in several pipelines (GCP, Redis, HTTP clients) behind a helper in `common/utils/`
+
+**Tests**
+- Validate every change with the commands in **Validation** before declaring it done
+- When a change adds or alters logic that could break silently (parsing, date ranges, dedup, shared code in `pipelines/common/`), suggest the tests that would cover it and what each would check; write them only after the user agrees
+- Tests you write follow F.I.R.S.T.: **F**ast (milliseconds, no network), **I**ndependent (no shared state or required order), **R**epeatable (same result anywhere; fake clock and I/O), **S**elf-validating (plain pass/fail assertions, no reading logs), **T**imely (written with the code, not after)
+- Mock external I/O (BigQuery, GCS, Redis, APIs) with named fake classes instead of inline stubs
+
+**Scope**
+- Make the change that was asked; do not refactor unrelated code in the same diff
+- Ask before adding config knobs, parameters, secrets or heuristics that were not requested
 
 ## References
 

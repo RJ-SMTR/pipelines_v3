@@ -79,38 +79,22 @@
             {% set gtfs_feeds = ["'2000-01-01'"] %}
         {% endif %}
     {% endif %}
+    {% if is_incremental() %}
+        {% set columns = (
+            list_columns()
+            | reject(
+                "in",
+                ["datetime_ultima_atualizacao", "versao", "id_execucao_dbt"],
+            )
+            | list
+        ) %}
+        {% set sha_column %}
+            sha256(to_json_string(struct({{ columns | join(", ") }})))
+        {% endset %}
+    {% endif %}
 {% endif %}
 
 with
-    {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-        viagens_reprocessadas as (
-            select distinct vi.data, vi.id_viagem
-            from {{ viagem_informada }} as vi
-            where
-                {{ output_filter }}
-                and (
-                    {% if not var("use_partition_dates", false) %}
-                        /*
-                        Mesmo limite usado na seleção das partições modificadas. O
-                        prazo de envio é verificado em indicador_prazo_envio
-                        */
-                        vi.data >= date_sub(
-                            date('{{ var("date_range_end") }}'),
-                            interval {{ var("viagem_validacao_max_age_days", 6) }} day
-                        )
-                        or {% endif %} exists (
-                        select 1
-                        from {{ ref("aux_viagem_validacao_excecao") }} as e
-                        where
-                            vi.data between e.data_inicio and e.data_fim
-                            and (
-                                e.fonte_viagem is null
-                                or e.fonte_viagem = vi.fonte_viagem
-                            )
-                    )
-                )
-        ),
-    {% endif %}
     /*
     Km percorrida por GPS. Segmento desconsiderado entra só quando tem GPS,
     porque o contagem abaixo exclui esses segmentos da validação.
@@ -235,31 +219,8 @@ with
             ifnull(
                 datetime_processamento >= datetime_chegada_considerada, true
             ) as indicador_processamento_apos_chegada,
-            ifnull(
-                (
-                    c.data < date("{{ var('DATA_SUBSIDIO_V26_INICIO') }}")
-                    or (
-                        c.datetime_processamento is not null
-                        and date(c.datetime_processamento)
-                        <= date_add(c.data, interval 5 day)
-                    )
-                    {% if var("tipo_materializacao") != "monitoramento" %}
-                        or exists (
-                            select 1
-                            from {{ ref("aux_viagem_validacao_excecao") }} e
-                            where
-                                c.data between e.data_inicio and e.data_fim
-                                and (
-                                    e.fonte_viagem is null
-                                    or e.fonte_viagem = c.fonte_viagem
-                                )
-                                and c.datetime_processamento is not null
-                                and date(c.datetime_processamento)
-                                <= e.data_limite_envio
-                        )
-                    {% endif %}
-                ),
-                false
+            coalesce(
+                {{ indicador_prazo_envio_viagem("c") }}, false
             ) as indicador_prazo_envio,
             service_ids,
             tipo_dia,
@@ -449,12 +410,17 @@ with
     /*
     Verifica se a viagem não está sobreposta a outra viagem elegível do mesmo veículo.
     Viagens fora do conjunto reprocessado disputam com a validade armazenada.
+    Versões da mesma viagem reenviadas em datas diferentes também disputam entre si.
     */
     viagens_disputa as (
         select
             v.*,
             {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-                r.id_viagem is null as indicador_nao_reprocessada,
+                /*
+                Todas as viagens das partições de saída são reprocessadas. As demais
+                (dias adjacentes) disputam com a validade armazenada
+                */
+                not ({{ output_filter }}) as indicador_nao_reprocessada,
                 ifnull(a.indicador_viagem_valida, false) as indicador_valida_armazenada
             {% else %}
                 false as indicador_nao_reprocessada,
@@ -462,7 +428,6 @@ with
             {% endif %}
         from viagens_velocidade_media as v
         {% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-            left join viagens_reprocessadas as r using (data, id_viagem)
             left join
                 (
                     select data, id_viagem, indicador_viagem_valida
@@ -486,7 +451,7 @@ with
                 v2.data, interval 1 day
             )
             and v1.id_veiculo = v2.id_veiculo
-            and v1.id_viagem != v2.id_viagem
+            and (v1.id_viagem != v2.id_viagem or v1.data != v2.data)
             and v1.indicador_sem_alteracao_retroativa
             and v1.indicador_processamento_apos_chegada
             -- fmt: off
@@ -515,7 +480,7 @@ with
                     -- fmt: on
                     /*
                     Desempate: captura mais recente, partida mais antiga,
-                    processamento mais recente e menor id_viagem.
+                    processamento mais recente, menor id_viagem e menor data.
                     */
                     and (
                         v2.datetime_captura_viagem > v1.datetime_captura_viagem
@@ -533,7 +498,13 @@ with
                                         or (
                                             v2.datetime_processamento
                                             = v1.datetime_processamento
-                                            and v2.id_viagem < v1.id_viagem
+                                            and (
+                                                v2.id_viagem < v1.id_viagem
+                                                or (
+                                                    v2.id_viagem = v1.id_viagem
+                                                    and v2.data < v1.data
+                                                )
+                                            )
                                         )
                                     )
                                 )
@@ -544,12 +515,13 @@ with
             )
         qualify
             row_number() over (
-                partition by v1.id_viagem
+                partition by v1.data, v1.id_viagem
                 order by
                     v2.datetime_captura_viagem desc,
                     v2.datetime_partida_considerada,
                     v2.datetime_processamento desc,
-                    v2.id_viagem
+                    v2.id_viagem,
+                    v2.data
             )
             = 1
     ),
@@ -625,7 +597,7 @@ with
             vm.tipo_dia,
             vm.feed_start_date
         from viagens_velocidade_media vm
-        left join viagens_sobrepostas vs using (id_viagem)
+        left join viagens_sobrepostas vs using (data, id_viagem)
     ),
     -- fmt: off
     /*
@@ -771,85 +743,100 @@ with
 
         select *
         from viagens_fora_disputa
+    ),
+    dados_completos as (
+        select
+            data,
+            id_viagem,
+            id_viagem_planejada,
+            datetime_partida_informada,
+            datetime_chegada_informada,
+            datetime_partida_automatica,
+            datetime_chegada_automatica,
+            datetime_partida_considerada,
+            datetime_chegada_considerada,
+            modo,
+            consorcio,
+            sistema,
+            vista,
+            tipo_dia,
+            servico,
+            route_id,
+            trip_id,
+            shape_id,
+            sentido,
+            id_veiculo,
+            distancia_planejada,
+            velocidade_media,
+            quantidade_segmentos_considerados,
+            quantidade_segmentos_validos,
+            quantidade_segmentos_necessarios,
+            indice_validacao,
+            indicador_viagem_nao_sobreposta,
+            indicador_trajeto_valido,
+            indicador_servico_planejado_gtfs,
+            indicador_servico_planejado_os,
+            indicador_primeiro_segmento_valido,
+            indicador_ultimo_segmento_valido,
+            indicador_servico_convergente,
+            indicador_shape_valido,
+            indicador_campos_obrigatorios,
+            indicador_chegada_posterior_partida,
+            indicador_trajeto_alternativo,
+            indicador_abaixo_velocidade_max,
+            indicador_sem_alteracao_retroativa,
+            indicador_processamento_apos_chegada,
+            indicador_prazo_envio,
+            tipo_execucao_viagem,
+            km_percorrida_gps,
+            indicador_viagem_valida,
+            feed_start_date
+        {% if var("tipo_materializacao") == "monitoramento" %}
+            from viagens_monitoramento
+        {% else %} from viagem_completa as v
+        {% endif %}
+        where {{ output_filter }}
     )
-select
-    data,
-    id_viagem,
-    id_viagem_planejada,
-    datetime_partida_informada,
-    datetime_chegada_informada,
-    datetime_partida_automatica,
-    datetime_chegada_automatica,
-    datetime_partida_considerada,
-    datetime_chegada_considerada,
-    modo,
-    consorcio,
-    sistema,
-    vista,
-    tipo_dia,
-    servico,
-    route_id,
-    trip_id,
-    shape_id,
-    sentido,
-    id_veiculo,
-    distancia_planejada,
-    velocidade_media,
-    quantidade_segmentos_considerados,
-    quantidade_segmentos_validos,
-    quantidade_segmentos_necessarios,
-    indice_validacao,
-    indicador_viagem_nao_sobreposta,
-    indicador_trajeto_valido,
-    indicador_servico_planejado_gtfs,
-    indicador_servico_planejado_os,
-    indicador_primeiro_segmento_valido,
-    indicador_ultimo_segmento_valido,
-    indicador_servico_convergente,
-    indicador_shape_valido,
-    indicador_campos_obrigatorios,
-    indicador_chegada_posterior_partida,
-    indicador_trajeto_alternativo,
-    indicador_abaixo_velocidade_max,
-    indicador_sem_alteracao_retroativa,
-    indicador_processamento_apos_chegada,
-    indicador_prazo_envio,
-    tipo_execucao_viagem,
-    km_percorrida_gps,
-    indicador_viagem_valida,
-    feed_start_date,
-    current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
-    "{{ var('version') }}" as versao,
-    '{{ invocation_id }}' as id_execucao_dbt
-{% if var("tipo_materializacao") == "monitoramento" %} from viagens_monitoramento
-{% else %} from viagem_completa as v
-{% endif %}
-where {{ output_filter }}
-{% if is_incremental() and var("tipo_materializacao") != "monitoramento" %}
-        and exists (
-            select 1
-            from viagens_reprocessadas as r
-            where r.data = v.data and r.id_viagem = v.id_viagem
+    {% if is_incremental() %}
+        ,
+        dados_atuais as (
+            select
+                data,
+                id_viagem,
+                {{ sha_column }} as sha_dado,
+                min(datetime_ultima_atualizacao) as datetime_ultima_atualizacao_atual,
+                any_value(
+                    id_execucao_dbt having min datetime_ultima_atualizacao
+                ) as id_execucao_dbt_atual
+            from {{ this }}
+            where {{ output_filter }}
+            group by all
+        ),
+        sha_dados as (select *, {{ sha_column }} as sha_dado from dados_completos),
+        final as (
+            select
+                n.* except (sha_dado),
+                ifnull(
+                    a.datetime_ultima_atualizacao_atual,
+                    current_datetime("America/Sao_Paulo")
+                ) as datetime_ultima_atualizacao,
+                "{{ var('version') }}" as versao,
+                ifnull(
+                    a.id_execucao_dbt_atual, '{{ invocation_id }}'
+                ) as id_execucao_dbt
+            from sha_dados as n
+            left join dados_atuais as a using (data, id_viagem, sha_dado)
         )
-
-    union all by name
-
-    /*
-    Mantém as viagens não reprocessadas, desde que o par (data, id_viagem) ainda exista
-    em viagem_informada. Viagens removidas ou movidas de data na fonte são descartadas
-    */
-    select atual.*
-    from {{ this }} as atual
-    where
-        {{ output_filter }}
-        and not exists (
-            select 1
-            from viagens_reprocessadas as r
-            where r.data = atual.data and r.id_viagem = atual.id_viagem
+    {% else %}
+        ,
+        final as (
+            select
+                *,
+                current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
+                "{{ var('version') }}" as versao,
+                '{{ invocation_id }}' as id_execucao_dbt
+            from dados_completos
         )
-        and exists (
-            select 1
-            from {{ viagem_informada }} as vi
-            where vi.data = atual.data and vi.id_viagem = atual.id_viagem
-        )
-{% endif %}
+    {% endif %}
+select *
+from final

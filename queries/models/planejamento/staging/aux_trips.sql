@@ -8,19 +8,7 @@ with
         select
             r.*,
             a.agency_name as consorcio,
-            case
-                when
-                    r.agency_id in ("22005", "22002", "22004", "22003")
-                    and r.route_type = '700'
-                then "SPPO"
-                when
-                    r.agency_id in ("22005", "22002", "22004", "22003")
-                    and r.route_type = '200'
-                then "SPPO Executivo"
-                when regexp_contains(r.agency_id, r"^[A-Z][0-9]$")
-                then "RIO"
-                else null
-            end as sistema,
+            {{ sistema_gtfs_case("r.agency_id", "r.route_type") }} as sistema,
             case
                 when
                     r.agency_id in ("22005", "22002", "22004", "22003")

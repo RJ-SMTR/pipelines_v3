@@ -32,7 +32,7 @@ sources:
       - name: linha_tarifa
 
   - name: source_gtfs
-    database: rj-smtr-staging
+    database: "{{ target.project if target.name in ['dev', 'hmg'] else 'rj-smtr-staging' }}"
 
     tables:
       - name: agency
@@ -210,6 +210,7 @@ sources:
 
     tables:
       - name: logradouro
+      - name: bairro
 
   - name: source_rioonibus
     database: rj-smtr-staging
@@ -384,6 +385,14 @@ sources:
     tables:
       - name: cloudaudit_googleapis_com_data_access
       - name: cloudaudit_googleapis_com_data_access_*
+
+  - name: elementary
+    database: rj-smtr
+    schema: elementary
+
+    tables:
+      - name: elementary_test_results
+      - name: dbt_invocations
 
   - name: bq_logs_dev
     database: rj-smtr-dev
@@ -570,8 +579,9 @@ sources:
     tables:
       - name: autuacao_controle_negativacao
 
-  - name: rmi_dados_mestres
-    database: rj-crm-registry
+  - name: rmi_smtr
+    database: rj-rmi
+    schema: smtr
 
     tables:
       - name: pessoa_juridica
@@ -633,3 +643,11 @@ sources:
     schema: monitoramento
     tables:
       - name: viagem_valida
+
+  - name: mit_ipea_project_sandbox
+    database: rj-smtr-sandbox
+    schema: mit_ipea_project
+
+    tables:
+      - name: transacao_drc_sample
+      - name: voluntario_disparo_mensagem

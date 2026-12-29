@@ -1,5 +1,24 @@
 # Changelog - treatment__viagem_validacao
 
+## [1.0.10] - 2026-12-21
+
+### Adicionado
+
+- Adiciona o selector `snapshot_viagem_validacao` ao flow para executar o snapshot dbt após a materialização e preservar o histórico de `monitoramento.viagem_validacao` ([#1012](https://github.com/RJ-SMTR/pipelines_v3/pull/1012)).
+
+## [1.0.9] - 2026-12-16
+
+### Alterado
+
+- Atualiza a documentação do parâmetro `use_partition_dates`: todas as viagens do intervalo informado são recalculadas sem exigir exceção ([PR #992](https://github.com/RJ-SMTR/pipelines_v3/pull/992)).
+
+
+## [1.0.8] - 2026-12-07
+
+### Alterado
+
+- Exclui o `test_consistencia_calendario__viagem_validacao` do pós-teste do flow, pois ele roda no pré-teste da apuração do subsídio ([PR #958](https://github.com/RJ-SMTR/pipelines_v3/pull/958)).
+
 ## [1.0.7] - 2026-11-11
 
 ### Adicionado
