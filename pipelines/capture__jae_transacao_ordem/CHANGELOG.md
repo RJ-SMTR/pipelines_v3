@@ -1,14 +1,16 @@
 # Changelog - capture__jae_transacao_ordem
 
+## [1.1.2] - 2026-12-28
+
+### Removido
+
+- Deleta o arquivo `tasks.py`, sem uso desde a versão 1.1.1 (https://github.com/RJ-SMTR/pipelines_v3/pull/1026)
+
 ## [1.1.1] - 2026-12-03
 
 ### Alterado
 
 - Altera task de geração de extractor para `create_payment_order_check_jae_extractor` (https://github.com/RJ-SMTR/pipelines_v3/pull/954)
-
-### Removido
-
-- Deleta arquivo `tasks.py` ((https://github.com/RJ-SMTR/pipelines_v3/pull/954)
 
 ## [1.1.0] - 2026-12-02
 
