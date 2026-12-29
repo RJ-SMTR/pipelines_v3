@@ -10,6 +10,7 @@
 ### Corrigido
 
 - Notifica os testes do dbt com `ERROR`, que antes interrompiam o flow com `KeyError` sem enviar a notificação (https://github.com/RJ-SMTR/pipelines_v3/pull/1030)
+- Mostra o nome da tabela, e não o da coluna, na notificação de testes sem a query compilada (https://github.com/RJ-SMTR/pipelines_v3/pull/1030)
 
 ## [1.2.2] - 2026-10-28
 
