@@ -62,6 +62,13 @@ merge_protections:
       - files ~= ^(queries/.*|pyproject\.toml|uv\.lock|\.github/workflows/dbt-unit-tests\.yaml)$
     success_conditions:
       - check-success = Run dbt Core unit tests
+  - name: Python Unit Tests
+    if:
+      - base = master
+      - -draft
+      - files ~= ^(.*\.py|pyproject\.toml|pipelines/[^/]+/pyproject\.toml|uv\.lock|\.github/workflows/python-unit-tests\.yaml)$
+    success_conditions:
+      - check-success = Run Python unit tests
   - name: Data contracts
     if:
       - base = master
