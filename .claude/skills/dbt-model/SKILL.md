@@ -1,3 +1,8 @@
+---
+name: dbt-model
+description: Create or modify a dbt model under queries/models/ (naming, schema.yml, selectors, sqlfmt, parse/compile validation). Use when adding, changing, or reviewing a dbt SQL model.
+---
+
 # dbt Model Skill
 
 Workflow for creating or modifying dbt models in `queries/models/`.
@@ -20,8 +25,8 @@ Workflow for creating or modifying dbt models in `queries/models/`.
 7. **Validate**:
    ```bash
    cd queries
-   dbt parse --select <model_name>
-   dbt compile --select <model_name>
+   ../.venv/bin/dbt parse --profiles-dir ./dev
+   ../.venv/bin/dbt compile --select <model_name> --profiles-dir ./dev
    ```
 
 ## Modifying an Existing Model
@@ -32,12 +37,12 @@ Workflow for creating or modifying dbt models in `queries/models/`.
 4. Validate with `dbt parse` and `dbt compile`
 5. Check downstream dependencies:
    ```bash
-   dbt ls --select <model_name>+
+   ../.venv/bin/dbt ls --select <model_name>+ --profiles-dir ./dev
    ```
 
 ## Key Reminders
 
-- **ALWAYS** run `sqlfmt` after any SQL edit
+- Run `sqlfmt` after any SQL edit
 - Use `{{ var("datetime_start") }}` and `{{ var("datetime_end") }}` for date filtering
 - Use `ref("model_name")` for model references, `source("source", "table")` for raw tables
 - Check `queries/macros/` for reusable SQL functions before writing custom logic
