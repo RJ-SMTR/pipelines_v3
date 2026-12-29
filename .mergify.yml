@@ -18,3 +18,54 @@ pull_request_rules:
       label:
         toggle:
           - conflict
+
+# Reported as the "Mergify Merge Protections" check, the one to require on master.
+# A check that has not reported yet keeps the pull request waiting, so the paths below
+# must match the ones that trigger each workflow.
+merge_protections:
+  - name: Checks on every PR
+    if:
+      - base = master
+      - -draft
+    success_conditions:
+      - check-success = Block new vulnerable dependencies
+      - check-success = SonarCloud Code Analysis
+      - check-success = pre-commit.ci - pr
+  - name: CodeRabbit
+    description: Reviews skipped or limited by quota do not block
+    if:
+      - base = master
+      - -draft
+    success_conditions:
+      - or:
+          - check-success = CodeRabbit
+          - check-neutral = CodeRabbit
+          - check-skipped = CodeRabbit
+  - name: DBT Checks
+    if:
+      - base = master
+      - -draft
+      - files ~= ^(queries/.*\.(sql|ya?ml)|\.github/workflows/dbt-checks\.yaml)$
+    success_conditions:
+      - check-success = Compile DBT models and format SQL
+  - name: DBT Checkpoints
+    if:
+      - base = master
+      - -draft
+      - files ~= ^queries/.*\.(sql|ya?ml)$
+    success_conditions:
+      - check-success = Parse and run dbt-checkpoints
+  - name: DBT Unit Tests
+    if:
+      - base = master
+      - -draft
+      - files ~= ^(queries/.*|pyproject\.toml|uv\.lock|\.github/workflows/dbt-unit-tests\.yaml)$
+    success_conditions:
+      - check-success = Run dbt Core unit tests
+  - name: Data contracts
+    if:
+      - base = master
+      - -draft
+      - files ~= ^(contracts/.*|queries/.*|pipelines/common/capture/data_contract/[^/]*\.py|\.github/workflows/data-contracts\.yaml)$
+    success_conditions:
+      - check-success = Generate and check ODCS contracts
