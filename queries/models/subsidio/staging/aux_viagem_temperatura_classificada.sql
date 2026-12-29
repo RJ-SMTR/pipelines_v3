@@ -565,7 +565,6 @@ with
             v.ano_fabricacao,
             v.tipo_viagem,
             v.indicadores as indicadores_veiculo,
-            iva.valores as valores_validador,
             v.datetime_partida,
             v.datetime_chegada,
             v.modo,
@@ -639,7 +638,7 @@ with
                             json_set(
                                 json_set(
                                     json_set(
-                                        coalesce(indicadores_veiculo, json '{}'),
+                                        indicadores_veiculo,
                                         '$.indicador_temperatura_regular_viagem',
                                         json_query(
                                             parse_json(indicadores_novos),

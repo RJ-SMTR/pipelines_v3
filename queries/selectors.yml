@@ -28,11 +28,17 @@ selectors:
           value: staging_tecnologia_servico
         - method: fqn
           value: tecnologia_servico
+        - method: fqn
+          value: lote_km_rede_referencia
+        - method: fqn
+          value: servico_oferta_faixa
         - method: path
           value: models/subsidio
         - exclude:
             - method: fqn
               value: aux_viagem_temperatura
+            - method: fqn
+              value: viagem_classificada
         - method: fqn
           value: aux_viagem_remunerada_excecao
         - method: fqn
@@ -62,11 +68,17 @@ selectors:
           value: staging_tecnologia_servico
         - method: fqn
           value: tecnologia_servico
+        - method: fqn
+          value: lote_km_rede_referencia
+        - method: fqn
+          value: servico_oferta_faixa
         - method: path
           value: models/subsidio
         - exclude:
             - method: fqn
               value: aux_viagem_temperatura
+            - method: fqn
+              value: viagem_classificada
         - method: fqn
           value: aux_viagem_remunerada_excecao
         - method: fqn
@@ -681,9 +693,11 @@ selectors:
         - method: fqn
           value: temperatura
         - method: fqn
-          value: aux_viagem_status
+          value: lote_km_rede_referencia
         - method: fqn
-          value: viagem_classificada
+          value: servico_oferta_faixa
+        - method: fqn
+          value: aux_viagem_status
         - method: fqn
           value: aux_viagem_temperatura
         - method: fqn

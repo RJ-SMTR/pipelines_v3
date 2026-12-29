@@ -27,7 +27,9 @@ select
     datetime_chegada,
     datetime_ultima_atualizacao
 from {{ ref("viagem_transacao_aux_v2") }}
-where data >= date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
+where
+    data >= date("{{ var('DATA_SUBSIDIO_V17_INICIO') }}")
+    and data < date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
 full outer union all by name
 
 select

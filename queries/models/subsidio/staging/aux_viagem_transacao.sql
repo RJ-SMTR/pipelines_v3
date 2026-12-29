@@ -91,7 +91,6 @@ with
             id_viagem,
             id_veiculo,
             id_veiculo_join,
-            cast(null as string) as id_validador,
             datetime_partida,
             datetime_chegada,
             modo,
@@ -236,7 +235,7 @@ with
             v.data,
             v.id_viagem,
             v.datetime_partida,
-            coalesce(item.id_validador, v.id_validador) as id_validador,
+            safe_cast(json_value(item, '$.id_validador') as string) as id_validador,
             coalesce(t.quantidade_transacao, 0) as quantidade_transacao,
             coalesce(
                 tr.quantidade_transacao_riocard, 0
@@ -248,10 +247,14 @@ with
                 tr.quantidade_transacao_riocard_servico_divergente, 0
             ) as quantidade_transacao_riocard_servico_divergente,
             safe_cast(
-                item.percentual_estado_equipamento_aberto as numeric
+                json_value(item, '$.percentual_estado_equipamento_aberto') as numeric
             ) as percentual_estado_equipamento_aberto,
-            item.indicador_estado_equipamento_aberto,
-            item.indicador_gps_servico_divergente
+            safe_cast(
+                json_value(item, '$.indicador_estado_equipamento_aberto') as bool
+            ) as indicador_estado_equipamento_aberto,
+            safe_cast(
+                json_value(item, '$.indicador_gps_servico_divergente') as bool
+            ) as indicador_gps_servico_divergente
         from viagem as v
         left join
             transacao_contagem as t on v.data = t.data and v.id_viagem = t.id_viagem
@@ -263,7 +266,10 @@ with
             {{ ref("aux_viagem_temperatura") }} as temp
             on v.data = temp.data
             and v.id_viagem = temp.id_viagem
-        left join unnest(temp.valores_validador) as item
+        left join
+            unnest(
+                json_query_array(temp.indicadores, '$.indicador_validador.valores')
+            ) as item
     ),
 
     validador_tipo_viagem as (

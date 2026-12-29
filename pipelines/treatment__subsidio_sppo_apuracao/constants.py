@@ -47,7 +47,8 @@ PRE_TEST_EXCLUDE = (
 POST_TEST_V8_SELECT = "dashboard_subsidio_sppo"
 POST_TEST_V9_SELECT = "viagens_remuneradas sumario_servico_dia_pagamento valor_km_tipo_viagem"
 POST_TEST_V14_SELECT = (
-    "viagem_classificada viagem_regularidade_temperatura viagens_remuneradas"
+    "viagem_valida_classificada_sppo viagem_valida_temperatura_sppo"
+    " viagem_valida_bilhetagem_sppo viagem_regularidade_temperatura viagens_remuneradas"
     " sumario_faixa_servico_dia_pagamento valor_km_tipo_viagem"
 )
 

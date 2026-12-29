@@ -32,7 +32,10 @@ with
             sentido,
             distancia_planejada
         from {{ ref("aux_viagem_regularidade_temperatura") }}
-        where {{ incremental_filter }} and sistema = "SPPO"
+        where
+            {{ incremental_filter }}
+            and sistema = "SPPO"
+            and data < date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
     )
 select
     data,

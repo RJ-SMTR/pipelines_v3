@@ -198,6 +198,8 @@ vars:
   DATA_SUBSIDIO_V25_INICIO: "2026-08-01"
   # Início da vigência do prazo de envio de até 5 dias corridos
   DATA_SUBSIDIO_V26_INICIO: "2026-08-16"
+  # Classificação SPPO em viagem_valida_classificada (definir com a data do deploy)
+  DATA_SUBSIDIO_V27_INICIO: "3000-01-01"
   # Placeholder feature
   DATA_SUBSIDIO_V99_INICIO: "3000-01-01"
 

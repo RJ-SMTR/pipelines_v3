@@ -53,7 +53,24 @@ with
             distancia_planejada
         from {{ ref("viagem_transacao") }}
         -- from `rj-smtr.subsidio.viagem_transacao`
-        where {{ incremental_filter }}
+        where
+            {{ incremental_filter }}
+            and data < date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
+
+        union all by name
+
+        select
+            data,
+            servico,
+            sentido,
+            id_viagem,
+            tipo_viagem,
+            datetime_partida,
+            distancia_planejada
+        from {{ ref("viagem_valida_classificada_sppo") }}
+        where
+            {{ incremental_filter }}
+            and data >= date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
     ),
     -- 3. Apuração de km realizado e Percentual de Operação por faixa
     servico_km_apuracao as (
