@@ -10,6 +10,7 @@ from pipelines.common import constants as common_constants
 from pipelines.common.treatment.default_treatment.utils import (
     DBTTestFailedError,
     extract_relation_from_query,
+    get_dbt_test_table_name,
 )
 from pipelines.common.utils.discord import format_send_discord_message
 from pipelines.common.utils.secret import get_env_secret
@@ -50,10 +51,7 @@ def get_test_relation(test_name: str, query: Optional[str]) -> str:
     relation = extract_relation_from_query(query)
     if relation is not None:
         return relation
-    parts = test_name.split("__")
-    if len(parts) >= 3:  # noqa: PLR2004
-        return parts[2]
-    return parts[-1]
+    return get_dbt_test_table_name(test_name)
 
 
 @task(cache_policy=NO_CACHE, name="Notify Discord - Model Freshness")

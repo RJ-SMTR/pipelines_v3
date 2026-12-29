@@ -6,6 +6,7 @@ import pytest
 from pipelines.common.treatment.default_treatment.utils import DBTTestFailedError
 from pipelines.control__model_freshness import tasks
 from pipelines.control__model_freshness.tasks import (
+    get_test_relation,
     model_freshness_notify_discord,
     parse_model_freshness_output,
 )
@@ -32,6 +33,19 @@ def test_parse_model_freshness_output_keeps_only_issues() -> None:
 
 def test_parse_model_freshness_output_without_issues() -> None:
     assert parse_model_freshness_output.fn([{"test": "a", "result": "PASS"}]) == (False, {})
+
+
+@pytest.mark.parametrize(
+    ("test_name", "query", "expected"),
+    [
+        ("dbt_expectations__recent_data__datetime_gps__gps_validador", None, "gps_validador"),
+        ("dbt_expectations__recent_data__staging_infracao", None, "staging_infracao"),
+        ("freshness__tabela", None, "tabela"),
+        ("freshness__data__tabela", "select 1 from `p`.`d`.`outra`", "p.d.outra"),
+    ],
+)
+def test_get_test_relation(test_name: str, query: str | None, expected: str) -> None:
+    assert get_test_relation(test_name, query) == expected
 
 
 def test_model_freshness_notify_discord_sends_message_before_failing_on_error(
