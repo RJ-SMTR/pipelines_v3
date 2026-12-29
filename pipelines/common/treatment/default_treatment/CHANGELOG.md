@@ -1,5 +1,23 @@
 # Changelog - default_treatment
 
+## [1.5.5] - 2026-12-23
+
+### Corrigido
+
+- Cada teste dbt passa a gerar um único caso de teste no OpenMetadata, associado à tabela testada, em vez de um por tabela de `depends_on`. Os testes singulares usam o primeiro `ref` do SQL ou, sem nenhum, o primeiro `source` (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
+## [1.5.4] - 2026-12-18
+
+### Alterado
+
+- Os testes dos flows de tratamento passam a excluir os unit tests (`--exclude-resource-type unit_test`), que rodam só na CI ou em execução manual (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+## [1.5.3] - 2026-12-04
+
+### Alterado
+
+- `get_repo_version` passa a consultar a API do GitHub com uma sessão autenticada via GitHub App (`create_github_session`), evitando o limite de 60 requisições por hora da API não autenticada (https://github.com/RJ-SMTR/pipelines_v3/pull/956)
+
 ## [1.5.2] - 2026-11-03
 
 ### Alterado

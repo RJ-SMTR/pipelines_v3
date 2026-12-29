@@ -1,5 +1,49 @@
 # Changelog - queries
 
+## [1.2.9] - 2026-12-23
+
+### Adicionado
+
+- Adiciona `queries/tests/README.md` com a orientação de referenciar primeiro a tabela testada nos testes singulares (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
+### Corrigido
+
+- Referencia primeiro `elementary_test_results` em `test_resultado_testes_diarios__gps_onibus` para associar o teste a essa tabela no OpenMetadata (https://github.com/RJ-SMTR/pipelines_v3/pull/1017)
+
+## [1.2.8] - 2026-12-18
+
+### Adicionado
+
+- Adiciona a macro `indicador_prazo_envio_viagem`, que verifica o prazo de envio de cinco dias e as exceções de `aux_viagem_validacao_excecao` para uma viagem informada (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+- Adiciona o teste singular `test_resultado_testes_diarios__gps_onibus`, que alerta quando os testes diários de `gps_onibus_conecta`, `gps_onibus_zirix`, `gps_v2_onibus_maxtrack` ou `gps_v2_onibus_conecta_sistema_rio` tiveram falha, alerta ou nenhum resultado registrado pelo Elementary em algum dia do período testado, a partir de 2026-12-18 (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+- Adiciona a source `elementary` com as tabelas `elementary_test_results` e `dbt_invocations` (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+
+### Alterado
+
+- Habilita o upload do `dbt_invocations` do Elementary (`disable_dbt_invocation_autoupload: false`), para registrar as `vars` de cada execução do dbt em prod (https://github.com/RJ-SMTR/pipelines_v3/pull/997)
+
+## [1.2.7] - 2026-12-17
+
+### Corrigido
+
+- A source `source_gtfs` passa a resolver o projeto do target em `dev`/`hmg` em vez de estar fixa em `rj-smtr-staging` (mantido em produção), evitando que o tratamento nesses ambientes leia capturas de produção defasadas (https://github.com/RJ-SMTR/pipelines_v3/pull/994)
+
+## [1.2.6] - 2026-12-15
+
+### Corrigido
+
+- Corrige `gps_tratamento` para deduplicar por `id_veiculo` e `datetime_gps`, sem `servico`, a mesma chave de `gps_aux_filtrada`. Quando uma realocação tardia mudava o `servico` de um ponto, a linha antiga e a nova coexistiam na tabela tratada, o que fazia falhar os testes `check_gps_treatment` e `unique_combination_of_columns` (https://github.com/RJ-SMTR/pipelines_v3/pull/987)
+
+## [1.2.5] - 2026-12-11
+
+### Adicionado
+
+- Adiciona a macro `generate_alias_name` para prefixar o alias original com o dataset de origem no target `reprocessamento`, no formato `<dataset_original>__<alias>` (https://github.com/RJ-SMTR/pipelines_v3/pull/981)
+
+### Alterado
+
+- Ajusta as macros `generate_database_name` e `generate_schema_name` para direcionar os modelos do target `reprocessamento` a um único dataset configurável no projeto `rj-smtr-dev` (https://github.com/RJ-SMTR/pipelines_v3/pull/981)
+
 ## [1.2.4] - 2026-10-28
 
 ### Alterado

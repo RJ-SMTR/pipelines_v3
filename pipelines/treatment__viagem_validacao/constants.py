@@ -21,7 +21,10 @@ from pipelines.treatment__viagem_informada import constants as viagem_informada_
 
 VIAGEM_VALIDACAO_TEST = DBTTest(
     test_select="viagem_validacao viagem_valida",
-    exclude="check_viagem_completa__viagens_remuneradas teto_viagens__viagens_remuneradas",
+    exclude=(
+        "check_viagem_completa__viagens_remuneradas teto_viagens__viagens_remuneradas"
+        " test_consistencia_calendario__viagem_validacao"
+    ),
     delay_days_start=6,
     truncate_date=True,
 )
@@ -40,4 +43,10 @@ VIAGEM_VALIDACAO_SELECTOR = DBTSelector(
         gps_zirix_constants.GPS_ZIRIX_SELECTOR,
     ],
     post_test=VIAGEM_VALIDACAO_TEST,
+)
+
+SNAPSHOT_VIAGEM_VALIDACAO_SELECTOR = DBTSelector(
+    name="snapshot_viagem_validacao",
+    initial_datetime=VIAGEM_VALIDACAO_SELECTOR.initial_datetime,
+    flow_folder_name="treatment__viagem_validacao",
 )

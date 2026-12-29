@@ -4,6 +4,12 @@ Flow de materialização de autuações de trânsito
 
 Executa o selector DBT 'transito_autuacao' para materializar dados no BigQuery.
 
+Reprocessamento: informe só datetime_start ou use um datetime_end na data atual.
+Uma janela que termina no passado sobrescreve dados mais recentes, porque o modelo
+autuacao mantém, para cada autuação, a última versão processada. Além disso,
+aux_autuacao_negativacao e snapshot_autuacao só leem as partições de autuacao
+modificadas dentro da janela, e a modificação acontece no dia da execução.
+
 DBT: 2026-04-16
 """
 

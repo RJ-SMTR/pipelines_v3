@@ -1,0 +1,22 @@
+name: Dependency Review
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Block new vulnerable dependencies
+    runs-on: ubuntu-latest
+    steps:
+      # Compares only the dependencies changed by the PR, so existing alerts do not fail it
+      - name: Dependency Review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          license-check: false
+          show-openssf-scorecard: false

@@ -1,5 +1,11 @@
 # Changelog - transito_interno
 
+## [1.0.3] - 2026-12-21
+
+### Alterado
+
+- Limita a verificação de baixas em `aux_autuacao_negativacao` às partições de `autuacao` modificadas no período de tratamento ([#1009](https://github.com/RJ-SMTR/pipelines_v3/pull/1009)).
+
 ## [1.0.2] - 2026-07-20
 
 ### Corrigido

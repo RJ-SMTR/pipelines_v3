@@ -1,5 +1,12 @@
 # CHANGELOG - treatment\_\_viagem_informada
 
+## [1.2.1] - 2026-12-16
+
+### Alterado
+
+- Inclui `aux_viagem_informada_validacao` nos testes do flow (https://github.com/RJ-SMTR/pipelines_v3/pull/992)
+
+
 ## [1.2.0] - 2026-10-20
 
 ### Alterado

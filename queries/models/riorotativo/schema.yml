@@ -373,7 +373,7 @@ models:
   - name: entidade_credenciadora_riorotativo_historico
     description: |
       Uma linha por versão de razão social/nome fantasia por CNPJ do Rio Rotativo, com vigência em datas.
-      Fonte: rj-crm-registry.rmi_dados_mestres.pessoa_juridica.
+      Fonte: rj-rmi.smtr.pessoa_juridica.
       Cada execução observa o valor corrente e abre nova vigência quando ele muda.
       A versão vigente tem data_fim_vigencia nula.
       CNPJ que deixa de aparecer nas stagings mantém a última vigência aberta.

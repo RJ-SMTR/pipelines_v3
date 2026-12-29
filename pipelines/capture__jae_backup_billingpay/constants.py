@@ -61,6 +61,10 @@ BACKUP_JAE_BILLING_PAY = {
             "temp_estudante_11032026",
             "temp_pedido_midia_transferidas_08072026",
             "temp_cliente_midia_volta_mercado",
+            "temp_cliente_gratuidade",
+            "temp_cliente_gratuidade_maior12anos",
+            "temp_enem_2026",
+            "temp_imagem_bp_multiface",
         ],
         "filter": {
             "ITEM_PEDIDO": ["DT_INCLUSAO"],
@@ -120,6 +124,7 @@ BACKUP_JAE_BILLING_PAY = {
             "pcd_mae": ["count(*)"],
             "MOVIMENTO_ESTOQUE_MIDIA": ["DT_INCLUSAO"],
             "VT_EVENT_IDEMPOTENCY": ["CREATED_AT"],
+            "CLIENTE_IMAGEM_SEMIMG": ["DT_INCLUSAO"],
         },
         "custom_select": {
             "CLIENTE_IMAGEM": """
@@ -150,6 +155,12 @@ BACKUP_JAE_BILLING_PAY = {
             "embossadora_producao_20240809",
             "transacao_faltante_23082023",
             "temp_midia_lm",
+            "tmp_ids",
+            "temp_enem_credito_validar",
+            "temp_enem_07112026",
+            "temp_enem_2",
+            "temp_enem",
+            "temp_midia_descancelar",
             # sem permissão #
             "temp_estudante_cpfduplicado_13032025",
             "temp_estudante_cpfduplicado_14032025",
@@ -191,6 +202,8 @@ BACKUP_JAE_BILLING_PAY = {
         ],
         "filter": {
             "item_ordem_transferencia_custodia": ["data_inclusao"],
+            "sim_integracao_transacao": ["data_inclusao"],
+            "sim_ordem_rateio": ["data_inclusao"],
             "batch_step_execution": [
                 "create_time",
                 "last_updated",
@@ -204,6 +217,8 @@ BACKUP_JAE_BILLING_PAY = {
                 "last_updated",
             ],
             "batch_job_execution_context": ["job_execution_id"],
+            "ordem_bloqueio_judicial": ["id"],
+            "ordem_pagamento_guardador": ["id"],
         },
     },
     "gratuidade_db": {
@@ -241,6 +256,11 @@ BACKUP_JAE_BILLING_PAY = {
             "estudante_seeduc_19082026",
             "estudante_universitario_21092026",
             "estudante_universitario_01092026",
+            "estudante_seeduc_05102026",
+            "temp_enem_2026",
+            "temp_enem_2026_todos",
+            "estudante_universitario_29102026",
+            "estudante_universitario_09102026",
             # sem permissão: #
             "pcd_excluir",
             "estudante_seeduc",
@@ -328,8 +348,25 @@ BACKUP_JAE_BILLING_PAY = {
             "temp_ult_transacao_midia_avulsa_09032026",
             "temp_contas_transacoes_discrepancias",
             "temp_vendas_analise_avulso_12032026",
+            "v_credito",
+            "v_situacao",
+            "v_deb_manual",
+            "v_fechamento",
+            "temp_credito_1411",
+            "temp_credito_0711",
+            "temp_debitos_pendentes_0711",
+            "temp_debitos_pendentes_1411",
+            "v_deb_auto",
+            "v_uso",
+            "temp_enem_uso_transacao",
+            "temp_uso_1411",
+            "temp_uso_0711",
+            "temp_debito_0711",
+            "temp_debito_1411",
+            "estorno_credito_conta_vt",
+            "reseq_log",
+            "reseq_conta",
             # sem índice
-            "evento_recebido",
             "evento_processado",
         ],
         "filter": {
@@ -343,7 +380,7 @@ BACKUP_JAE_BILLING_PAY = {
                 "dt_fechamento",
                 "dt_inclusao",
             ],
-            # "evento_recebido": ["dt_inclusao"],
+            "evento_recebido": ["dt_inclusao"],
             "movimento": ["dt_movimento"],
             # "evento_processado": ["dt_inclusao"],
             "evento_erro": ["dt_inclusao"],
@@ -399,6 +436,8 @@ BACKUP_JAE_BILLING_PAY = {
             "temp_acerto_midia_chip_panhash_10032026",
             "temp_midias_1_pedido_limbo_26062026",
             "temp_midia_lm",
+            "temp_midia_descancelar_28102026",
+            "temp_midia_cancelar",
             # sem permissão #
             "tb_arquivos_validacao",
             "jal_sp_cbd_producao_tudo",
@@ -495,6 +534,8 @@ BACKUP_JAE_BILLING_PAY = {
             "vendas_piu",
             "tem_venda_bp_server_midia_09032026",
             "temp_panhash_sem_venda_25052026",
+            "tmp_venda_piu",
+            "tmp_venda_redecard",
         ],
         "filter": {
             "venda": [

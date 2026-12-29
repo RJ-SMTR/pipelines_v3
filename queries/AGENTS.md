@@ -25,20 +25,22 @@ queries/
 
 ## Commands
 
-**ALWAYS pass `--profiles-dir ./dev` when running dbt locally.**
+Pass `--profiles-dir ./dev` when running dbt locally.
+
+Use `../.venv/bin/dbt` (dbt Core), never a global `dbt`, which may be dbt Fusion.
 
 ```bash
 cd queries
 cp dev/profiles-example.yml dev/profiles.yml   # first-time setup
 cp dev/run.example.py dev/run.py               # optional: local dbt runner
 
-dbt deps                                                    # Install packages
-dbt build --selector <selector_name> --profiles-dir ./dev  # Build models by selector
-dbt build --select tag:daily --profiles-dir ./dev          # Build by tag
-dbt compile --select <model> --profiles-dir ./dev          # See generated SQL (debug)
-dbt parse --profiles-dir ./dev                             # Check for parse errors
-dbt test --profiles-dir ./dev                              # Run data quality tests
-dbt source freshness --profiles-dir ./dev                  # Check source freshness
+../.venv/bin/dbt deps                                                    # Install packages
+../.venv/bin/dbt build --selector <selector_name> --profiles-dir ./dev  # Build models by selector
+../.venv/bin/dbt build --select tag:daily --profiles-dir ./dev          # Build by tag
+../.venv/bin/dbt compile --select <model> --profiles-dir ./dev          # See generated SQL (debug)
+../.venv/bin/dbt parse --profiles-dir ./dev                             # Check for parse errors
+../.venv/bin/dbt test --profiles-dir ./dev                              # Run data quality tests
+../.venv/bin/dbt source freshness --profiles-dir ./dev                  # Check source freshness
 ```
 
 ## Key Variables (dbt_project.yml)
@@ -50,7 +52,7 @@ dbt source freshness --profiles-dir ./dev                  # Check source freshn
 
 ## Formatting Rule
 
-**ALWAYS run `sqlfmt <file>.sql` after editing any SQL model.** This is mandatory before committing.
+Run `sqlfmt <file>.sql` after editing any SQL model, before committing.
 
 ## Schema columns
 

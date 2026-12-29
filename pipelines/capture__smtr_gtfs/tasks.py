@@ -8,6 +8,7 @@ from prefect.cache_policies import NO_CACHE
 
 from pipelines.capture__smtr_gtfs import constants
 from pipelines.capture__smtr_gtfs.utils import (
+    build_controle_os_metadata,
     data_index_is_after,
     download_gtfs_files,
     extract_gtfs_table,
@@ -15,6 +16,7 @@ from pipelines.capture__smtr_gtfs.utils import (
     get_os_info,
     read_os_marker,
     redis_state_key,
+    rename_gtfs_flow_run,
 )
 from pipelines.common.capture.default_capture.utils import (
     ShouldCapture,
@@ -43,6 +45,8 @@ def should_capture_gtfs(env: str) -> ShouldCapture:
     if not has_new_os:
         return ShouldCapture(value=False)
 
+    rename_gtfs_flow_run(data_versao_gtfs=data_versao, os_index=os_control["index"])
+
     os_filepath, gtfs_filepath = download_gtfs_files(
         os_control=os_control,
         data_versao_gtfs=data_versao,
@@ -60,6 +64,7 @@ def should_capture_gtfs(env: str) -> ShouldCapture:
             "data_versao_gtfs": data_versao,
             "os_filepath": os_filepath,
             "gtfs_filepath": gtfs_filepath,
+            "context_columns": build_controle_os_metadata(os_control),
         }
         for table_id in table_parameters
     }

@@ -28,7 +28,7 @@ def create_ressarcimento_db_extractor(context: SourceCaptureContext):
 
     end = context.timestamp.astimezone(tz=timezone("UTC"))
     start = (end - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
-    end = end.strftime("%Y-%m-%d %H:%M:%S")
+    end = end.replace(hour=23, minute=59, second=59).strftime("%Y-%m-%d %H:%M:%S")
 
     capture_delay_minutes = params.get("capture_delay_minutes", {"0": 0})
 

@@ -14,7 +14,6 @@ env:
   GCS_BUCKET_NAME: rj-smtr-public
   GCP_SA_KEY: ${{ secrets.GKE_SA_KEY }}
   OPENMETADATA_HOST_PORT: https://openmetadata.mobilidade.rio/api
-  OPENMETADATA_INGESTION_VERSION: 1.13.3.0
 
 jobs:
   generate-and-upload-docs:
@@ -81,14 +80,7 @@ jobs:
             "${OPENMETADATA_HOST_PORT}/v1/system/version"
 
       - name: Install OpenMetadata CLI
-        if: github.ref == 'refs/heads/master'
-        run: |
-          uv python install 3.11
-          uv venv --python 3.11 /tmp/openmetadata
-          uv --no-config pip install \
-            --python /tmp/openmetadata/bin/python \
-            "openmetadata-ingestion[dbt]==${OPENMETADATA_INGESTION_VERSION}"
-          /tmp/openmetadata/bin/metadata --version
+        run: sh pipelines/common/scripts/install-openmetadata.sh dbt "${RUNNER_TEMP}/openmetadata"
 
       - name: Ingest dbt docs into OpenMetadata
         if: github.ref == 'refs/heads/master'
@@ -98,5 +90,5 @@ jobs:
           OPENMETADATA_DBT_MANIFEST_PATH: ${{ github.workspace }}/queries/target/manifest.json
           OPENMETADATA_DBT_CATALOG_PATH: ${{ github.workspace }}/queries/target/catalog.json
         run: |
-          /tmp/openmetadata/bin/metadata ingest \
+          "${RUNNER_TEMP}/openmetadata/bin/python" -I "${RUNNER_TEMP}/openmetadata/bin/metadata" ingest \
             -c pipelines/common/config/openmetadata/dbt_docs.yaml

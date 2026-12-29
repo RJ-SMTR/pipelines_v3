@@ -70,7 +70,7 @@
 
 {% if execute %}
     {% set partitions_query %}
-        select cast(documento as integer)
+        select mod(abs(farm_fingerprint(documento)), 100000000000000)
         from
             (
                 select distinct documento
@@ -103,7 +103,7 @@ with
             situacao_cadastral.motivo_descricao as motivo_situacao_cadastral,
             situacao_especial.descricao as situacao_especial,
             situacao_especial.data as data_situacao_especial
-        from {{ source("rmi_dados_mestres", "pessoa_juridica") }}
+        from {{ source("rmi_smtr", "pessoa_juridica") }}
         where cnpj_particao in ({{ partitions | join(", ") }})
 
     ),

@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from pipelines.common import constants as smtr_constants
 from pipelines.common.utils.gcp.bigquery import SourceTable
-from pipelines.common.utils.pretreatment import strip_string_columns
+from pipelines.common.utils.pretreatment import add_context_columns, strip_string_columns
 
 GTFS_CONTROLE_OS_URL = (
     "https://docs.google.com/spreadsheets/d/"
@@ -16,6 +16,18 @@ GTFS_CONTROLE_OS_URL = (
 
 GTFS_DATASET_ID = "br_rj_riodejaneiro_gtfs"
 GTFS_GOOGLE_CHAT_WEBHOOK_KEY = "google_chat_planejamento"
+
+# o índice da OS é o número da linha na planilha Controle OS: o índice do
+# DataFrame começa em 0 e a planilha tem uma linha de cabeçalho
+GTFS_CONTROLE_OS_ROW_OFFSET = 2
+
+# colunas da planilha Controle OS gravadas no content de todas as tabelas,
+# para rastrear qual linha da planilha originou o feed capturado
+GTFS_CONTROLE_OS_METADATA_COLUMNS = {
+    "index": "controle_os_indice",
+    "Arquivo OS": "controle_os_arquivo_os",
+    "Arquivo GTFS": "controle_os_arquivo_gtfs",
+}
 
 GTFS_TABLE_CAPTURE_PARAMS = {
     "ordem_servico": {"primary_keys": ["servico", "tipo_os"]},
@@ -230,7 +242,7 @@ GTFS_SOURCES = [
         flow_folder_name="capture__smtr_gtfs",
         primary_keys=v["primary_keys"],
         pretreatment_reader_args={"dtype": str, "chunksize": 50_000},
-        pretreat_funcs=[strip_string_columns],
+        pretreat_funcs=[strip_string_columns, add_context_columns],
         partition_date_only=True,
         raw_filetype="csv",
         partition_key="data_versao",

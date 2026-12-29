@@ -40,7 +40,6 @@ RESULT_LABELS = {
     "skipped": "ignorado",
     "error": "erro",
 }
-GITHUB_API = "https://api.github.com"
 REQUEST_TIMEOUT = (10, 60)
 ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_MANIFEST = ROOT / "queries" / "target" / "manifest.json"

@@ -80,7 +80,18 @@ with
             d.dia_semana,
             coalesce(m.feed_start_date, d.feed_start_date) as feed_start_date,
             m.tipo_dia,
-            ifnull(m.tipo_os, "Regular") as tipo_os
+            ifnull(m.tipo_os, "Regular") as tipo_os,
+            case
+                m.tipo_dia
+                when "Domingo"
+                then "D_"
+                when "Sabado"
+                then "S_"
+                when "Dia Útil"
+                then "U_"
+                when "Ponto Facultativo"
+                then "F_"
+            end as prefixo_service_id
         from datas d
         left join {{ calendario_manual }} m using (data)
     ),
@@ -113,7 +124,10 @@ with
             on cd.date = m.data
             and cd.feed_start_date = m.feed_start_date
         where
-            {% if is_incremental() %}
+            /* Calendários do Plano Verão ([USDF]_VERAO e [USDF]_REG_VERAO) são ativados
+            pelo tipo_os do calendário manual, não pelas exceções do GTFS */
+            not regexp_contains(cd.service_id, r"^[USDF]_(REG_)?VERAO$")
+            and {% if is_incremental() %}
                 cd.feed_start_date in ({{ gtfs_feeds | join(", ") }})
                 and cd.date between date(
                     "{{ var('date_range_start') }}"
@@ -127,18 +141,27 @@ with
         join
             calendar c
             on d.feed_start_date = c.feed_start_date
-            and (
-                (d.dia_semana = 1 and c.sunday = '1')
-                or (d.dia_semana = 2 and c.monday = '1')
-                or (d.dia_semana = 3 and c.tuesday = '1')
-                or (d.dia_semana = 4 and c.wednesday = '1')
-                or (d.dia_semana = 5 and c.thursday = '1')
-                or (d.dia_semana = 6 and c.friday = '1')
-                or (d.dia_semana = 7 and c.saturday = '1')
-            )
+            and case
+                when
+                    d.prefixo_service_id is not null
+                    and regexp_contains(c.service_id, r"^[USDF]_(REG_)?VERAO$")
+                then starts_with(c.service_id, d.prefixo_service_id)
+                else
+                    (
+                        (d.dia_semana = 1 and c.sunday = '1')
+                        or (d.dia_semana = 2 and c.monday = '1')
+                        or (d.dia_semana = 3 and c.tuesday = '1')
+                        or (d.dia_semana = 4 and c.wednesday = '1')
+                        or (d.dia_semana = 5 and c.thursday = '1')
+                        or (d.dia_semana = 6 and c.friday = '1')
+                        or (d.dia_semana = 7 and c.saturday = '1')
+                    )
+            end
             and (
                 not starts_with(c.service_id, "F_") or d.tipo_dia = "Ponto Facultativo"
             )
+            /* Calendários do Plano Verão valem conforme o tipo_os do calendário manual */
+            and {{ service_id_tipo_os_compativel("c.service_id", "d.tipo_os") }}
     ),
     service_ids_retirados as (
         select d.*

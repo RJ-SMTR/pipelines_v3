@@ -5,7 +5,9 @@
 }}
 
 {% set incremental_filter %}
-    data between date('{{ var("date_range_start") }}') and date('{{ var("date_range_end") }}')
+    data between
+        date('{{ var("date_range_start") }}')
+        and date_add(date("{{ var('date_range_end') }}"), interval 2 day)
 {% endset %}
 
 {% set calendario = ref("calendario") %}

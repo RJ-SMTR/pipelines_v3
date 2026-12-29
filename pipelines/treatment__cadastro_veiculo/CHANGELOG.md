@@ -1,5 +1,11 @@
 # Changelog - treatment__cadastro_veiculo
 
+## [1.0.3] - 2026-12-17
+
+### Alterado
+
+- Seleciona explicitamente os pós-testes de procedência do licenciamento e de completude dos arquivos STU. (https://github.com/RJ-SMTR/pipelines_v3/pull/989)
+
 ## [1.0.2] - 2026-10-14
 
 ### Removido
