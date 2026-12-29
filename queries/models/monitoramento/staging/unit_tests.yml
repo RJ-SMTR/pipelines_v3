@@ -144,6 +144,8 @@ unit_tests:
             '1' as id_segmento,
             10 as quantidade_gps,
             false as indicador_segmento_desconsiderado,
+            1000.0 as comprimento_segmento,
+            'COMPLETA' as tipo_execucao_viagem,
             true as indicador_primeiro_segmento_valido,
             true as indicador_ultimo_segmento_valido,
             true as indicador_servico_convergente,

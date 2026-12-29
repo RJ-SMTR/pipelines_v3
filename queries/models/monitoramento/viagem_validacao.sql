@@ -95,16 +95,23 @@
 {% endif %}
 
 with
-    /*
-    Km percorrida por GPS. Segmento desconsiderado entra só quando tem GPS,
-    porque o contagem abaixo exclui esses segmentos da validação.
-    */
+    /* Km percorrida por GPS. Segmento desconsiderado conta mesmo sem GPS */
     km_gps as (
         select
             data,
             id_viagem,
-            sum(if(quantidade_gps > 0, comprimento_segmento, 0))
-            / 1000 as km_percorrida_gps
+            /* round: a soma de float varia entre execuções e mudaria o sha sem mudança real */
+            round(
+                sum(
+                    if(
+                        quantidade_gps > 0 or indicador_segmento_desconsiderado,
+                        comprimento_segmento,
+                        0
+                    )
+                )
+                / 1000,
+                5
+            ) as km_percorrida_gps
         from {{ ref("gps_segmento_viagem") }}
         {% if is_incremental() or var("tipo_materializacao") == "monitoramento" %}
             where {{ incremental_filter }}
