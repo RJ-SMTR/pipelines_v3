@@ -460,7 +460,7 @@ with
                     -- fmt: on
                     /*
                     Desempate: captura mais recente, partida mais antiga,
-                    processamento mais recente, menor id_viagem e maior data.
+                    processamento mais recente, menor id_viagem e menor data.
                     */
                     and (
                         v2.datetime_captura_viagem > v1.datetime_captura_viagem
@@ -482,7 +482,7 @@ with
                                                 v2.id_viagem < v1.id_viagem
                                                 or (
                                                     v2.id_viagem = v1.id_viagem
-                                                    and v2.data > v1.data
+                                                    and v2.data < v1.data
                                                 )
                                             )
                                         )
@@ -501,7 +501,7 @@ with
                     v2.datetime_partida_considerada,
                     v2.datetime_processamento desc,
                     v2.id_viagem,
-                    v2.data desc
+                    v2.data
             )
             = 1
     ),

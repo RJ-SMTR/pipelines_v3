@@ -115,7 +115,7 @@ unit_tests:
       diferentes disputam entre si: a captura mais recente permanece válida e a
       outra continua na tabela com indicador_viagem_nao_sobreposta = false.
       Na mesma captura, vence a menor partida considerada, conforme a resolução.
-      Em empate completo, vence a maior data.
+      Em empate completo, vence a menor data.
       Reenvio fora do prazo não disputa e a versão enviada no prazo permanece válida.
     model: viagem_validacao
     overrides:
@@ -209,8 +209,8 @@ unit_tests:
         2026-12-19,reenvio_dia_anterior,false,false
         2026-12-18,mesma_captura,true,true
         2026-12-19,mesma_captura,false,false
-        2026-12-18,empate,false,false
-        2026-12-19,empate,true,true
+        2026-12-18,empate,true,true
+        2026-12-19,empate,false,false
         2026-12-18,reenvio_fora_do_prazo,true,true
         2026-12-19,reenvio_fora_do_prazo,true,false
         2026-12-18,sem_reenvio,true,true
