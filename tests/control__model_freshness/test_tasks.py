@@ -9,19 +9,14 @@ from pipelines.control__model_freshness.tasks import (
     model_freshness_notify_discord,
     parse_model_freshness_output,
 )
+from tests.fakes import FakeDiscord
 
 
 @pytest.fixture
-def messages(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Guarda as mensagens enviadas ao Discord."""
-    sent = []
-    monkeypatch.setattr(tasks, "get_env_secret", lambda **_: {"dataplex": "url"})
-    monkeypatch.setattr(
-        tasks,
-        "format_send_discord_message",
-        lambda formatted_messages, **_: sent.append("".join(formatted_messages)),
-    )
-    return sent
+def discord(monkeypatch: pytest.MonkeyPatch) -> FakeDiscord:
+    fake = FakeDiscord()
+    fake.install(monkeypatch, tasks)
+    return fake
 
 
 def test_parse_model_freshness_output_keeps_only_issues() -> None:
@@ -40,7 +35,7 @@ def test_parse_model_freshness_output_without_issues() -> None:
 
 
 def test_model_freshness_notify_discord_sends_message_before_failing_on_error(
-    messages: list[str],
+    discord: FakeDiscord,
 ) -> None:
     failed_results = {
         "freshness__data__tabela_a": {"result": "FAIL", "query": "from `p`.`d`.`tabela_a`"},
@@ -50,8 +45,8 @@ def test_model_freshness_notify_discord_sends_message_before_failing_on_error(
     with pytest.raises(DBTTestFailedError, match="freshness__data__tabela_b"):
         model_freshness_notify_discord.fn(failed_results, "tag:hourly")
 
-    assert len(messages) == 1
-    outdated, errors = messages[0].split(":x: **Testes com erro de execução** [`hourly`]")
+    assert len(discord.messages) == 1
+    outdated, errors = discord.messages[0].split(":x: **Testes com erro de execução** [`hourly`]")
     assert ":warning: **Tabelas desatualizadas** [`hourly`]" in outdated
     assert "`p.d.tabela_a`" in outdated
     assert "`tabela_b`" in errors
@@ -60,10 +55,10 @@ def test_model_freshness_notify_discord_sends_message_before_failing_on_error(
 
 @pytest.mark.parametrize("result", ["FAIL", "WARN"])
 def test_model_freshness_notify_discord_does_not_fail_on_outdated_tables(
-    messages: list[str], result: str
+    discord: FakeDiscord, result: str
 ) -> None:
     model_freshness_notify_discord.fn({"freshness__data__tabela": {"result": result}}, "tag:daily")
 
-    assert len(messages) == 1
-    assert "`tabela`" in messages[0]
-    assert "Testes com erro" not in messages[0]
+    assert len(discord.messages) == 1
+    assert "`tabela`" in discord.messages[0]
+    assert "Testes com erro" not in discord.messages[0]

@@ -20,6 +20,7 @@ from pipelines.common.treatment.default_treatment.utils import (
     DBTSelectorMaterializationContext,
     DBTTest,
 )
+from tests.fakes import FakeDiscord
 
 SAO_PAULO = ZoneInfo("America/Sao_Paulo")
 START = datetime(2025, 1, 10, 1, 30, tzinfo=SAO_PAULO)
@@ -558,23 +559,18 @@ def test_parse_dbt_test_output_ignores_failure_count_message() -> None:
 
 
 def test_dbt_test_notify_discord_sends_error_results(monkeypatch: pytest.MonkeyPatch) -> None:
-    messages = []
-    monkeypatch.setattr(utils, "get_env_secret", lambda **_: {"dataplex": "url"})
+    discord = FakeDiscord()
+    discord.install(monkeypatch, utils)
     monkeypatch.setattr(utils, "get_dbt_test_descriptions", dict)
     monkeypatch.setattr(utils, "runtime", FakeRuntime())
-    monkeypatch.setattr(
-        utils,
-        "format_send_discord_message",
-        lambda formatted_messages, _: messages.append("".join(formatted_messages)),
-    )
     logs = create_dbt_log({"status": "error"}, event_name="LogTestResult")
 
     with pytest.raises(utils.DBTTestFailedError):
         utils.dbt_test_notify_discord(dbt_vars={}, dbt_logs=logs)
 
-    assert len(messages) == 1
-    assert ":x: Teste: not\\_null\\_\\_id\\_\\_tabela" in messages[0]
-    assert "Testes falharam" in messages[0]
+    assert len(discord.messages) == 1
+    assert ":x: Teste: not\\_null\\_\\_id\\_\\_tabela" in discord.messages[0]
+    assert "Testes falharam" in discord.messages[0]
 
 
 @pytest.mark.parametrize(
