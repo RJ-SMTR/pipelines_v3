@@ -2,7 +2,7 @@ Run all linting and formatting checks on the codebase.
 
 1. Run Python linting and formatting:
    ```bash
-   cd /home/botelho/prefeitura_rio/pipelines_v3
+   # run from the repository root
    ruff check --fix .
    ruff format .
    ```
