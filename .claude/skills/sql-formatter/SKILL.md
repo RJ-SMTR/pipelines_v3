@@ -1,6 +1,6 @@
 ---
 name: sql-formatter
-description: Format SQL files with sqlfmt (shandy-sqlfmt) according to project standards. Use this whenever editing dbt models, fixing SQL syntax, or preparing SQL for commit. ALWAYS format SQL before committing — this is mandatory per CLAUDE.md. Supports Jinja templates, BigQuery functions, and all dbt-specific syntax.
+description: Format SQL files with sqlfmt (shandy-sqlfmt), including Jinja and BigQuery syntax. Use whenever editing dbt models, fixing SQL syntax, or preparing SQL for commit; formatting is required before committing (see AGENTS.md).
 ---
 
 # SQL Formatter Skill
@@ -9,7 +9,7 @@ Enforces consistent SQL formatting across all dbt models using `sqlfmt` with Jin
 
 ## Core Purpose
 
-Per **CLAUDE.md**: **ALWAYS run `sqlfmt` after editing any dbt SQL model.** This is not optional.
+Per `AGENTS.md`, run `sqlfmt` after editing any dbt SQL model.
 
 This skill ensures:
 
@@ -39,10 +39,7 @@ This skill ensures:
 
 1. **Syntax validation** — Check for SQL errors before formatting
 2. **Formatting pass** — Apply sqlfmt rules:
-   - Uppercase SQL keywords (SELECT, FROM, WHERE, JOIN, etc.)
-   - Consistent spacing and indentation (2-space indent)
-   - Line breaks for readability (one clause per line)
-   - Jinja template preservation
+   - sqlfmt's own layout rules (it lowercases keywords), with Jinja preserved
 3. **Jinja handling** — Preserve and format `{{ var }}`, `{% if %}`, macros, etc.
 4. **BigQuery compliance** — Keep BigQuery-specific functions intact
 
@@ -77,21 +74,6 @@ No manual action needed — formatting happens automatically.
 /sql-formatter queries/models
 ```
 
-## Error Handling
-
-If sqlfmt detects SQL syntax errors:
-
-```
-ERROR: Failed to format queries/models/billing/fct_invoices.sql
-  Line 12: Unexpected token 'FROM'
-
-Possible issues:
-- Missing comma in SELECT clause
-- Unmatched parentheses in JOIN condition
-- Invalid Jinja syntax
-
-Fix the syntax error and try again.
-```
 
 ## Integration with Hooks
 
@@ -102,7 +84,7 @@ This skill has a **PostToolUse hook** that runs automatically:
   "tool": "Edit",
   "glob": "queries/**/*.sql",
   "run": "cd queries && sqlfmt {file_path}",
-  "description": "Auto-format SQL models with sqlfmt (MANDATORY per CLAUDE.md)"
+  "description": "Auto-format SQL models with sqlfmt (required per AGENTS.md)"
 }
 ```
 
@@ -112,31 +94,7 @@ This means:
 - No need to manually invoke the skill in most cases
 - Ensures compliance with formatting standards
 
-## Why This Matters
 
-- **Team standardization** — Everyone's SQL looks the same
-- **Readability** — Formatted SQL is easier to review and debug
-- **Consistency** — Prevents formatting noise in diffs
-- **Pre-commit check** — Catch formatting issues before merging
-- **Refactoring** — Easier to spot issues in well-formatted code
-
-## Configuration
-
-sqlfmt is configured in `pyproject.toml`:
-
-```toml
-[tool.ruff]
-line-length = 100
-
-[tool.sqlfmt]
-# Inherits line-length from ruff config
-```
-
-Current settings:
-
-- **Line length**: 100 characters (from Ruff config)
-- **Jinja support**: Enabled (`shandy-sqlfmt[jinjafmt]`)
-- **SQL dialect**: BigQuery (default)
 
 ## Quick Reference
 
