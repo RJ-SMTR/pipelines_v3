@@ -8,7 +8,7 @@
 
 ### Alterado
 
-- Aplica `delay_days_start=6` ao pós-teste, cobrindo a mesma janela de partições que o flow reprocessa (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Aplica `delay_days_start=6` ao pós-teste (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [1.0.3] - 2026-10-26
 

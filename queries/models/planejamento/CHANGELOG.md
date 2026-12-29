@@ -6,10 +6,6 @@
 
 - Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, com severidade `warn`, para serviço SPPO planejado sem cadastro de tecnologia vigente a partir de 01/08/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
-### Alterado
-
-- Altera `check_km_planejada` para restringir cada variante à sua janela, evitando a mesma checagem de quilometragem duas vezes (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
-
 ## [1.12.9] - 2026-12-23
 
 ### Adicionado

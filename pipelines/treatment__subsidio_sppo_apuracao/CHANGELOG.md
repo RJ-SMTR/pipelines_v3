@@ -6,11 +6,11 @@
 
 - Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 - Declara `monitoramento_temperatura` como fonte de dados do selector da apuração V25, que falha se a temperatura estiver atrasada além da janela de D-7 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
-- Copia no Dockerfile os pipelines importados por `monitoramento_temperatura`, necessários para carregar o flow (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Copia no Dockerfile os pipelines importados por `monitoramento_temperatura` (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ### Alterado
 
-- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento, que entravam por seleção indireta (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [1.0.14] - 2026-12-18
 

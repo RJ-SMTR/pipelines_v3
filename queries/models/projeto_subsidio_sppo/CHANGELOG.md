@@ -4,8 +4,7 @@
 
 ### Alterado
 
-- Restringe `test_tecnologia_servico_planejado__viagem_planejada` ao período até 31/07/2026, última data de `viagem_planejada` (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
-- Restringe `check_km_planejada__viagem_planejada` ao período até 31/07/2026, pela alteração da macro `check_km_planejada` (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Restringe `test_tecnologia_servico_planejado__viagem_planejada` ao período até 31/07/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ## [9.5.5] - 2026-10-14
 
