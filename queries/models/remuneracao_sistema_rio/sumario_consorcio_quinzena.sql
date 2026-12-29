@@ -21,6 +21,10 @@
     data between {{ data_inicio }} and {{ data_fim }}
 {% endset %}
 
+{% set filtro_quinzena %}
+    data_inicio_quinzena between {{ data_inicio }} and {{ data_fim }}
+{% endset %}
+
 {% set dias_capex %}
     case
         when
@@ -42,6 +46,9 @@ with
             remuneracao_opex_dia
         from {{ ref("sumario_servico_sentido_dia") }}
         where {{ incremental_filter }}
+        qualify
+            datetime_processamento
+            = max(datetime_processamento) over (partition by data)
     ),
     opex_quinzena as (
         select
@@ -66,6 +73,9 @@ with
             alpha
         from {{ ref("sumario_lote_dia") }}
         where {{ incremental_filter }}
+        qualify
+            datetime_processamento
+            = max(datetime_processamento) over (partition by data)
     ),
     frota_quinzena as (
         select
@@ -163,24 +173,31 @@ with
     valor_imposto as (
         select *, greatest(valor_a_pagar_bruto_quinzena, 0.0) as base_imposto
         from valor_bruto
+    ),
+    dados_novos as (
+        select
+            data_inicio_quinzena,
+            data_fim_quinzena,
+            lote,
+            consorcio,
+            desconto_operacao_precaria_quinzena,
+            remuneracao_opex_quinzena,
+            fator_cumprimento_frota,
+            remuneracao_capex_quinzena,
+            receita_tarifa_publica_quinzena,
+            valor_a_pagar_bruto_quinzena,
+            base_imposto * 0.02 as valor_imposto_iss,
+            base_imposto * 0.024 as valor_imposto_irrf,
+            valor_a_pagar_bruto_quinzena
+            - (base_imposto * 0.02)
+            - (base_imposto * 0.024) as valor_subsidio_liquido_quinzena,
+            '{{ var("version") }}' as versao,
+            current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
+            '{{ invocation_id }}' as id_execucao_dbt
+        from valor_imposto
     )
-select
-    data_inicio_quinzena,
-    data_fim_quinzena,
-    lote,
-    consorcio,
-    desconto_operacao_precaria_quinzena,
-    remuneracao_opex_quinzena,
-    fator_cumprimento_frota,
-    remuneracao_capex_quinzena,
-    receita_tarifa_publica_quinzena,
-    valor_a_pagar_bruto_quinzena,
-    base_imposto * 0.02 as valor_imposto_iss,
-    base_imposto * 0.024 as valor_imposto_irrf,
-    valor_a_pagar_bruto_quinzena
-    - (base_imposto * 0.02)
-    - (base_imposto * 0.024) as valor_subsidio_liquido_quinzena,
-    '{{ var("version") }}' as versao,
-    current_datetime("America/Sao_Paulo") as datetime_ultima_atualizacao,
-    '{{ invocation_id }}' as id_execucao_dbt
-from valor_imposto
+    {{
+        historico_datetime_processamento(
+            filtro_quinzena, particao="data_inicio_quinzena"
+        )
+    }}

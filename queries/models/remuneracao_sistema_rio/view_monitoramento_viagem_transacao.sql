@@ -16,5 +16,7 @@ select
     percentual_estado_equipamento_aberto,
     datetime_partida,
     datetime_chegada,
-    datetime_ultima_atualizacao
+    datetime_ultima_atualizacao,
+    datetime_processamento
 from {{ ref("viagem_valida_bilhetagem") }}
+qualify datetime_processamento = max(datetime_processamento) over (partition by data)

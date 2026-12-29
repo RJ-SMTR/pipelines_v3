@@ -617,15 +617,6 @@ sources:
     tables:
       - name: transacao
 
-  - name: rj_smtr_financeiro
-    description: >
-      Financeiro em produção. A receita da quinzena lê a bilhetagem já
-      materializada, sem rebuildar o modelo no flow de remuneração.
-    database: rj-smtr
-    schema: financeiro
-    tables:
-      - name: bilhetagem_consorcio_operador_dia
-
   - name: rj_smtr_projeto_subsidio_sppo
     description: >
       Viagem completa de produção. Em dev e hmg, a véspera da bilhetagem

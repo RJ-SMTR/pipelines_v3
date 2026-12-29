@@ -149,6 +149,7 @@ models:
             combination_of_columns:
               - data
               - id_viagem
+              - datetime_processamento
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
@@ -157,6 +158,11 @@ models:
               name: not_null__data__viagem_valida_temperatura
               config:
                 description: "Todos os valores da coluna `data` não nulos"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__viagem_valida_temperatura
       - name: id_viagem
         description: "{{ doc('id_viagem') }}"
         tests:
@@ -212,6 +218,7 @@ models:
             combination_of_columns:
               - data
               - id_viagem
+              - datetime_processamento
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
@@ -220,6 +227,11 @@ models:
               name: not_null__data__viagem_valida_bilhetagem
               config:
                 description: "Todos os valores da coluna `data` não nulos"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__viagem_valida_bilhetagem
       - name: id_viagem
         description: "{{ doc('id_viagem') }}"
         tests:
@@ -291,6 +303,7 @@ models:
             combination_of_columns:
               - data
               - id_viagem
+              - datetime_processamento
     columns:
       - name: id_apuracao
         description: "Identificador único da apuração — data|lote|id_veiculo|datetime da execução"
@@ -301,6 +314,11 @@ models:
               name: not_null__data__viagem_valida_classificada
               config:
                 description: "Todos os valores da coluna `data` não nulos"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__viagem_valida_classificada
       - name: id_viagem
         description: "{{ doc('id_viagem') }}"
         tests:
@@ -411,11 +429,17 @@ models:
           arguments:
             combination_of_columns:
               - id_viagem
+              - datetime_processamento
     columns:
       - name: id_apuracao
         description: "Identificador único da apuração — data|lote|id_veiculo|datetime da execução"
       - name: id_viagem
         description: "{{ doc('id_viagem') }}"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__viagem_apurada
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
       - name: datetime_partida
@@ -497,9 +521,15 @@ models:
             combination_of_columns:
               - data
               - lote
+              - datetime_processamento
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__sumario_lote_dia
       - name: lote
         description: "Identificador do lote do contrato"
       - name: lote_frota_estimada
@@ -556,9 +586,15 @@ models:
               - servico
               - sentido
               - faixa_horaria_inicio
+              - datetime_processamento
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__sumario_servico_sentido_faixa
       - name: tipo_dia
         description: "Dia da semana"
       - name: lote
@@ -633,9 +669,15 @@ models:
               - lote
               - servico
               - sentido
+              - datetime_processamento
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__sumario_servico_sentido_dia
       - name: tipo_dia
         description: "Dia da semana"
       - name: lote
@@ -675,9 +717,15 @@ models:
               - data_inicio_quinzena
               - lote
               - consorcio
+              - datetime_processamento
     columns:
       - name: data_inicio_quinzena
         description: "Data inicial da quinzena [partição]"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
+        tests:
+          - not_null:
+              name: not_null__datetime_processamento__sumario_consorcio_quinzena
       - name: data_fim_quinzena
         description: "Data final da quinzena"
       - name: lote
@@ -798,6 +846,8 @@ models:
         description: "{{ doc('datetime_chegada') }}"
       - name: datetime_ultima_atualizacao
         description: "{{ doc('datetime_ultima_atualizacao') }}"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
 
   - name: view_monitoramento_viagem_regularidade_temperatura
     description: >
@@ -826,3 +876,5 @@ models:
         description: "{{ doc('indicadores_viagem') }}"
       - name: datetime_ultima_atualizacao
         description: "{{ doc('datetime_ultima_atualizacao') }}"
+      - name: datetime_processamento
+        description: "Data e hora de processamento da versão. Versão vigente: maior `datetime_processamento` de cada partição"
