@@ -25,6 +25,7 @@ VIAGEM_VALIDACAO_TEST = DBTTest(
         "check_viagem_completa__viagens_remuneradas teto_viagens__viagens_remuneradas"
         " test_consistencia_calendario__viagem_validacao"
         " dbt_utils__relationships_where__data_id_viagem__viagem_valida"
+        " particao_atualizada__aux_viagem_temperatura"
     ),
     delay_days_start=6,
     truncate_date=True,

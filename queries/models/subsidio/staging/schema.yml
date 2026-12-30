@@ -12,6 +12,16 @@ models:
             combination_of_columns:
               - data
               - id_viagem
+      - particao_atualizada:
+          name: particao_atualizada__aux_viagem_temperatura
+          arguments:
+            model_relation: ref("aux_viagem_temperatura")
+            origem_relation: ref("viagem_valida")
+            lookback_days: "{{ var('temperatura_lookback_days') }}"
+          config:
+            description: "Cada partição tem gravação posterior à da mesma partição em `viagem_valida`."
+            where: "1=1"
+            severity: warn
     columns:
       - name: data
         description: "{{ doc('data_viagem') }} [partição]"

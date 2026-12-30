@@ -23,7 +23,7 @@ MONITORAMENTO_TEMPERATURA_TEST = DBTTest(
     ),
     # Cobre as partições de `viagem_valida` regravadas depois da materialização da auxiliar,
     # sem ampliar a janela dos demais testes do pós-teste (PR #1007).
-    additional_vars={"cobertura_temperatura_lookback_days": 6},
+    additional_vars={"temperatura_lookback_days": 6},
     truncate_date=True,
 )
 

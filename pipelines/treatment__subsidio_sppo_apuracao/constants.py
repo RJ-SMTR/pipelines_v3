@@ -33,6 +33,7 @@ PRE_TEST_V25_SELECT = (
     "veiculo_dia tecnologia_servico servico_planejado_faixa_horaria transacao transacao_riocard"
     " gps_validador test_completude__temperatura test_jae_captura_subsidio viagem_valida"
     " dbt_utils__relationships_where__data_id_viagem__viagem_valida"
+    " particao_atualizada__aux_viagem_temperatura"
     " test_consistencia_planejamento_feed test_consistencia_calendario_manual"
     " test_consistencia_calendario__viagem_validacao"
     " test_envio_atrasado__viagem_informada test_resultado_testes_diarios__gps_onibus"

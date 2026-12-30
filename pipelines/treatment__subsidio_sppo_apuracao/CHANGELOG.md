@@ -5,6 +5,7 @@
 ### Adicionado
 
 - Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Inclui `particao_atualizada__aux_viagem_temperatura` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ### Alterado
 
