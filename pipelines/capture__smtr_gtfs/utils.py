@@ -57,13 +57,23 @@ def normalizar_horario(horario: str) -> str:
         return horario.split(" ")[1] if " " in horario else horario
 
 
-def check_os_columns(data: pd.DataFrame, expected_columns: set[str], table_id: str) -> None:
+def check_os_columns(
+    data: pd.DataFrame, expected_columns: set[str], table_id: str, sheet_name: str
+) -> None:
     """Valida se as colunas lidas da OS são conhecidas e não estão duplicadas."""
     columns = set(data.columns)
-    print(f"Colunas ausentes em {table_id}: {expected_columns - columns}")
-    if not columns.issubset(expected_columns) or len(columns) != len(data.columns):
-        print(f"Colunas inesperadas em {table_id}: {columns - expected_columns}")
-        raise ValueError(f"Colunas faltantes ou duplicadas em {table_id}")
+    missing = expected_columns - columns
+    unexpected = columns - expected_columns
+    duplicated = set(data.columns[data.columns.duplicated()])
+    print(f"Colunas ausentes em {table_id} ({sheet_name}): {missing}")
+    if unexpected or duplicated:
+        print(f"Colunas inesperadas em {table_id} ({sheet_name}): {unexpected}")
+        print(f"Colunas duplicadas em {table_id} ({sheet_name}): {duplicated}")
+        raise ValueError(
+            f"Colunas inválidas em {table_id}, aba '{sheet_name}': "
+            f"{len(missing)} ausentes, {len(unexpected)} inesperadas e "
+            f"{len(duplicated)} duplicadas. Consulte o log da task para a lista completa."
+        )
 
 
 def get_os_sheets(excel_file: pd.ExcelFile, anexo: str) -> list[str]:
@@ -107,6 +117,7 @@ def processa_ordem_servico(excel_file: pd.ExcelFile) -> pd.DataFrame:
         ) + quadro["servico"].str.extract(r"([0-9]+)", expand=False).fillna("")
         quadro["tipo_os"] = tipo_os
         quadro = quadro[list(columns_in_values)]
+        check_os_columns(quadro, columns_in_values, "ordem_servico", sheet_name)
         quadro = quadro.replace("—", 0)
         quadro = quadro.reindex(columns=list(columns_in_values))
 
@@ -133,9 +144,7 @@ def processa_ordem_servico(excel_file: pd.ExcelFile) -> pd.DataFrame:
 
         sheets_data.append(quadro)
 
-    quadro_geral = pd.concat(sheets_data, ignore_index=True)
-    check_os_columns(quadro_geral, columns_in_values, "ordem_servico")
-    return quadro_geral
+    return pd.concat(sheets_data, ignore_index=True)
 
 
 def processa_ordem_servico_trajeto_alternativo(
@@ -147,6 +156,7 @@ def processa_ordem_servico_trajeto_alternativo(
         columns = constants.TRAJETO_ALTERNATIVO_COLUMNS
     else:
         columns = constants.TRAJETO_ALTERNATIVO_SENTIDO_COLUMNS
+    expected_columns = set(columns.values())
     sheets_data = []
 
     for sheet_name in sheets:
@@ -156,11 +166,10 @@ def processa_ordem_servico_trajeto_alternativo(
         df = pd.read_excel(excel_file, sheet_name=sheet_name, dtype=object)
         df = df.rename(columns=columns)
         df["tipo_os"] = tipo_os
+        check_os_columns(df, expected_columns, table_id, sheet_name)
         sheets_data.append(df)
 
-    ordem_servico_trajeto_alternativo = pd.concat(sheets_data, ignore_index=True)
-    check_os_columns(ordem_servico_trajeto_alternativo, set(columns.values()), table_id)
-    return ordem_servico_trajeto_alternativo
+    return pd.concat(sheets_data, ignore_index=True)
 
 
 def get_faixa_horaria_metrica(metrica: str, data_versao_gtfs: str) -> str:
@@ -212,10 +221,13 @@ def get_faixa_horaria_columns(data_versao_gtfs: str) -> dict[str, str]:
 
 
 def processa_aba_faixa_horaria(
-    df: pd.DataFrame, columns: dict[str, str], tipo_os: str
+    df: pd.DataFrame, columns: dict[str, str], tipo_os: str, table_id: str, sheet_name: str
 ) -> pd.DataFrame:
     """Renomeia e converte as colunas de uma aba de faixa horária."""
     df = df.rename(columns=normalize_os_column).rename(columns=columns)
+    df["tipo_os"] = tipo_os
+    expected_columns = set(columns.values())
+    check_os_columns(df, expected_columns, table_id, sheet_name)
 
     for col in df.columns:
         if "quilometragem" in col or "viagens" in col or "partidas" in col:
@@ -227,9 +239,7 @@ def processa_aba_faixa_horaria(
         if "horario" in col:
             df[col] = df[col].astype(str).apply(normalizar_horario)
 
-    df["tipo_os"] = tipo_os
-
-    missing_columns = set(columns.values()) - set(df.columns)
+    missing_columns = expected_columns - set(df.columns)
     for coluna in missing_columns:
         if "ponto_facultativo" in coluna:
             df[coluna] = 0
@@ -250,11 +260,9 @@ def processa_ordem_servico_faixa_horaria(
         print(f"########## {sheet_name} ##########")
         tipo_os = get_tipo_os(sheet_name)
         df = pd.read_excel(excel_file, sheet_name=sheet_name, dtype=object)
-        sheets_data.append(processa_aba_faixa_horaria(df, columns, tipo_os))
+        sheets_data.append(processa_aba_faixa_horaria(df, columns, tipo_os, table_id, sheet_name))
 
-    ordem_servico_faixa_horaria = pd.concat(sheets_data, ignore_index=True)
-    check_os_columns(ordem_servico_faixa_horaria, set(columns.values()), table_id)
-    return ordem_servico_faixa_horaria
+    return pd.concat(sheets_data, ignore_index=True)
 
 
 def redis_state_key(dataset_id: str, state_name: str, mode: str) -> str:
