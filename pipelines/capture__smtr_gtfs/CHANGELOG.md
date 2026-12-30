@@ -1,5 +1,19 @@
 # Changelog - capture__smtr_gtfs
 
+## [1.0.5] - 2026-12-30
+
+### Adicionado
+
+- Notifica falhas do flow de captura no canal do GTFS no Discord, reutilizando o `handler_notify_failure` (https://github.com/RJ-SMTR/pipelines_v3/pull/1032)
+
+### Alterado
+
+- Valida as colunas por aba de trajetos alternativos e faixa horária da OS antes da concatenação e identifica a aba e as colunas ausentes, inesperadas ou duplicadas no log da task (https://github.com/RJ-SMTR/pipelines_v3/pull/1032)
+
+### Corrigido
+
+- Garante que o `handler_notify_failure` obtenha a exceção de forma síncrona para exibir o erro nas notificações de flows assíncronos no Discord (https://github.com/RJ-SMTR/pipelines_v3/pull/1032)
+
 ## [1.0.4] - 2026-12-02
 
 ### Adicionado
