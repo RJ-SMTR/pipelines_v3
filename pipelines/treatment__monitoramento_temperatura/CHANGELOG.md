@@ -6,10 +6,6 @@
 
 - Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pós-teste do flow (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
-### Alterado
-
-- Aplica `delay_days_start=6` ao pós-teste (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
-
 ## [1.0.3] - 2026-10-26
 
 ### Adicionado

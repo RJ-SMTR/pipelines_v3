@@ -43,9 +43,6 @@ PRE_TEST_COMMON_EXCLUDE = (
     " sincronizacao_tabelas__transacao_gratuidade_estudante_municipal"
     " tag:freshness"
 )
-# `viagem_planejada` termina em 31/07/2026. Cada janela mantém uma única checagem de
-# quilometragem e de tecnologia: as variantes do outro modelo entram por seleção
-# indireta e são excluídas de cada pré-teste.
 PRE_TEST_V14_EXCLUDE = (
     PRE_TEST_COMMON_EXCLUDE
     + " check_km_planejada__servico_planejado_faixa_horaria"
