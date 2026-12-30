@@ -86,10 +86,38 @@ with
     ),
     -- Viagens com quantidades de transações
     viagem_transacao as (
-        select *
+        select
+            data,
+            servico,
+            sentido,
+            id_viagem,
+            tipo_viagem,
+            tecnologia_apurada,
+            tecnologia_remunerada,
+            datetime_partida,
+            distancia_planejada
         from {{ ref("viagem_transacao") }}
         -- from `rj-smtr.subsidio.viagem_transacao`
-        where {{ incremental_filter }}
+        where
+            {{ incremental_filter }}
+            and data < date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
+
+        union all by name
+
+        select
+            data,
+            servico,
+            sentido,
+            id_viagem,
+            tipo_viagem,
+            tecnologia_apurada,
+            tecnologia_remunerada,
+            datetime_partida,
+            distancia_planejada
+        from {{ ref("viagem_valida_classificada_sppo") }}
+        where
+            {{ incremental_filter }}
+            and data >= date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
     ),
     -- Apuração de km realizado e Percentual de Operação por Faixa Horária (POF)
     servico_faixa_km_apuracao as (

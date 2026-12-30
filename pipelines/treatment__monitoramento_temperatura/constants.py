@@ -13,7 +13,12 @@ from pipelines.treatment__viagem_validacao import constants as viagem_validacao_
 
 MONITORAMENTO_TEMPERATURA_TEST = DBTTest(
     test_select="temperatura_inmet temperatura_alertario aux_viagem_temperatura aux_veiculo_falha_ar_condicionado veiculo_regularidade_temperatura_dia temperatura",
-    exclude="test_check_regularidade_temperatura__viagem_regularidade_temperatura test_consistencia_indicadores_temperatura__viagem_regularidade_temperatura",
+    exclude=(
+        "test_check_regularidade_temperatura__viagem_regularidade_temperatura"
+        " test_consistencia_indicadores_temperatura__viagem_regularidade_temperatura"
+        " test_check_regularidade_temperatura__viagem_valida_temperatura_sppo"
+        " test_consistencia_indicadores_temperatura__viagem_valida_temperatura_sppo"
+    ),
     truncate_date=True,
 )
 

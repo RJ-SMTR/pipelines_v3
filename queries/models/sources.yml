@@ -617,6 +617,24 @@ sources:
     tables:
       - name: transacao
 
+  - name: rj_smtr_projeto_subsidio_sppo
+    description: >
+      Viagem completa de produção. Em dev e hmg, a véspera da bilhetagem
+      SPPO anterior a 01/08/2026 lê esta tabela já materializada.
+    database: rj-smtr
+    schema: projeto_subsidio_sppo
+    tables:
+      - name: viagem_completa
+
+  - name: rj_smtr_monitoramento
+    description: >
+      Viagem válida de produção. Em dev e hmg, a véspera da bilhetagem
+      SPPO a partir de 01/08/2026 lê esta tabela já materializada.
+    database: rj-smtr
+    schema: monitoramento
+    tables:
+      - name: viagem_valida
+
   - name: mit_ipea_project_sandbox
     database: rj-smtr-sandbox
     schema: mit_ipea_project

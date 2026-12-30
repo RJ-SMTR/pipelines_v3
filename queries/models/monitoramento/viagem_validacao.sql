@@ -95,6 +95,29 @@
 {% endif %}
 
 with
+    /* Km percorrida por GPS. Segmento desconsiderado conta mesmo sem GPS */
+    km_gps as (
+        select
+            data,
+            id_viagem,
+            /* round: a soma de float varia entre execuções e mudaria o sha sem mudança real */
+            round(
+                sum(
+                    if(
+                        quantidade_gps > 0 or indicador_segmento_desconsiderado,
+                        comprimento_segmento,
+                        0
+                    )
+                )
+                / 1000,
+                5
+            ) as km_percorrida_gps
+        from {{ ref("gps_segmento_viagem") }}
+        {% if is_incremental() or var("tipo_materializacao") == "monitoramento" %}
+            where {{ incremental_filter }}
+        {% endif %}
+        group by data, id_viagem
+    ),
     /*
     Agregação para cálculo da quantidade de segmentos verificados, válidos e tolerados por viagem
     */
@@ -138,7 +161,8 @@ with
             any_value(gsv.datetime_processamento) as datetime_processamento,
             any_value(gsv.datetime_captura_viagem) as datetime_captura_viagem,
             any_value(gsv.fonte_gps) as fonte_gps,
-            any_value(gsv.fonte_viagem) as fonte_viagem
+            any_value(gsv.fonte_viagem) as fonte_viagem,
+            any_value(gsv.tipo_execucao_viagem) as tipo_execucao_viagem
         from {{ ref("gps_segmento_viagem") }} as gsv
         where
             (
@@ -210,8 +234,11 @@ with
             feed_start_date,
             datetime_processamento,
             datetime_captura_viagem,
-            fonte_viagem
+            fonte_viagem,
+            tipo_execucao_viagem,
+            k.km_percorrida_gps
         from contagem as c
+        left join km_gps as k using (data, id_viagem)
     ),
     /*
     Filtra apenas viagens com todos os campos obrigatórios preenchidos
@@ -552,6 +579,8 @@ with
             vm.indicador_sem_alteracao_retroativa,
             vm.indicador_processamento_apos_chegada,
             vm.indicador_prazo_envio,
+            vm.tipo_execucao_viagem,
+            vm.km_percorrida_gps,
             (
                 vm.indicador_campos_obrigatorios
                 and vm.indicador_chegada_posterior_partida
@@ -765,6 +794,8 @@ with
             indicador_sem_alteracao_retroativa,
             indicador_processamento_apos_chegada,
             indicador_prazo_envio,
+            tipo_execucao_viagem,
+            km_percorrida_gps,
             indicador_viagem_valida,
             feed_start_date
         {% if var("tipo_materializacao") == "monitoramento" %}

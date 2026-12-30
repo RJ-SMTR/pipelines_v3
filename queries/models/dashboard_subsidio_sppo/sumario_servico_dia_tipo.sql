@@ -33,6 +33,19 @@ with
             {{ ref("viagem_transacao") }}
         where
             data >= date("{{ var('DATA_SUBSIDIO_V2_INICIO') }}")
+            and data < date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
+            {% if is_incremental() %}
+                and data between date("{{ var('start_date') }}") and date(
+                    "{{ var('end_date') }}"
+                )
+            {% endif %}
+
+        union all by name
+
+        select data, servico, id_veiculo, id_viagem, tipo_viagem, distancia_planejada
+        from {{ ref("viagem_valida_classificada_sppo") }}
+        where
+            data >= date("{{ var('DATA_SUBSIDIO_V27_INICIO') }}")
             {% if is_incremental() %}
                 and data between date("{{ var('start_date') }}") and date(
                     "{{ var('end_date') }}"
