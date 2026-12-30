@@ -3,7 +3,8 @@
 Flow de verificação de freshness de modelos via testes do Elementary
 
 Executa os testes de freshness do Elementary (tag `elementary`) e notifica Discord
-caso haja modelos com anomalia de atualização.
+caso haja modelos com anomalia de atualização. O flow falha, após a notificação, se algum
+teste terminar com erro de execução.
 
 Schedule: Horário (cron: "0 * * * *")
 """

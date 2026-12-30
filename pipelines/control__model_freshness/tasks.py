@@ -7,7 +7,11 @@ from prefect import task
 from prefect.cache_policies import NO_CACHE
 
 from pipelines.common import constants as common_constants
-from pipelines.common.treatment.default_treatment.utils import extract_relation_from_query
+from pipelines.common.treatment.default_treatment.utils import (
+    DBTTestFailedError,
+    extract_relation_from_query,
+    get_dbt_test_table_name,
+)
 from pipelines.common.utils.discord import format_send_discord_message
 from pipelines.common.utils.secret import get_env_secret
 
@@ -26,15 +30,37 @@ def parse_model_freshness_output(test_results: list[dict]) -> tuple[bool, Option
             - Dicionário {test_name: {"result": ..., ...}} contendo apenas falhas.
     """
     failed = {
-        result["test"]: result for result in test_results if result["result"] in ("FAIL", "WARN")
+        result["test"]: result
+        for result in test_results
+        if result["result"] in ("FAIL", "WARN", "ERROR")
     }
     return len(failed) > 0, failed
+
+
+def get_test_relation(test_name: str, query: Optional[str]) -> str:
+    """
+    Identifica a tabela testada pela query compilada ou, sem ela, pelo nome do teste.
+
+    Args:
+        test_name (str): Nome do teste no dbt.
+        query (Optional[str]): Query compilada do teste.
+
+    Returns:
+        str: Nome da tabela.
+    """
+    relation = extract_relation_from_query(query)
+    if relation is not None:
+        return relation
+    return get_dbt_test_table_name(test_name)
 
 
 @task(cache_policy=NO_CACHE, name="Notify Discord - Model Freshness")
 def model_freshness_notify_discord(failed_results: dict, test_select: str):
     """
-    Envia notificação ao Discord listando tabelas desatualizadas.
+    Notifica no Discord as tabelas desatualizadas e os testes com erro de execução.
+
+    Após o envio, lança erro se algum teste terminou com ERROR, pois a atualização da tabela
+    não foi verificada.
 
     Args:
         failed_results (dict): Resultados retornados por `parse_model_freshness_output`.
@@ -44,19 +70,24 @@ def model_freshness_notify_discord(failed_results: dict, test_select: str):
     mention_id = common_constants.OWNERS_DISCORD_MENTIONS["dados_smtr"]["user_id"]
     mentions_tag = f" - <@&{mention_id}>\n"
     tag_label = ", ".join(selector.removeprefix("tag:") for selector in test_select.split())
-    formatted_messages = [f":warning: **Tabelas desatualizadas** [`{tag_label}`]{mentions_tag}"]
 
-    for test_name, info in failed_results.items():
-        relation = extract_relation_from_query(info.get("query"))
-        if relation is None:
-            parts = test_name.split("__")
-            if len(parts) >= 3:  # noqa: PLR2004
-                relation = parts[2]
-            elif len(parts) == 2:  # noqa: PLR2004
-                relation = parts[1]
-            else:
-                relation = test_name
+    errors = [name for name, info in failed_results.items() if info["result"] == "ERROR"]
+    outdated = [name for name in failed_results if name not in errors]
 
-        formatted_messages.append(f" - `{relation}`\n")
+    formatted_messages = []
+    for title, test_names in (
+        (":warning: **Tabelas desatualizadas**", outdated),
+        (":x: **Testes com erro de execução**", errors),
+    ):
+        if not test_names:
+            continue
+        formatted_messages.append(f"{title} [`{tag_label}`]{mentions_tag}")
+        formatted_messages.extend(
+            f" - `{get_test_relation(name, failed_results[name].get('query'))}`\n"
+            for name in test_names
+        )
 
     format_send_discord_message(formatted_messages=formatted_messages, webhook_url=webhook_url)
+
+    if errors:
+        raise DBTTestFailedError(f"Testes com erro de execução: {', '.join(errors)}")
