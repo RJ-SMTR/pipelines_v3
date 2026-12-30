@@ -9,11 +9,16 @@ from pipelines.common.capture.default_capture.flow import (
     create_capture_flows_default_tasks,
 )
 from pipelines.common.tasks import run_subflow
-from pipelines.common.utils.prefect import flow, rename_flow_run
+from pipelines.common.utils.prefect import flow, handler_notify_failure, rename_flow_run
 from pipelines.treatment__gtfs.flow import treatment__gtfs
 
 
-@flow(log_prints=True, flow_run_name=rename_flow_run, timeout_seconds=7200)
+@flow(
+    log_prints=True,
+    flow_run_name=rename_flow_run,
+    timeout_seconds=7200,
+    on_failure=[handler_notify_failure(webhook="gtfs")],
+)
 async def capture__smtr_gtfs(
     env: Optional[str] = None,
     upload_from_gcs: bool = False,  # noqa: ARG001
