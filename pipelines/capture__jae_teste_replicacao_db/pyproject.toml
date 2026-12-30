@@ -1,0 +1,4 @@
+[project]
+name = "capture__jae_teste_replicacao_db"
+version = "0.1.0"
+description = "Pipeline jae_teste_replicacao_db da secretaria rj-smtr"
