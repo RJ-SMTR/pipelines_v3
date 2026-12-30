@@ -1,0 +1,43 @@
+name: Python Unit Tests
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "**.py"
+      - "pyproject.toml"
+      - "pipelines/*/pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/python-unit-tests.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-unit-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Run Python unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.3"
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install project dependencies
+        run: uv sync --locked
+
+      - name: Run unit tests
+        run: uv run --no-sync pytest --cov --cov-report=term
