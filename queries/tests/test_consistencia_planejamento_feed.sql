@@ -176,4 +176,6 @@ where
             feed_start_date in ('2026-12-24', '2026-12-26') and tipo_os in ('Atípico'),
             true
         )
+        /* Feed do Réveillon (vigente em 31/12/2026 e 01/01/2027): tolera divergências de partidas e km, pois servico_planejado_faixa_horaria prioriza os valores da OS */
+        and feed_start_date != '2026-12-31'
     )
