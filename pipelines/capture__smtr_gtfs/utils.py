@@ -58,19 +58,20 @@ def normalizar_horario(horario: str) -> str:
 
 
 def check_os_columns(
-    data: pd.DataFrame, expected_columns: set[str], table_id: str, sheet_name: str
+    data: pd.DataFrame, expected_columns: set[str], table_id: str, sheet_name: str | None = None
 ) -> None:
     """Valida se as colunas lidas da OS são conhecidas e não estão duplicadas."""
     columns = set(data.columns)
     missing = expected_columns - columns
     unexpected = columns - expected_columns
     duplicated = set(data.columns[data.columns.duplicated()])
-    print(f"Colunas ausentes em {table_id} ({sheet_name}): {missing}")
+    location = f"{table_id}, aba '{sheet_name}'" if sheet_name is not None else table_id
+    print(f"Colunas ausentes em {location}: {missing}")
     if unexpected or duplicated:
-        print(f"Colunas inesperadas em {table_id} ({sheet_name}): {unexpected}")
-        print(f"Colunas duplicadas em {table_id} ({sheet_name}): {duplicated}")
+        print(f"Colunas inesperadas em {location}: {unexpected}")
+        print(f"Colunas duplicadas em {location}: {duplicated}")
         raise ValueError(
-            f"Colunas inválidas em {table_id}, aba '{sheet_name}': "
+            f"Colunas inválidas em {location}: "
             f"{len(missing)} ausentes, {len(unexpected)} inesperadas e "
             f"{len(duplicated)} duplicadas. Consulte o log da task para a lista completa."
         )
@@ -117,7 +118,6 @@ def processa_ordem_servico(excel_file: pd.ExcelFile) -> pd.DataFrame:
         ) + quadro["servico"].str.extract(r"([0-9]+)", expand=False).fillna("")
         quadro["tipo_os"] = tipo_os
         quadro = quadro[list(columns_in_values)]
-        check_os_columns(quadro, columns_in_values, "ordem_servico", sheet_name)
         quadro = quadro.replace("—", 0)
         quadro = quadro.reindex(columns=list(columns_in_values))
 
@@ -144,7 +144,9 @@ def processa_ordem_servico(excel_file: pd.ExcelFile) -> pd.DataFrame:
 
         sheets_data.append(quadro)
 
-    return pd.concat(sheets_data, ignore_index=True)
+    quadro_geral = pd.concat(sheets_data, ignore_index=True)
+    check_os_columns(quadro_geral, columns_in_values, "ordem_servico")
+    return quadro_geral
 
 
 def processa_ordem_servico_trajeto_alternativo(
