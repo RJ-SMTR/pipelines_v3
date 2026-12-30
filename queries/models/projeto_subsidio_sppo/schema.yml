@@ -65,7 +65,7 @@ models:
           name: test_tecnologia_servico_planejado__viagem_planejada
           config:
             description: "Todos os serviços planejados possuem tecnologia permitida."
-            where: "data BETWEEN greatest(date('{date_range_start}'), date('{DATA_SUBSIDIO_V16_INICIO}')) and date('{date_range_end}')"
+            where: "data BETWEEN greatest(date('{date_range_start}'), date('{DATA_SUBSIDIO_V16_INICIO}')) and least(date('{date_range_end}'), date_sub(date('{DATA_SUBSIDIO_V25_INICIO}'), interval 1 day))"
     columns:
       - name: data
         description: "{{ doc('data') }}"

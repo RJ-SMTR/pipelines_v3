@@ -1,5 +1,16 @@
 # Changelog - treatment__subsidio_sppo_apuracao
 
+## [1.0.15] - 2026-12-28
+
+### Adicionado
+
+- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+- Inclui `particao_atualizada__aux_viagem_temperatura` no pré-teste da apuração V25 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
+### Alterado
+
+- Exclui de cada pré-teste as variantes de `check_km_planejada` e `test_tecnologia_servico_planejado` do outro modelo de planejamento (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
 ## [1.0.14] - 2026-12-18
 
 ### Adicionado

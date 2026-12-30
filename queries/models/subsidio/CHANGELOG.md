@@ -1,5 +1,11 @@
 # Changelog - subsidio
 
+## [2.3.11] - 2026-12-30
+
+### Adicionado
+
+- Adiciona o teste `particao_atualizada__aux_viagem_temperatura`, que alerta quando a partição de `aux_viagem_temperatura` é mais antiga que a mesma partição de `viagem_valida` (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
 ## [2.3.10] - 2026-10-28
 
 ### Alterado

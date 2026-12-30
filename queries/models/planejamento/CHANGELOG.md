@@ -1,6 +1,10 @@
 # Changelog - planejamento
 
-## [1.12.10] - 2026-12-30
+## [1.12.10] - 2026-12-28
+
+### Adicionado
+
+- Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, com severidade `warn`, para serviço SPPO planejado sem cadastro de tecnologia vigente a partir de 01/08/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
 ### Alterado
 

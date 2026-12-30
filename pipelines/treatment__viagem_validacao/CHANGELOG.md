@@ -1,5 +1,11 @@
 # Changelog - treatment__viagem_validacao
 
+## [1.0.11] - 2026-12-28
+
+### Alterado
+
+- Exclui do pós-teste do flow o `dbt_utils__relationships_where__data_id_viagem__viagem_valida` e o `particao_atualizada__aux_viagem_temperatura` (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
 ## [1.0.10] - 2026-12-21
 
 ### Adicionado

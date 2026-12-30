@@ -1,5 +1,15 @@
 # Changelog - treatment__monitoramento_temperatura
 
+## [1.0.4] - 2026-12-29
+
+### Adicionado
+
+- Inclui `dbt_utils__relationships_where__data_id_viagem__viagem_valida` no pós-teste do flow (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
+### Alterado
+
+- Recua em 6 dias o início da janela dos testes de cobertura e de frescor, via `temperatura_lookback_days`, sem ampliar a janela dos demais testes do pós-teste (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
+
 ## [1.0.3] - 2026-10-26
 
 ### Adicionado
