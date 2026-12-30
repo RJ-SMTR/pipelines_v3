@@ -1,6 +1,16 @@
+version: 2
+
 models:
   - name: aux_transacao_erro_completa
-    description: "Tabela com os erros de processamento de transações da Jaé"
+    description: >
+      Tabela auxiliar que consolida e enriquece os registros de erros e rejeições de
+      processamento de transações da Jaé com dados cadastrais de consórcio, operadora, modo, serviço
+      e produto. Uma linha por transação com erro, identificada por id_transacao_recebida.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
     columns:
       - name: data
         description: "{{ doc('data_transacao') }}. Se não houver, a data de inclusão do erro na tabela é utilizada [partição]"
@@ -49,6 +59,9 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/388050497607535163/policyTags/3935188996031375059'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_documento_operadora
         description: "{{ doc('tipo_documento_operadora') }}"
         data_type: string
@@ -75,16 +88,25 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: saldo_cartao
         description: "{{ doc('saldo_cartao') }}"
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: id_tipo_pagamento
         description: "Identificador do tipo pagamento na tabela bilhetagem.dicionario"
         data_type: string
@@ -108,6 +130,9 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: indicador_emv
         description: "Indica se a transação é EMV"
         data_type: bool
@@ -131,9 +156,52 @@ models:
         data_type: string
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: versao
         description: "{{ doc('versao') }}"
       - name: datetime_ultima_atualizacao
         description: "{{ doc('datetime_ultima_atualizacao') }}"
       - name: id_execucao_dbt
         description: "{{ doc('id_execucao_dbt') }}"
+
+  - name: staging_conta
+    description: >
+      View de staging que extrai e padroniza as informações de contas e saldos de usuários
+      e operadores capturados a partir dos lançamentos da Jaé. Uma linha por lançamento em conta,
+      identificada por id_lancamento.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_fiscalizacao
+    description: >
+      View de staging que padroniza os registros brutos de fiscalizações operacionais de
+      passageiros e cartões no sistema de bilhetagem digital Jaé. Uma linha por registro de
+      fiscalização, identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_lancamento
+    description: >
+      View de staging que padroniza os lançamentos contábeis e financeiros brutos de créditos,
+      débitos e movimentações financeiras do sistema Jaé. Uma linha por lançamento financeiro,
+      identificada por id_lancamento.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_transacao_erro
+    description: >
+      View de staging que padroniza os registros brutos de transações com falhas de processamento,
+      erros de validação ou inconsistências rejeitadas pelo sistema Jaé. Uma linha por transação com erro,
+      identificada por id_transacao_recebida.
+
+    config:
+      tags:
+        - "PII.NonSensitive"

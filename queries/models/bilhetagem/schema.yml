@@ -1,6 +1,22 @@
 models:
   - name: transacao
-    description: "Tabela com informações da Jaé sobre as transações realizadas no sistema de transporte municipal"
+    description: >
+      Tabela incremental contendo registros de transações e validações de bilhetagem eletrônica do sistema Jaé
+      no transporte público municipal do Rio de Janeiro.
+      Cada linha representa uma transação individual efetuada por um usuário/cartão em um validador de veículo ou estação.
+      Contém dados temporais históricos particionados por data, com identificador único id_transacao.
+      Construída a partir da camada staging de transações da Jaé (staging_transacao), integrada com ordens de pagamento,
+      retificações, dados de integração tarifária, informações de cadastro de clientes e gratuidades.
+      Aplica regras de desduplicação, classificação de produto, modo de transporte, tipo de transação e apuração de repasse financeiro.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
+        tier: "Tier.Tier1"
     columns:
       - name: data
         description: "{{ doc('data_transacao') }} [partição]"
@@ -69,8 +85,13 @@ models:
                 where: data in ({partitions}) and ('{{ var('tipo_teste','') }}' <> 'subsidio' or modo = 'Ônibus')
       - name: documento_operadora
         description: "{{ doc('documento_operadora') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/388050497607535163/policyTags/3935188996031375059"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: tipo_documento_operadora
         description: "{{ doc('tipo_documento_operadora') }}"
       - name: id_servico_jae
@@ -114,18 +135,33 @@ models:
         data_type: string
       - name: id_cliente
         description: "{{ doc('id_cliente') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: hash_cliente
         description: "Hash identificador do cliente [protegido]"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/3266350367297582691"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: bytes
       - name: documento_cliente
         description: "{{ doc('documento_cliente') }} que efetuou a transação [protegido]"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/7422638426341085036"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: tipo_documento_cliente
         description: "{{ doc('tipo_documento_cliente') }} que efetuou a transação"
@@ -221,13 +257,23 @@ models:
                 where: data in ({partitions}) and ('{{ var('tipo_teste','') }}' <> 'subsidio' or modo = 'Ônibus')
       - name: hash_cartao
         description: "{{ doc('hash_cartao') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: saldo_cartao
         description: "{{ doc('saldo_cartao') }}"
+        tags:
+          - "PII.NonSensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
       - name: cadastro_cliente
         description: "{{ doc('cadastro_cliente') }}"
         data_type: string
@@ -249,8 +295,13 @@ models:
         description: "{{ doc('subtipo_usuario') }}"
       - name: subtipo_usuario_protegido
         description: "Subtipo do usuário que efetuou a transação com dados relacionados à saúde [ex.: Ensino Básico Municipal, DC] [protegido]"
+        tags:
+          - "PII.Sensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Sigiloso - Informação Pessoal Sensível (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: meio_pagamento
         description: "{{ doc('meio_pagamento') }}"
@@ -270,8 +321,13 @@ models:
         data_type: string
       - name: id_cre_escola
         description: "{{ doc('id_cre_escola') }} do cliente [protegido]"
+        tags:
+          - "PII.Sensitive"
         policy_tags:
           - "projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864"
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
       - name: datetime_ultima_atualizacao
         description: "{{ doc('datetime_ultima_atualizacao') }}"
@@ -280,7 +336,23 @@ models:
         description: "{{ doc('id_execucao_dbt') }}"
         data_type: string
   - name: integracao
-    description: "Tabela de integrações realizadas entre modos do sistema de transporte municipal, contendo os valores da repartição tarifária (quando houver). [Dados em fase de teste]"
+    description: >
+      Tabela contendo as pernas de viagens integradas entre modos e linhas do sistema de transporte público municipal.
+      Cada linha representa uma perna/etapa individual de uma integração realizada, vinculada ao identificador único da transação (id_transacao)
+      e ao identificador do conjunto da integração (id_integracao).
+      Contém dados temporais históricos particionados por data da transação.
+      Construída a partir dos dados de integração da Jaé, enriquecida com operadoras, consórcios,
+      serviços e ordens de rateio.
+      Aplica desduplicação e cálculo de partição tarifária entre as operadoras envolvidas (percentual, valor de rateio e compensação).
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
+        tier: "Tier.Tier1"
     tests:
       - dbt_utils.unique_combination_of_columns:
           name: dbt_utils__unique_combination_of_columns__integracao
@@ -389,7 +461,21 @@ models:
         description: "{{ doc('id_execucao_dbt') }}"
         data_type: string
   - name: transacao_riocard
-    description: "Tabela com as transações feitas com RioCard que foram registradas pelo validador da Jaé"
+    description: >
+      Tabela contendo registros de transações realizadas com cartões RioCard registradas nos validadores do sistema Jaé.
+      Cada linha representa uma transação individual com cartão RioCard efetuada em validador de veículo ou estação.
+      Contém dados temporais históricos particionados por data da transação, com identificador único id_transacao.
+      Construída a partir dos dados de bilhetagem da Jaé, enriquecida com informações de modo, consórcios, operadoras e serviços da Jaé.
+      Aplica desduplicação por id_transacao priorizando a captura mais recente.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
+        tier: "Tier.Tier1"
     columns:
       - name: data
         description: "{{ doc('data_transacao') }} [partição]"
@@ -489,7 +575,21 @@ models:
         description: "{{ doc('versao') }}"
 
   - name: transacao_valor_ordem
-    description: Tabela contendo o valor de cada transação em uma ordem de pagamento
+    description: >
+      Tabela contendo a apuração e consolidação do valor devido/rateado de cada transação dentro de uma ordem de pagamento.
+      Cada linha representa uma transação em uma determinada data de ordem de pagamento (data_ordem).
+      Contém dados temporais históricos particionados diariamente por data_ordem, com chave composta por data_ordem e id_transacao.
+      Construída a partir da união dos valores tarifários de transacao e compensações de integracao,
+      agrupados por ordem de pagamento e validados contra os totais das ordens de pagamento fechadas.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
+        tier: "Tier.Tier1"
     tests:
       - dbt_utils.unique_combination_of_columns:
           name: dbt_utils__unique_combination_of_columns__transacao_valor_ordem
@@ -576,7 +676,20 @@ models:
         data_type: datetime
 
   - name: passageiro_hora
-    description: "Tabela de contagem do número de passageiros por hora."
+    description: >
+      Tabela analítica agregada contendo a contagem volumétrica de passageiros e receita total transacionada por hora.
+      Cada linha representa a agregação horária por data, hora, modo, consórcio, serviço, sentido, cadastro de cliente, produto,
+      tipo de transação, tipo de usuário e meio de pagamento.
+      Contém dados históricos particionados por data.
+      Construída a partir da agregação dos dados das tabelas transacao e transacao_riocard.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier1"
     columns:
       - name: data
         description: "{{ doc('data_transacao') }} [partição]"
@@ -647,7 +760,21 @@ models:
       - name: versao
         description: "{{ doc('versao') }}"
   - name: passageiro_tile_hora
-    description: "Tabela de contagem do número de passageiros por hora dentro de um grid de geolocalização."
+    description: >
+      Tabela analítica agregada contendo a contagem volumétrica de passageiros por hora associada a um grid espacial H3.
+      Cada linha representa a agregação horária por data, hora, hexágono H3 (tile_id na resolução 9), modo, consórcio, serviço,
+      sentido, cadastro de cliente, produto, tipo de transação, tipo de usuário e meio de pagamento.
+      Contém dados históricos particionados por data.
+      Construída a partir do cruzamento espacial dos dados das tabelas transacao e transacao_riocard com o grid aux_h3_res9.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        domain: "bilhetagem_receita.transacao"
+        tier: "Tier.Tier1"
     columns:
       - name: data
         description: "{{ doc('data_transacao') }} [partição]"
@@ -714,7 +841,18 @@ models:
       - name: versao
         description: "Código de controle de versão do dado (SHA Github)"
   - name: dicionario_bilhetagem
-    description: "Dicionário dos dados de bilhetagem"
+    description: >
+      Tabela dimensional contendo o mapeamento de códigos e chaves categóricas para seus respectivos rótulos descritivos
+      nas tabelas de bilhetagem eletrônica.
+      Cada linha representa a definição textual de uma chave de código para uma coluna específica de uma tabela do domínio.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier4"
     columns:
       - name: chave
         description: "Chave"
@@ -728,7 +866,20 @@ models:
         description: "Valor"
 
   - name: transacao_retificada
-    description: Tabela de retificação das informações das transações da Jaé
+    description: >
+      Tabela contendo o histórico de retificações e correções de tipo e valor de transações efetuadas pela Jaé.
+      Cada linha representa um evento de retificação aplicado a uma transação original, identificado por id_retificacao.
+      Contém dados temporais históricos particionados por data da transação original, com chave estrangeira id_transacao.
+      Construída a partir dos dados de retificação de transação da Jaé.
+      Esta tabela não está sendo utilizada atualmente pela Jaé.
+
+    config:
+      tags:
+        - "PII.None"
+
+    meta:
+      openmetadata:
+        tier: "Tier.Tier5"
     columns:
       - name: id_retificacao
         description: Identificador único da retificação

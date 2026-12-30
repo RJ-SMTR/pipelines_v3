@@ -1,43 +1,85 @@
+version: 2
+
 models:
-  - name: aux_gratuidade
-    columns:
-      - name: id_cliente
-        policy_tags:
-          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
-        data_type: string
-      - name: id_cliente_gratuidade
-        policy_tags:
-          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
-        data_type: string
+  - name: aux_escola_rede_ensino_atualizado
+    description: >
+      Tabela auxiliar que consolida e padroniza o cadastro de escolas e instituições de ensino
+      atendidas pelo passe livre estudantil, integrando os dados cadastrais da Jaé com o Censo da
+      Educação Superior do INEP. Uma linha por escola, identificada por id_escola.
+
+    config:
+      tags:
+        - "PII.None"
+
   - name: aux_estudante
+    description: >
+      Tabela que consolida o histórico de vínculos de estudantes e matrículas
+      com direito ao benefício de gratuidade estudantil no sistema Jaé. Uma linha por vínculo
+      estudantil, identificada por id_unico e particionada por id_cliente.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
     columns:
       - name: id_cliente
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
       - name: numero_matricula
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
       - name: id_unico
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Criança e Adolescente (Artigos 143 e 247 da Lei nº 8.069/1990 – ECA)"
         data_type: string
-  - name: aux_laudo_pcd
+
+  - name: aux_gratuidade
+    description: >
+      Tabela auxiliar que consolida os registros e vigências de benefícios de
+      gratuidade concedidos aos passageiros no sistema Jaé. Uma linha por concessão de gratuidade,
+      identificada por id_cliente_gratuidade e particionada por id_cliente.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
     columns:
       - name: id_cliente
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
-      - name: id_laudo_pcd
+      - name: id_cliente_gratuidade
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
-      - name: id_unico
-        policy_tags:
-          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
-        data_type: string
+
   - name: aux_gratuidade_info
+    description: >
+      Tabela auxiliar que unifica as informações de benefícios de gratuidade, cruzando os
+      dados cadastrais de estudantes, gratuidades gerais e laudos PCD. Uma linha por cliente com
+      gratuidade.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
     tests:
       - dbt_expectations.expect_table_row_count_to_be_between:
           name: dbt_expectations__expect_table_row_count_to_be_between__aux_gratuidade_info
@@ -53,12 +95,180 @@ models:
       - name: id_cliente
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: id_cliente_gratuidade
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
       - name: id_unico
         policy_tags:
           - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
         data_type: string
+
+  - name: aux_h3_res9
+    description: >
+      Tabela auxiliar que armazena as geometrias dos hexágonos espaciais na resolução H3 Resolução 9
+      para agregação geográfica e espacialização das transações no município do Rio de Janeiro. Uma
+      linha por célula H3, identificada por tile_id.
+
+    config:
+      tags:
+        - "PII.None"
+
+
+  - name: aux_laudo_pcd
+    description: >
+      Tabela auxiliar que consolida os laudos médicos e solicitações de gratuidade para
+      pessoas com deficiência (PCD) registradas no sistema Jaé. Uma linha por laudo PCD, identificada
+      por id_unico e particionada por id_cliente.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+    columns:
+      - name: id_cliente
+        policy_tags:
+          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+        data_type: string
+      - name: id_laudo_pcd
+        policy_tags:
+          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Sigiloso - Informação Pessoal Sensível (Art. 31 da Lei nº 12.527/2011)"
+        data_type: string
+      - name: id_unico
+        policy_tags:
+          - 'projects/rj-smtr/locations/us/taxonomies/6071707853840412174/policyTags/1168584191451386864'
+        meta:
+          openmetadata:
+            dct_access_rights: "Restrito - Informação de Dados Pessoais (Art. 31 da Lei nº 12.527/2011)"
+        data_type: string
+
+  - name: aux_transacao_id_ordem_pagamento
+    description: >
+      Tabela auxiliar que relaciona cada transação de bilhetagem ao respectivo identificador
+      de ordem de pagamento (id_ordem_pagamento) para fins de liquidação financeira. Uma linha por
+      transação e ordem, identificada por id_transacao.
+
+    config:
+      tags:
+        - "PII.None"
+
+  - name: aux_transacao_particao
+    description: >
+      Tabela auxiliar que identifica as partições diárias e horárias que receberam novas
+      transações ou integrações, servindo como controle operacional de reprocessamento incremental.
+      Uma linha por partição temporal (data, hora, data_transacao).
+
+    config:
+      tags:
+        - "PII.None"
+
+  - name: staging_escola
+    description: >
+      View de staging que padroniza os registros brutos de escolas e instituições de ensino
+      cadastradas no sistema Jaé para concessão de passe livre estudantil. Uma linha por escola,
+      identificada por id.
+
+    config:
+      tags:
+        - "PII.None"
+
+  - name: staging_estudante
+    description: >
+      View de staging que padroniza os registros cadastrais brutos de estudantes beneficiários de
+      passe livre no sistema Jaé. Uma linha por registro cadastral de estudante, identificada por id.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+  - name: staging_gratuidade
+    description: >
+      View de staging que padroniza os registros brutos de concessão de gratuidade tarifária
+      (estudantes, idosos e pessoas com deficiência) capturados do sistema Jaé. Uma linha por registro
+      de gratuidade, identificada por id.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+  - name: staging_integracao_transacao
+    description: >
+      View de staging que padroniza os registros brutos de integrações tarifárias ocorridas entre
+      diferentes validações de transporte no sistema Jaé. Uma linha por integração tarifária,
+      identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_laudo_pcd
+    description: >
+      View de staging que padroniza os registros brutos de laudos médicos de pessoas com deficiência
+      (PCD) capturados do sistema Jaé para concessão de gratuidade. Uma linha por laudo PCD,
+      identificada por id.
+
+    config:
+      tags:
+        - "PII.Sensitive"
+
+  - name: staging_produto
+    description: >
+      View de staging que padroniza o cadastro bruto de produtos, cartões e categorias tarifárias
+      comercializadas pelo sistema de bilhetagem digital Jaé. Uma linha por produto, identificada por id.
+
+    config:
+      tags:
+        - "PII.None"
+
+  - name: staging_transacao
+    description: >
+      View de staging que extrai e padroniza os registros brutos de transações de validação capturados
+      da base operacional da Jaé. Uma linha por transação de bilhetagem, identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_transacao_ordem
+    description: >
+      View de staging que padroniza os dados brutos de ordens de pagamento vinculadas às
+      transações de bilhetagem digital Jaé. Uma linha por ordem de transação, identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_transacao_retificada
+    description: >
+      View de staging que padroniza os registros brutos de transações retificadas ou ajustadas
+      posteriormente no sistema Jaé. Uma linha por transação retificada, identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
+
+  - name: staging_transacao_riocard
+    description: >
+      View de staging que padroniza as transações realizadas com cartões RioCard enviadas aos
+      validadores da Jaé. Uma linha por transação RioCard,
+      identificada por id.
+
+    config:
+      tags:
+        - "PII.NonSensitive"
