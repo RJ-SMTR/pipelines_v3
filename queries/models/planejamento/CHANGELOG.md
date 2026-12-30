@@ -6,6 +6,10 @@
 
 - Adiciona `test_tecnologia_servico_planejado__servico_planejado_faixa_horaria`, com severidade `warn`, para serviço SPPO planejado sem cadastro de tecnologia vigente a partir de 01/08/2026 (https://github.com/RJ-SMTR/pipelines_v3/pull/1007)
 
+### Alterado
+
+- Altera `test_consistencia_planejamento_feed` para não acusar divergências de partidas e quilometragem no feed de 31/12/2026. A ausência de partidas no GTFS continua sendo acusada (https://github.com/RJ-SMTR/pipelines_v3/pull/1034)
+
 ## [1.12.9] - 2026-12-23
 
 ### Adicionado
