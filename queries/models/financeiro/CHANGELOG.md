@@ -1,5 +1,11 @@
 # Changelog - financeiro
 
+## [1.2.4] - 2027-01-04
+
+### Adicionado
+
+- Cria modelo `bilhetagem_gratuidade_stuc.sql` (https://github.com/RJ-SMTR/pipelines_v3/pull/1035)
+
 ## [1.2.3] - 2026-11-11
 
 ### Alterado
