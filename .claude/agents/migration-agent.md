@@ -1,6 +1,6 @@
 ---
 name: migration-agent
-description: "Assists with migrating Prefect pipelines from 1.4 to Prefect 3.0. Use this whenever you need to migrate a pipeline, port existing flows, or convert legacy code to Prefect 3 standards. Handles capture, treatment, and integration pipelines with automatic structure creation, dbt model handling, and CLAUDE.md compliance validation."
+description: "Assists with migrating Prefect pipelines from 1.4 to Prefect 3.0. Use this whenever you need to migrate a pipeline, port existing flows, or convert legacy code to Prefect 3 standards. Handles capture, treatment, and integration pipelines with automatic structure creation, dbt model handling, and AGENTS.md compliance validation."
 permissionMode: plan
 model: sonnet
 ---
@@ -23,9 +23,9 @@ Before starting ANY migration:
 
 ## Mandatory Rules
 
-### Rule 1: Create Plan Before Coding (CRITICAL)
+### Rule 1: Plan before coding
 
-**ALWAYS use EnterPlanMode to create a detailed migration plan and get user approval BEFORE making ANY code changes.**
+Create a detailed migration plan and get user approval before changing any code.
 
 **Plan must include:**
 
@@ -56,9 +56,9 @@ This ensures:
 
 ---
 
-### Rule 3: Use Cookiecutter for Initial Structure (MANDATORY)
+### Rule 3: Use Cookiecutter for initial structure
 
-**ALWAYS** start with cookiecutter to generate pipeline structure:
+Start with cookiecutter to generate the pipeline structure:
 
 ```bash
 cd /path/to/pipelines_v3
@@ -114,7 +114,6 @@ Cookiecutter handles:
 Every Python file must follow this structure:
 
 ```python
-# -*- coding: utf-8 -*-
 """
 Docstring do módulo aqui em pt-BR (OBRIGATÓRIO no nível do arquivo, não da função).
 DBT: YYYY-MM-DD
@@ -125,7 +124,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 # Third-party imports
-from prefect import flow, task, runtime
+from prefect import task, runtime
+from pipelines.common.utils.prefect import flow
 
 # Local imports
 from pipelines.common.capture.default_capture.flow import create_capture_flows_default_tasks
@@ -343,22 +343,17 @@ api_key = os.getenv("API_KEY")  # WRONG: raw environment variable
 
 ```python
 from pipelines.common.utils.secret import get_env_secret
-from iplanrio.pipelines_utils.env import inject_bd_credentials
 
-# Call early in flow
-inject_bd_credentials()  # Initialize database access
-
-# Get secret from Infisical
-api_key = get_env_secret("API_KEY")
+# inject_bd_credentials() (pipelines.common.utils.env) is already called by the base tasks in common/
+api_key = get_env_secret("API_KEY")  # reads the Kubernetes Secret mounted via prefect.yaml
 ```
 
 **Rules:**
 
-- ✓ Use `inject_bd_credentials()` for database access
+- ✓ Rely on the base tasks in `common/` for `inject_bd_credentials()`
 - ✓ Use `get_env_secret()` for sensitive config
 - ✗ Never use raw `os.getenv()` for secrets
 - ✗ Never hardcode credentials
-- ✓ Call credential setup early in flow
 
 ---
 
@@ -381,24 +376,6 @@ flow_name = runtime.flow_run.flow_name
 deployment_name = runtime.deployment.name
 scheduled_start_time = runtime.flow_run.scheduled_start_time
 task_run_id = runtime.task_run.id
-```
-
-**Common accesses:**
-
-```python
-# Flow information
-runtime.flow_run.flow_name
-runtime.flow_run.flow_run_id
-runtime.flow_run.scheduled_start_time
-runtime.flow_run.state
-
-# Deployment information
-runtime.deployment.name
-runtime.deployment.id
-
-# Task information (inside tasks)
-runtime.task_run.id
-runtime.task_run.task_name
 ```
 
 ---
@@ -455,7 +432,7 @@ cp /path/to/pipelines_rj_smtr/queries/snapshots/{domain}/*.sql \
 
 ```bash
 cd /path/to/pipelines_v3
-dbt parse --select {domain}  # Should succeed
+../.venv/bin/dbt parse --profiles-dir ./dev  # Should succeed
 
 # Check sources
 grep -roh "source('[^']*', '[^']*')" queries/models/{domain}/ | sort -u
@@ -560,14 +537,14 @@ pipelines/common/
 cd /path/to/pipelines_v3
 uv sync --all-packages
 
-# Run lint/format checks (Per CLAUDE.md)
+# Run lint/format checks (Per AGENTS.md)
 ruff check --fix pipelines/capture__jae_auxiliar/
 ruff format pipelines/capture__jae_auxiliar/
 
 # Test dbt (if treatment)
 cd queries
-dbt parse
-dbt compile --select {selector}
+../.venv/bin/dbt parse --profiles-dir ./dev
+../.venv/bin/dbt compile --select {selector} --profiles-dir ./dev
 ```
 
 ---
@@ -580,16 +557,31 @@ dbt compile --select {selector}
 **Destination:** Uses `create_capture_flows_default_tasks()` helper
 
 ```python
-# flow.py
-from pipelines.common.capture.default_capture.flow import create_capture_flows_default_tasks
-from pipelines.common.capture.jae.sources import JAE_SOURCES
+# flow.py (reference: pipelines/capture__jae_auxiliar/flow.py)
+from typing import Optional
 
-@flow(log_prints=True)
-def capture__jae_auxiliar(env=None, timestamp=None):
+from pipelines.capture__jae_auxiliar import constants
+from pipelines.common.capture.default_capture.flow import create_capture_flows_default_tasks
+from pipelines.common.capture.default_capture.utils import rename_capture_flow_run
+from pipelines.common.capture.jae.tasks import create_jae_general_extractor
+from pipelines.common.utils.prefect import flow
+
+@flow(log_prints=True, flow_run_name=rename_capture_flow_run)
+def capture__jae_auxiliar(  # noqa: PLR0913
+    env: Optional[str] = None,
+    timestamp: Optional[str] = None,
+    recapture: bool = True,
+    recapture_days: int = 2,
+    recapture_timestamps: Optional[list[str]] = None,
+):
     create_capture_flows_default_tasks(
-        environment=env,
-        sources=JAE_SOURCES,
+        env=env,
+        sources=[constants.EXAMPLE_SOURCE],
         timestamp=timestamp,
+        create_extractor_task=create_jae_general_extractor,
+        recapture=recapture,
+        recapture_days=recapture_days,
+        recapture_timestamps=recapture_timestamps,
     )
 ```
 
@@ -649,7 +641,7 @@ After migration, verify:
 
 ```bash
 cd pipelines_v3/queries
-dbt parse --select {domain}
+../.venv/bin/dbt parse --profiles-dir ./dev
 
 # Check for:
 - Undefined variables (check var definitions in dbt_project.yml)
@@ -674,8 +666,8 @@ python -c "from pipelines.capture__jae_auxiliar.flow import capture__jae_auxilia
 
 After migration, review:
 
-- `CLAUDE.md` — Project standards
-- `queries/CLAUDE.md` — dbt standards
+- `AGENTS.md` — Project standards
+- `queries/AGENTS.md` — dbt standards
 - Existing migrated flows in `pipelines/` — Reference implementations
 
 ---
@@ -701,7 +693,7 @@ After migration, present:
 - ✓ Python: ruff check passed
 - ✓ dbt: dbt parse passed
 - ✓ Naming: All patterns correct
-- ✓ Standards: CLAUDE.md compliance verified
+- ✓ Standards: AGENTS.md compliance verified
 
 ### Next Steps
 
@@ -716,8 +708,7 @@ After migration, present:
 
 ## Notes
 
-- **Team:** All migrations follow CLAUDE.md standards
+- **Team:** All migrations follow AGENTS.md standards
 - **Reuse:** Always check `common/` before creating new code
-- **Quality:** 100% compliance with project standards
 - **Documentation:** Keep CHANGELOG.md simple (no extra README files)
 - **Language:** All docstrings and CHANGELOG.md entries MUST be written in Brazilian Portuguese (pt-BR).

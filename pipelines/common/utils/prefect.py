@@ -31,7 +31,7 @@ def handler_notify_failure(webhook: str):
         webhook_url = get_env_secret(secret_path=constants.WEBHOOKS_SECRET_PATH)[webhook]
         mentions_tag = f" - <@&{constants.OWNERS_DISCORD_MENTIONS['dados_smtr']['user_id']}>"
         header = f":red_circle: **Erro no flow {flow.name}**"
-        exc = get_state_exception(state)
+        exc = get_state_exception(state, _sync=True)
         flow_run_url = f"https://prefect-v3.mobilidade.rio/runs/flow-run/{flow_run.id}"
 
         with get_client(sync_client=True) as client:
