@@ -1,0 +1,4 @@
+[project]
+name = "treatment__ordem_pagamento_stuc"
+version = "0.1.0"
+description = "Pipeline ordem_pagamento_stuc da secretaria rj-smtr"

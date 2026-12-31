@@ -256,6 +256,7 @@ vars:
       "veiculo_id": { "type": "ID", "select": false },
     }
   data_final_pagamento_dinheiro: "2026-06-28"
+  ignorar_diferenca_ordem_stuc: false
 
   ### Diretorios ###
   ids_consorcios:

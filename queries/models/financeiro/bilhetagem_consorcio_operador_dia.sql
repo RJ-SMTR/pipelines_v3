@@ -153,6 +153,7 @@ with
             case
                 when
                     o.data_ordem >= "2026-10-02"
+                    and o.data_ordem <= "2026-01-04"
                     and dc.consorcio in ('STPC', 'STPL', 'TEC')
                 then t.tarifa * o.qtd_gratuidade
                 else o.valor_gratuidade

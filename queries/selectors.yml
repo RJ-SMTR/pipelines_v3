@@ -954,3 +954,8 @@ selectors:
           value: aux_origin_destination_stop_candidates
         - method: fqn
           value: survey_journeys
+
+  - name: ordem_pagamento_stuc
+    definition:
+      method: fqn
+      value: bilhetagem_gratuidade_stuc
