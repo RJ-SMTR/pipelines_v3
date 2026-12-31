@@ -186,6 +186,35 @@ models:
         description: "Valor total das transações menos o valor_desconto_taxa (R$)"
       - name: versao
         description: "{{ doc('versao') }}"
+  - name: bilhetagem_gratuidade_stuc
+    # Descrição orientada ao uso seguindo o Manual de Estilo SMTR
+    description: >
+      Uma linha por ordem de pagamento de operadora por dia (id_ordem_pagamento_consorcio_operador_dia), representando o total de gratuidades apuradas para o STUC.
+      Identificador único: id_ordem_pagamento_consorcio_operador_dia (particionada por data_ordem).
+      Construída a partir de transações de bilhetagem da Jaé (transacao), mapeamento de ordens (data_ordem_transacao) e tarifa vigente do STPL (servico_operadora).
+      Aplica a regra de remuneração do STUC para os consórcios STPC, STPL e TEC (tarifa cheia para as primeiras 10 gratuidades por ordem, 50% para integrações com gratuidade e 40% para as demais).
+    columns:
+      - name: data_ordem
+        description: "{{ doc('data_ordem') }} [partição]"
+      - name: id_ordem_pagamento_consorcio_operador_dia
+        description: "{{ doc('id_ordem_pagamento_consorcio_operador_dia') }}"
+      - name: id_operadora_jae
+        description: "{{ doc('id_operadora_jae') }}"
+      - name: quantidade_gratuidade
+        description: "Quantidade de transações do tipo Gratuidade sem integração"
+      - name: quantidade_integracao_gratuidade
+        description: "Quantidade de transações do tipo Gratuidade com integração"
+      - name: valor_gratuidade
+        description: "Valor total para pagamento das transações do tipo Gratuidade (R$)"
+      - name: valor_tarifa
+        description: "{{ doc('tarifa_valor') }} (R$)"
+      - name: versao
+        description: "{{ doc('versao') }}"
+      - name: datetime_ultima_atualizacao
+        data_type: datetime
+        description: "{{ doc('datetime_ultima_atualizacao') }}"
+      - name: id_execucao_dbt
+        description: "{{ doc('id_execucao_dbt') }}"
   - name: bilhetagem_servico_operador_dia
     description: "Tabela com os valores totais de pagamento da Jaé agregados por serviço, operador e dia"
     columns:
